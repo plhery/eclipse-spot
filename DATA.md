@@ -129,7 +129,7 @@ Computed here too, from E. M. Standish's [Keplerian elements](https://ssd.jpl.na
 
 ### The films
 
-`film/` draws them picture by picture with the site's own code, so they show what the site shows and have the same sources: the map (Natural Earth, OpenFreeMap), our copy, the trees, the hills. `film/make.sh` makes the ones in `src/film/`.
+`film/` draws them picture by picture with the site's own code, so they show what the site shows and have the same sources: the map (Natural Earth, OpenFreeMap), our copy, the trees, the hills. `film/make.sh` makes the ones in `src/film/`. `film/promo.sh` makes the ones for elsewhere: their words, address and languages are in `film/promo-words.ts`, their sound is computed by `film/sound.mjs`, and their last picture names the sources.
 
 ### Letters
 

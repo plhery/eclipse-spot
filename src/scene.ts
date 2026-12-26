@@ -21,6 +21,8 @@ export type Scene = {
   ready: boolean;
   /** Only passing by, in a film: no room for doubt about how tall things are. */
   sure?: true;
+  /** And its own way to frame the sky: degrees below the horizon and in all, how big the Sun is, how much of its way shows, turned to it or to the dark. */
+  lens?: { below: number; span: number; disc: number; way: number; hold: boolean };
 };
 
 export const RAD = Math.PI / 180;

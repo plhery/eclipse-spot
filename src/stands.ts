@@ -58,7 +58,7 @@ export async function standNear(eclipse: Coming, lat: number, lon: number) {
 export const ancient = async (eclipse: Coming, lat: number, lon: number) =>
   Object.values(await load(eclipse))
     .flat()
-    .some(([kind, , la, lo]) => KINDS[kind] === 'sight' && km(lat, lon, la, lo) < 0.25);
+    .some(([kind, , la, lo]) => KINDS[kind] === 'sight' && km(lat, lon, la, lo) < 0.3);
 
 /** Every checked place of one kind, by the town it is near. */
 export async function standsOf(eclipse: Coming, kind: Kind) {

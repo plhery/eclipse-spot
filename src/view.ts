@@ -273,13 +273,14 @@ export function drawSky(canvas: HTMLCanvasElement, scene: Scene) {
   const { c, w, h, r } = fit(canvas);
   const { day, when, hills, around } = scene;
   const now = day.sun(when);
-  const { below, span } = frame(day, h, look(around, scene.x, scene.y, day.local.azimuth));
+  const { lens } = scene;
+  const { below, span } = lens ?? frame(day, h, look(around, scene.x, scene.y, day.local.azimuth));
   const deg = h / span;
   const flat = h - below * deg;
   // Turned to the dark; it only follows the Sun when it would leave the picture.
   const middle = day.local.azimuth;
   const off = ((now.azimuth - middle + 540) % 360) - 180;
-  const room = Math.max(10, w / 2 / deg - 9);
+  const room = lens?.hold ? 0 : Math.max(10, w / 2 / deg - 9);
   const aim = middle + off - clamp(off, -room, room);
   const sx = (az: number) => w / 2 + (((az - aim + 540) % 360) - 180) * deg;
   const sy = (alt: number) => flat - alt * deg;
@@ -301,7 +302,7 @@ export function drawSky(canvas: HTMLCanvasElement, scene: Scene) {
   c.fillStyle = g;
   c.fillRect(0, 0, w, h);
 
-  const R = clamp(3.1 * deg, 9, 26);
+  const R = lens?.disc ?? clamp(3.1 * deg, 9, 26);
   const [mx, my] = [sx(now.azimuth), sy(now.altitude)];
   /** Every position that day, a quarter of an hour apart. */
   const track = (alpha: number) => {
@@ -358,7 +359,7 @@ export function drawSky(canvas: HTMLCanvasElement, scene: Scene) {
       c.fill();
       c.globalAlpha = 1;
     }
-  track(mix(0.75, 0.55, fall));
+  track(mix(0.75, 0.55, fall) * (lens?.way ?? 1));
   shine(1);
 
   // Far hills, then everything in the neighbourhood, one thin slice of the view at a time.
