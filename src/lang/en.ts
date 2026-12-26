@@ -52,6 +52,7 @@ export const en = {
   map: 'Map',
   back: 'Back to the map',
   ready: 'Get ready',
+  way: 'Directions',
   move: (far: string) => (far ? `Move me ${far}` : 'Move me'),
   there: 'Take me there',
   away: (town: string, far: string) => `Take me to ${town}, ${far}`,
@@ -75,7 +76,14 @@ export const en = {
   // ---- get ready
   home: ['From home', 'See where the Sun will be.', 'Open Street View'],
   /** The time goes in the middle. */
-  before: ['The day before', 'Stand here at ', '. Sun on your face? You’ll see it.', 'Directions'],
+  before: ['The day before', 'Stand here at ', '. Sun on your face? You’ll see it.'],
+  calendar: 'Add to calendar',
+  /** What stands in one’s calendar that day. The time goes in place of 0:00. */
+  event: {
+    dark: 'Eclipse: dark at 0:00',
+    ring: 'Eclipse: ring at 0:00',
+    most: 'Eclipse: at its most at 0:00',
+  },
   glasses: ['Eclipse glasses', 'Never look at the Sun without certified ones.'],
   /** Glasses come off in full darkness and at no other time. */
   keep: {

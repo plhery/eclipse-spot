@@ -344,9 +344,34 @@ bdi {
   font-size: 11px;
   direction: ltr;
 }
+/* What to do about the answer, and the way there. */
+.do {
+  display: flex;
+  gap: 8px;
+}
+.way {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 50px;
+  padding: 6px 15px;
+  border-radius: 16px;
+  background: #f3e8d2;
+  color: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.1;
+  text-decoration: none;
+}
+.way:active {
+  background: #eadcbf;
+}
+.way svg {
+  flex: none;
+  width: 21px;
+}
 .main {
-  display: block;
-  width: 100%;
+  flex: 1;
   min-height: 50px;
   padding: 6px 12px;
   border-radius: 16px;
@@ -825,6 +850,7 @@ dialog h3 {
 dialog li a {
   display: inline-block;
   margin-top: 8px;
+  margin-inline-end: 8px;
   padding: 9px 16px;
   border-radius: 12px;
   background: var(--sun);

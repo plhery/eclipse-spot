@@ -61,6 +61,7 @@ export const pt: Lang = {
   map: 'Mapa',
   back: 'Voltar ao mapa',
   ready: 'Prepare-se',
+  way: 'Como chegar',
   move: (far) => (far ? `Me leve a ${far} daqui` : 'Me leve a um lugar melhor'),
   there: 'Me leve até lá',
   away: (town, far) => `Me leve ${to(town)}, a ${far}`,
@@ -80,12 +81,13 @@ export const pt: Lang = {
   north: 'N',
 
   home: ['De casa', 'Veja onde o Sol vai estar.', 'Abrir o Street View'],
-  before: [
-    'Na véspera',
-    'Fique aqui às ',
-    '. Bateu sol no rosto? Então você vai ver o eclipse.',
-    'Como chegar',
-  ],
+  before: ['Na véspera', 'Fique aqui às ', '. Bateu sol no rosto? Então você vai ver o eclipse.'],
+  calendar: 'Pôr na agenda',
+  event: {
+    dark: 'Eclipse: fica escuro às 0:00',
+    ring: 'Eclipse: anel às 0:00',
+    most: 'Eclipse: máximo às 0:00',
+  },
   glasses: ['Óculos para eclipse', 'Nunca olhe para o Sol sem óculos para eclipse certificados.'],
   keep: {
     total: 'Só tire os óculos enquanto estiver totalmente escuro. Coloque de novo antes de a luz voltar.',

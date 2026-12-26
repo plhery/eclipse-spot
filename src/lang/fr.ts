@@ -67,6 +67,7 @@ export const fr: Lang = {
   map: 'Carte',
   back: 'Retour à la carte',
   ready: 'Se préparer',
+  way: 'Itinéraire',
   move: (far) => (far ? `Me déplacer de ${far}` : 'Me déplacer'),
   there: 'M’y emmener',
   away: (town, far) => `M’emmener ${at(town)}, ${far}`,
@@ -91,8 +92,13 @@ export const fr: Lang = {
     'La veille',
     'Mettez-\u2060vous ici à ',
     '. Vous êtes au soleil\u202f? Alors vous verrez l’éclipse.',
-    'Itinéraire',
   ],
+  calendar: 'Ajouter au calendrier',
+  event: {
+    dark: 'Éclipse\u00a0: il fait nuit à 0:00',
+    ring: 'Éclipse\u00a0: anneau à 0:00',
+    most: 'Éclipse\u00a0: maximum à 0:00',
+  },
   glasses: ['Lunettes d’éclipse', 'Ne regardez jamais le Soleil sans lunettes d’éclipse certifiées.'],
   // \u2060 keeps “Gardez-les” on one line.
   keep: {

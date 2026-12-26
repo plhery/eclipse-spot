@@ -41,6 +41,7 @@ export const de: Lang = {
   map: 'Karte',
   back: 'Zurück zur Karte',
   ready: 'Mach dich bereit',
+  way: 'Route',
   move: (far) => (far ? `Bring mich ${far} weiter` : 'Besseren Platz suchen'),
   there: 'Bring mich hin',
   away: (town, far) => `Bring mich nach ${town}, ${far}`,
@@ -64,8 +65,13 @@ export const de: Lang = {
     'Am Tag davor',
     'Stell dich um ',
     ' Uhr hierher. Scheint dir die Sonne ins Gesicht? Dann siehst du hier auch die SoFi.',
-    'Route',
   ],
+  calendar: 'In den Kalender',
+  event: {
+    dark: 'SoFi: dunkel um 0:00 Uhr',
+    ring: 'SoFi: Ring um 0:00 Uhr',
+    most: 'SoFi: Höhepunkt um 0:00 Uhr',
+  },
   glasses: ['SoFi-Brille', 'Schau nie ohne zertifizierte SoFi-\u2060Brille in die Sonne.'],
   keep: {
     total: 'Lass sie auf, außer es ist völlig dunkel. Setz sie wieder auf, bevor das Licht zurückkommt.',

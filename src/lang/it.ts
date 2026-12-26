@@ -54,6 +54,7 @@ export const it: Lang = {
   map: 'Mappa',
   back: 'Torna alla mappa',
   ready: 'Preparati',
+  way: 'Indicazioni',
   move: (far) => (far ? `Spostami di ${far}` : 'Spostami'),
   there: 'Portami lì',
   away: (town, far) => `Portami ${at(town)}, ${far}`,
@@ -74,12 +75,13 @@ export const it: Lang = {
   north: 'N',
 
   home: ['Da casa', 'Guarda dove sarà il Sole.', 'Apri Street View'],
-  before: [
-    'Il giorno prima',
-    'Mettiti qui alle ',
-    '. Hai il sole in faccia? Allora vedrai l’eclissi.',
-    'Indicazioni',
-  ],
+  before: ['Il giorno prima', 'Mettiti qui alle ', '. Hai il sole in faccia? Allora vedrai l’eclissi.'],
+  calendar: 'Aggiungi al calendario',
+  event: {
+    dark: 'Eclissi: buio alle 0:00',
+    ring: 'Eclissi: anello alle 0:00',
+    most: 'Eclissi: massimo alle 0:00',
+  },
   glasses: ['Occhiali da eclissi', 'Non guardare mai il Sole senza occhiali da eclissi certificati.'],
   keep: {
     total: 'Toglili solo mentre è completamente buio. Rimettili prima che torni la luce.',

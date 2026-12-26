@@ -41,6 +41,7 @@ export const spanish = (gafas: string, o: 'a' | 'o'): Lang => ({
   map: 'Mapa',
   back: 'Volver al mapa',
   ready: 'Prepárate',
+  way: 'Cómo llegar',
   move: (far) => (far ? `Muéveme ${far}` : 'Muéveme'),
   there: 'Llévame ahí',
   away: (town, far) => `Llévame a ${town}, a ${far}`,
@@ -60,12 +61,13 @@ export const spanish = (gafas: string, o: 'a' | 'o'): Lang => ({
   north: 'N',
 
   home: ['Desde casa', 'Mira dónde estará el Sol.', 'Abrir Street View'],
-  before: [
-    'El día antes',
-    'Ponte aquí a las ',
-    '. ¿Te da el sol en la cara? Entonces lo verás.',
-    'Cómo llegar',
-  ],
+  before: ['El día antes', 'Ponte aquí a las ', '. ¿Te da el sol en la cara? Entonces lo verás.'],
+  calendar: 'Añadir al calendario',
+  event: {
+    dark: 'Eclipse: se hace de noche a las 0:00',
+    ring: 'Eclipse: anillo a las 0:00',
+    most: 'Eclipse: máximo a las 0:00',
+  },
   glasses: [
     `${gafas[0].toUpperCase()}${gafas.slice(1)} de eclipse`,
     `Nunca mires al Sol sin ${gafas} de eclipse certificad${o}s.`,

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { entry, event } from './calendar';
 import { count } from './count';
 import { localEclipse, type Coming } from './eclipse';
 import { km } from './geo';
-import { Back, Close, Glasses, Home, Minus, Plus, Share, Sun } from './icons';
+import { Back, Close, Glasses, Home, Minus, Plus, Share, Sun, Way } from './icons';
 import { L, rtl } from './lang';
 import { housesAt } from './mapped';
 import type { Atlas, Place } from './places';
@@ -138,14 +139,17 @@ export function Spot({ atlas, eclipse, at, from, onBack, onTown, onSpot, onAnswe
     else if (told?.act === 'away' && told.out) onTown(told.out.place);
     else sure.current?.showModal();
   };
+  const place = () => [...new Set([name, ...town, country(told!.town.country)])].map(apart).join(L.comma);
+  /** The answer, read somewhere else, by somebody who has never seen this page. */
+  const answer = () => {
+    const line = told!.line.replace(/\d\d:\d\d( Uhr)?/, (time) => L.local(time));
+    return `${told!.big} ${line} ${L.bring(always(told!.day.local))}`;
+  };
   const share = async () => {
     count('share');
     onMove(here.current!);
     const url = location.href;
-    const place = [...new Set([name, ...town, country(told!.town.country)])].map(apart).join(L.comma);
-    // Read somewhere else, by somebody who has never seen this page.
-    const line = told!.line.replace(/\d\d:\d\d( Uhr)?/, (time) => L.local(time));
-    const text = `${rtl ? '\u200f' : ''}${place}${L.comma}${shortDay(eclipse.date)}. ${told!.big} ${line} ${L.bring(always(told!.day.local))}`;
+    const text = `${rtl ? '\u200f' : ''}${place()}${L.comma}${shortDay(eclipse.date)}. ${answer()}`;
     if (navigator.share && matchMedia('(pointer: coarse)').matches)
       try {
         return await navigator.share({ text, url });
@@ -186,6 +190,8 @@ export function Spot({ atlas, eclipse, at, from, onBack, onTown, onSpot, onAnswe
   const bare = told ? told.bare : plain;
   /** Dark from then on, or as little Sun as it gets. */
   const then = local && (local.dark ? local.start : local.max);
+  const way = () =>
+    `https://www.google.com/maps/dir/?api=1&destination=${told!.lat.toFixed(6)}%2C${told!.lon.toFixed(6)}`;
   const street = () => {
     const { lat, lon } = told!;
     return (
@@ -268,9 +274,17 @@ export function Spot({ atlas, eclipse, at, from, onBack, onTown, onSpot, onAnswe
               ? '© OpenMapTiles, OpenStreetMap'
               : `${told ? photoBy(told.lat, told.lon) : ''}© OpenStreetMap, Overture`}
         </a>
-        <button class="main" onClick={act} disabled={!told || told.act === 'wait'}>
-          {tight(label)}
-        </button>
+        <div class="do">
+          <button class="main" onClick={act} disabled={!told || told.act === 'wait'}>
+            {tight(label)}
+          </button>
+          {told?.act === 'sure' && (
+            <a class="way" href={way()} target="_blank" rel="noopener" onClick={() => count('directions')}>
+              <Way />
+              {L.way}
+            </a>
+          )}
+        </div>
       </section>
       <dialog
         ref={sure}
@@ -302,12 +316,21 @@ export function Spot({ atlas, eclipse, at, from, onBack, onTown, onSpot, onAnswe
                   <b>{clock(then!, zone)}</b>
                   {L.before[2]}
                 </p>
+                <a href={way()} target="_blank" rel="noopener" onClick={() => count('directions')}>
+                  {L.way}
+                </a>
                 <a
-                  href={`https://www.google.com/maps/dir/?api=1&destination=${told.lat.toFixed(6)}%2C${told.lon.toFixed(6)}`}
-                  target="_blank"
-                  rel="noopener"
+                  {...entry({
+                    title: event(local, zone),
+                    from: told.day.from,
+                    to: told.day.to,
+                    where: place(),
+                    text: answer(),
+                    link: location.href,
+                  })}
+                  onClick={() => count('calendar')}
                 >
-                  {L.before[3]}
+                  {L.calendar}
                 </a>
               </div>
             </li>

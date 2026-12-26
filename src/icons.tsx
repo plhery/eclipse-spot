@@ -28,6 +28,7 @@ export const Down = icon('M6 9.5 12 15.5 18 9.5');
 export const Plus = icon('M12 5v14M5 12h14');
 export const Minus = icon('M5 12h14');
 export const Back = icon('M14.5 5 7.5 12l7 7');
+export const Way = icon('M20.5 3.5 3.5 10.5l7.2 2.8 2.8 7.2Z');
 export const Share = icon('M12 15V3.5M7.5 8 12 3.5 16.5 8M5 12.5V20h14v-7.5');
 export const Home = icon('M3 11.5 12 4l9 7.5M6 10v10h12V10M10.5 20v-5h3v5');
 export const Globe = () => (

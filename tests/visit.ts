@@ -89,6 +89,21 @@ await visit(
     await until(p, new RegExp(`^button\\.on ${name}`));
   },
 );
+await visit(
+  'a good spot: the way there, and a file for the calendar',
+  phone,
+  async (p) => {
+    await answered(p);
+    assert.match((await p.locator('.do a').getAttribute('href'))!, /destination=36\.717\d+%2C-4\.409\d+$/);
+    await p.locator('.main').tap();
+    const day = p.locator('dialog[open] a[download]');
+    await day.waitFor();
+    const ics = decodeURIComponent((await day.getAttribute('href'))!);
+    assert.match(ics, /DTSTART:20270802T074\d{3}Z/);
+    assert.match(ics, /LOCATION:Playa de La Malagueta/);
+  },
+  '#2027-08-02/36.71711,-4.40964/Playa%20de%20La%20Malagueta',
+);
 await visit('a town without checked spots: Enter on the map takes the middle', wide, async (p) => {
   await type(p, 'velez malaga');
   await p.keyboard.press('Enter');
