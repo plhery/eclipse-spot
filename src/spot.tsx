@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { entry, event } from './calendar';
 import { count } from './count';
-import { localEclipse, type Coming } from './eclipse';
+import { localEclipse, nextAt, type Coming } from './eclipse';
 import { km } from './geo';
 import { Back, Close, Glasses, Home, Minus, Plus, Share, Sun, Way } from './icons';
 import { L, rtl } from './lang';
@@ -40,6 +40,8 @@ type Props = {
   onTown(town: Place): void;
   /** Off to another place to stand. */
   onSpot(at: At): void;
+  /** Off to another eclipse, from the same place. */
+  onEclipse(eclipse: Coming, at: At): void;
   onAnswer(): void;
   /** Tells where one has moved to, once at rest. */
   onMove(at: At): void;
@@ -48,7 +50,18 @@ type Props = {
 /** Always in sight next to the picture, in the words its owner asks for. */
 const photoBy = (lat: number, lon: number) =>
   inSpain(lat, lon) ? 'PNOA CC-BY 4.0 scne.es ' : WORLD ? 'Esri, Maxar ' : '';
-export function Spot({ atlas, eclipse, at, from, onBack, onTown, onSpot, onAnswer, onMove }: Props) {
+export function Spot({
+  atlas,
+  eclipse,
+  at,
+  from,
+  onBack,
+  onTown,
+  onSpot,
+  onEclipse,
+  onAnswer,
+  onMove,
+}: Props) {
   const sky = useRef<HTMLCanvasElement>(null);
   const floor = useRef<HTMLCanvasElement>(null);
   const track = useRef<HTMLCanvasElement>(null);
@@ -59,7 +72,11 @@ export function Spot({ atlas, eclipse, at, from, onBack, onTown, onSpot, onAnswe
   const stage = useRef<Stage | null>(null);
   const [told, setTold] = useState<Told | null>(null);
   const [when, setWhen] = useState(0);
-  const now = told && told.act !== 'wait' && when ? wear(told.day.local, when) : null;
+  const now = told && !told.over && told.act !== 'wait' && when ? wear(told.day.local, when) : null;
+  const next = useMemo(
+    () => told?.over && nextAt(eclipse, told.lat, told.lon, Date.now()),
+    [told?.over, told?.lat, told?.lon],
+  );
   const [sent, setSent] = useState(false);
 
   /** A hotel is itself for a few steps, then a place to be near to, then forgotten. */
@@ -133,7 +150,9 @@ export function Spot({ atlas, eclipse, at, from, onBack, onTown, onSpot, onAnswe
   const zone = told?.town.zone ?? 'UTC';
   const act = () => {
     if (told?.act === 'move' || told?.act === 'stand') count('move');
-    if (told?.act === 'move') stage.current?.move();
+    if (told?.act === 'next' && next) onEclipse(next, here.current!);
+    else if (told?.act === 'next') onBack();
+    else if (told?.act === 'move') stage.current?.move();
     else if (told?.act === 'stand' && told.stand) onSpot(told.stand);
     else if (told?.act === 'map') onBack();
     else if (told?.act === 'away' && told.out) onTown(told.out.place);
@@ -143,7 +162,7 @@ export function Spot({ atlas, eclipse, at, from, onBack, onTown, onSpot, onAnswe
   /** The answer, read somewhere else, by somebody who has never seen this page. */
   const answer = () => {
     const line = told!.line.replace(/\d\d:\d\d( Uhr)?/, (time) => L.local(time));
-    return `${told!.big} ${line} ${L.bring(always(told!.day.local))}`;
+    return [told!.big, line, !told!.over && L.bring(always(told!.day.local))].filter(Boolean).join(' ');
   };
   const share = async () => {
     count('share');
@@ -165,15 +184,19 @@ export function Spot({ atlas, eclipse, at, from, onBack, onTown, onSpot, onAnswe
     ? L.looking
     : told.act === 'sure'
       ? L.ready
-      : told.act === 'move'
-        ? L.move(told.step ? metres(told.step) : '')
-        : told.act === 'stand'
-          ? L.there
-          : told.act === 'map'
-            ? L.back
-            : told.act === 'away'
-              ? L.away(told.out!.place.called, distance(told.out!.far))
-              : L.looking;
+      : told.act === 'next'
+        ? next
+          ? L.past.next(shortDay(next.date))
+          : L.back
+        : told.act === 'move'
+          ? L.move(told.step ? metres(told.step) : '')
+          : told.act === 'stand'
+            ? L.there
+            : told.act === 'map'
+              ? L.back
+              : told.act === 'away'
+                ? L.away(told.out!.place.called, distance(told.out!.far))
+                : L.looking;
   const off = told ? km(told.lat, told.lon, told.town.lat, told.town.lon) : 0;
   const name =
     (told ? called(told.strayed) : at.name && named(at.name)) ??
@@ -229,6 +252,7 @@ export function Spot({ atlas, eclipse, at, from, onBack, onTown, onSpot, onAnswe
             {now.text}
           </button>
         )}
+        {told?.over && told.act !== 'wait' && <span class="wear">{L.past.over}</span>}
         {/* The slider says it already. */}
         <output aria-hidden="true">{when ? clock(when, zone) : ''}</output>
         <div class="rail">

@@ -5,7 +5,7 @@ import { HILL, type Answer, type Thing } from '../src/judge';
 import type { Place } from '../src/places';
 
 vi.stubGlobal('navigator', { language: 'en-GB' });
-const { always, clock, distance, glasses, lasting, metres, percent, say, wear } =
+const { always, clock, distance, glasses, lasting, lasts, metres, percent, say, titled, was, wear } =
   await import('../src/words');
 
 type Known = import('../src/words').Known;
@@ -46,15 +46,81 @@ it('says so when too many people ask at once', () => {
   expect(tell({}, 'queue')).toMatchObject({ big: 'It’s busy. Hold on…', act: 'wait' });
 });
 
+describe('once it is over', () => {
+  const past = of('2026-08-12');
+  const from = (lat: number, lon: number, answer: Partial<Answer> = {}, known: Known = 'hills') =>
+    was(localEclipse(past, lat, lon), past, { ...free, ...answer }, known, 'Europe/Madrid', 214);
+  const [oviedo, bilbao, limit, madrid, palma] = [
+    [43.3619, -5.8494],
+    [43.263, -2.935],
+    [43.263, -2.835],
+    [40.4168, -3.7038],
+    [39.5696, 2.6502],
+  ] as const;
+  const thing = (kind: number) => ({ kind, far: 1900, tall: 9 });
+  it('tells what one saw', () => {
+    expect(from(...oviedo)).toEqual({
+      big: 'It went dark here.',
+      line: 'The dark lasted about 1 min 50, from 20:27. No hill was in the way.',
+      act: 'next',
+    });
+    expect(from(...oviedo, {}, 'yes').line).toMatch(/Nothing was in the way\.$/);
+    expect(from(...bilbao).line).toMatch(/^The dark lasted about 30 s, from 20:27\./);
+    expect(from(...limit)).toMatchObject({
+      big: 'Right on the edge.',
+      line: 'The dark lasted under a minute here, if it came at all.',
+    });
+    expect(from(...madrid)).toEqual({
+      big: 'It didn’t go dark here.',
+      line: '99% covered at 20:32, low in the west.',
+      act: 'next',
+    });
+    expect(from(-33.87, 151.21)).toMatchObject({ big: 'You couldn’t see it here.', act: 'next' });
+  });
+  it('or why not', () => {
+    expect(from(...oviedo, { sight: 'hidden', thing: thing(HILL) })).toMatchObject({
+      big: 'A hill was in the way.',
+      line: '1.9 km away. The dark lasted about 1 min 50, from 20:27.',
+    });
+    expect(from(...oviedo, { sight: 'close', thing: thing(HILL) }).line).toMatch(
+      /from 20:27\. A hill may have hidden it\.$/,
+    );
+    expect(from(...palma, { sight: 'close', thing: thing(HILL) }).big).toBe('It went dark here.');
+  });
+  it('claims nothing it does not know', () => {
+    expect(from(...oviedo, {}, 'soon')).toMatchObject({ big: 'Looking…', act: 'wait' });
+    for (const [answer, known] of [
+      [{}, 'no'],
+      [{ blind: true }, 'yes'],
+      [{ sight: 'close' as const, blind: true, thing: thing(TREE) }, 'yes'],
+    ] as [Partial<Answer>, Known][])
+      expect(from(...oviedo, answer, known).line).toBe('The dark lasted about 1 min 50, from 20:27.');
+  });
+  it('never sounds as if it were still to come', () => {
+    for (const lat of [-60, -30, 0, 30, 39.6, 41.6, 43.4, 60, 66, 75])
+      for (let lon = -180; lon < 180; lon += 3)
+        for (const sight of ['clear', 'close', 'hidden'] as const)
+          for (const known of ['yes', 'hills', 'no'] as const) {
+            const { big, line, act } = from(lat, lon, { sight, thing: thing(HOUSE) }, known);
+            expect(big + line).not.toMatch(/\b(will|get|goes|is|sunny|glasses)\b/i);
+            expect(act).toBe('next');
+          }
+  });
+  it('has a title of its own', () => {
+    expect(titled(past.date, undefined, true)).toBe('The eclipse of 12 August 2026 | Eclipse Spot');
+    expect(titled(past.date, 'Oviedo', true)).toBe('Oviedo, eclipse of 12 August 2026 | Eclipse Spot');
+  });
+});
+
 describe('glasses', () => {
   it('come off in full darkness only', () => {
-    expect(glasses({ kind: 'total', dark: 59 })).toBe(
+    expect(glasses({ kind: 'total', edge: true })).toBe(
       'Keep them on the whole time. It may not go fully dark here.',
     );
-    expect(glasses({ kind: 'total', dark: 200 })).toMatch(/^Off only while it’s fully dark/);
+    expect(glasses({ kind: 'total', edge: false })).toMatch(/^Off only while it’s fully dark/);
     for (const kind of ['ring', 'partial', 'none'] as const) {
-      expect(glasses({ kind, dark: 200 })).toMatch(/^Keep them on the whole time/);
-      expect(glasses({ kind, dark: 200 })).not.toMatch(/off/i);
+      expect(glasses({ kind, edge: false })).toMatch(/^Keep them on the whole time/);
+      expect(glasses({ kind, edge: false })).not.toMatch(/off/i);
     }
   });
   it('never stay out of a total eclipse’s own path, whatever the place', () => {
@@ -64,7 +130,7 @@ describe('glasses', () => {
           const local = localEclipse(e, lat, lon);
           const { kind, dark } = local;
           if (e.kind === 'ring' || !dark) expect(kind).not.toBe('total');
-          const off = e.kind === 'total' && dark >= 60;
+          const off = kind === 'total' && !local.edge;
           expect(/^Off/.test(glasses(local))).toBe(off);
           // The label on the picture, "Get ready" and a shared text all say the same.
           expect(always(local)).toBe(!off);
@@ -81,7 +147,7 @@ describe('glasses', () => {
       false,
       false,
     ]);
-    expect(off(max, { ...estepona, dark: 50, start: max - 25e3 })).toBe(false);
+    expect(off(max, { ...estepona, edge: true })).toBe(false);
     for (const e of ECLIPSES)
       for (let lat = -80; lat <= 80; lat += 10)
         for (let lon = -180; lon < 180; lon += 15) {
@@ -237,7 +303,7 @@ describe('the answer in words', () => {
   });
   it('does not promise the dark on the very edge', () => {
     for (const sight of ['clear', 'close', 'hidden'] as const) {
-      const local = { ...estepona, dark: 41 };
+      const local = { ...estepona, dark: 41, edge: true };
       expect(tell({ sight }, 'yes', local)).toMatchObject({ big: 'Right on the edge.', act: 'map' });
     }
   });
@@ -253,7 +319,8 @@ it('writes numbers people read', () => {
   const [near, late, ring] = ['2027-08-02', '2045-08-12', '2028-01-26'].map(of);
   expect([lasting(278.6, near), lasting(242, near)]).toEqual(['4 min 40', '4 min']);
   expect([lasting(343.4, late), lasting(418.2, ring)]).toEqual(['5 min 40', '7 min']);
-  expect(lasting(59.4, near)).toBe('under 1 min');
+  expect([lasting(59.4, near), lasting(37, near), lasting(1, near)]).toEqual(['1 min', '35 s', '5 s']);
+  expect(lasts({ dark: 41, edge: true }, near)).toBe('under 1 min');
   // All but a sliver is not all.
   expect([percent(0.9999), percent(0.984), percent(0)]).toEqual(['99%', '98%', '0%']);
   expect([metres(11.4), metres(1200), distance(69.6)]).toEqual(['11 m', '1.2 km', '70 km']);

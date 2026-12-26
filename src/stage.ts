@@ -1,6 +1,6 @@
 import { Around } from './around';
 import { Chart, widest } from './chart';
-import type { Coming } from './eclipse';
+import { isOver, type Coming } from './eclipse';
 import { drawFloor, type Pin } from './floor';
 import { km } from './geo';
 import { wayOut, type Good } from './good';
@@ -15,7 +15,7 @@ import type { Skies } from './skies';
 import { ancient, standNear } from './stands';
 import { loadTides, type Tides } from './tides';
 import { drawSky } from './view';
-import { say, type Known, type Said } from './words';
+import { say, was, type Known, type Said } from './words';
 
 export type Parts = {
   sky: HTMLCanvasElement;
@@ -46,6 +46,8 @@ export type Told = Said & {
   north: boolean;
   /** Whether the answer waits because of a crowd. */
   busy: boolean;
+  /** Whether it has been and gone. */
+  over: boolean;
 };
 
 /** Who wants north up on one spot wants it on the next. */
@@ -290,20 +292,23 @@ export class Stage {
     }
     if (zoom < brim * 1.5) this.chart.fetch();
     const ground = this.chart.ready ? clamp((zoom / brim - 0.35) / 0.5, 0, 1) : 1;
-    const told = say(
-      local,
-      this.eclipse,
-      answer,
-      known,
-      this.town.zone,
-      this.away,
-      this.skies?.clear(lat, lon) ?? null,
-      until,
-      this.out,
-      this.exit?.r,
-      this.exit === null ? this.stand : null,
-      this.tides?.(lat, lon),
-    );
+    const over = isOver(this.eclipse, local, Date.now());
+    const told = over
+      ? was(local, this.eclipse, answer, known, this.town.zone, this.away)
+      : say(
+          local,
+          this.eclipse,
+          answer,
+          known,
+          this.town.zone,
+          this.away,
+          this.skies?.clear(lat, lon) ?? null,
+          until,
+          this.out,
+          this.exit?.r,
+          this.exit === null ? this.stand : null,
+          this.tides?.(lat, lon),
+        );
     if (told.act !== 'move' && told.act !== 'stand') this.exit = undefined;
     if (
       (told.act === 'move' || told.act === 'stand') &&
@@ -335,6 +340,7 @@ export class Stage {
         far: ground < 0.5,
         north,
         busy: known === 'queue' && told.act === 'wait',
+        over,
       });
     this.tick(this.when);
     // Until there is something to see there, the last view stays.

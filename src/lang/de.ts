@@ -1,7 +1,7 @@
 import type { High, Lang } from './en';
 
 const WINDS = ['Norden', 'Nordosten', 'Osten', 'Südosten', 'Süden', 'Südwesten', 'Westen', 'Nordwesten'];
-const long = (min: number, s: number) => `${min} min${s ? ` ${s} s` : ''}`;
+const long = (min: number, s: number) => (min ? `${min} min${s ? ` ${s} s` : ''}` : `${s} s`);
 
 /** „SoFi“ is what everybody calls it, and the glasses are sold as „SoFi-Brille“. */
 export const de: Lang = {
@@ -148,6 +148,41 @@ export const de: Lang = {
   other: (ring, town, far) =>
     `In ${town}, ${far} entfernt, ${ring ? 'siehst du den Ring' : 'wird es dunkel'}.`,
   strip: (ring, far) => `${ring ? 'Den Ring gibt es' : 'Dunkel wird es'} erst ${far} von hier.`,
+
+  past: {
+    title: (date) => `Sonnenfinsternis am ${date}`,
+    over: 'Diese SoFi ist vorbei.',
+    next: (date) => `Die nächste: ${date}`,
+    tag: 'vorbei',
+    seats: 'Die besten Plätze an dem Tag',
+    light: (ring) => (ring ? 'Kein Ring' : 'Blieb hell'),
+    gets: (ring) => (ring ? 'Hier war der Ring zu sehen.' : 'Hier wurde es dunkel.'),
+    main: (ring, during, time) =>
+      ring
+        ? `Ab ${time} Uhr stand der Ring etwa ${during} lang am Himmel.`
+        : `Ab ${time} Uhr war es etwa ${during} lang dunkel.`,
+    hills: 'Es war kein Berg im Weg.',
+    clear: 'Die Sicht war frei.',
+    inTheWay: {
+      tree: 'Ein Baum war im Weg.',
+      building: 'Ein Gebäude war im Weg.',
+      hill: 'Ein Berg war im Weg.',
+    },
+    mayHide: {
+      tree: 'Vielleicht war ein Baum im Weg.',
+      building: 'Vielleicht war ein Gebäude im Weg.',
+      hill: 'Vielleicht war ein Berg im Weg.',
+    },
+    low: 'Die Sonne stand hier zu tief.',
+    brief: (ring) =>
+      ring
+        ? 'Der Ring war hier höchstens eine Minute zu sehen, vielleicht auch gar nicht.'
+        : 'Hier war es höchstens eine Minute dunkel, vielleicht auch gar nicht.',
+    stays: (ring) => (ring ? 'Hier gab es keinen Ring.' : 'Hier wurde es nicht dunkel.'),
+    coveredAt: (much, time, where) => `Um ${time} Uhr waren ${much} der Sonne bedeckt. Sie stand ${where}.`,
+    unseen: 'Hier war keine SoFi zu sehen.',
+    strip: (ring, far) => `${ring ? 'Den Ring gab es' : 'Dunkel wurde es'} erst ${far} von hier.`,
+  },
 
   near: (name) => `Nähe ${name}`,
   where: (wind: number, high: High) => `${high && (high === 'low' ? 'tief ' : 'hoch ')}im ${WINDS[wind]}`,

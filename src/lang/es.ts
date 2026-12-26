@@ -1,7 +1,7 @@
 import type { High, Lang } from './en';
 
 const WINDS = ['norte', 'noreste', 'este', 'sureste', 'sur', 'suroeste', 'oeste', 'noroeste'];
-const long = (min: number, s: number) => `${min} min${s ? ` ${s} s` : ''}`;
+const long = (min: number, s: number) => (min ? `${min} min${s ? ` ${s} s` : ''}` : `${s} s`);
 
 /** Glasses have another name in every country: gafas (puestas), lentes, anteojos (puestos). */
 export const spanish = (gafas: string, o: 'a' | 'o'): Lang => ({
@@ -142,6 +142,38 @@ export const spanish = (gafas: string, o: 'a' | 'o'): Lang => ({
   coveredAt: (much, time, where) => `Sol cubierto al ${much} a las ${time}, ${where}.`,
   other: (ring, town, far) => `En ${town}, a ${far}, sí ${ring ? 'hay anillo' : 'se hace de noche'}.`,
   strip: (ring, far) => `La zona ${ring ? 'del anillo' : 'oscura'} queda a ${far}.`,
+
+  past: {
+    title: (date) => `El eclipse del ${date}`,
+    over: 'Este ya pasó.',
+    next: (date) => `El próximo: ${date}`,
+    tag: 'ya pasó',
+    seats: 'En primera fila ese día',
+    light: (ring) => (ring ? 'Sin anillo' : 'Siguió de día'),
+    gets: (ring) => (ring ? 'Aquí se vio el anillo.' : 'Aquí se hizo de noche.'),
+    main: (ring, during, time) =>
+      ring
+        ? `A las ${time} se formó el anillo y duró ${during}.`
+        : `A las ${time} llegó la oscuridad y duró ${during}.`,
+    hills: 'No había ningún cerro delante.',
+    clear: 'No había nada delante.',
+    inTheWay: {
+      tree: 'Lo tapaba un árbol.',
+      building: 'Lo tapaba un edificio.',
+      hill: 'Lo tapaba un cerro.',
+    },
+    mayHide: {
+      tree: 'Quizá había un árbol delante.',
+      building: 'Quizá había un edificio delante.',
+      hill: 'Quizá había un cerro delante.',
+    },
+    low: 'El Sol estaba demasiado bajo aquí.',
+    brief: (ring) => `Aquí ${ring ? 'el anillo' : 'la oscuridad'} duró menos de un minuto, si es que llegó.`,
+    stays: (ring) => (ring ? 'Aquí no hubo anillo.' : 'Aquí no se hizo de noche.'),
+    coveredAt: (much, time, where) => `Sol cubierto al ${much} a las ${time}, ${where}.`,
+    unseen: 'Desde aquí no se vio.',
+    strip: (ring, far) => `La zona ${ring ? 'del anillo' : 'oscura'} quedaba a ${far}.`,
+  },
 
   near: (name) => `Cerca de ${name}`,
   where: (wind: number, high: High) =>

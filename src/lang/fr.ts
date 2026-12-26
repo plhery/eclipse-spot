@@ -28,7 +28,8 @@ const the = (name: string) =>
       (w) => `Le ${small(w)}`,
     )
     .replace(/^(Temples|Colosses)(?= |$)/, (w) => `Les ${small(w)}`);
-const long = (min: number, s: number) => `${min} min${s ? ` ${String(s).padStart(2, '0')}` : ''}`;
+const long = (min: number, s: number) =>
+  min ? `${min} min${s ? ` ${String(s).padStart(2, '0')}` : ''}` : `${s} s`;
 
 export const fr: Lang = {
   line: 'Trouvez votre spot pour l’éclipse',
@@ -181,6 +182,41 @@ export const fr: Lang = {
   coveredAt: (much, time, where) => `La Lune cachera ${much} du Soleil à ${time}, ${where}.`,
   other: (ring, town, far) => `${ring ? 'L’anneau passe' : 'Il fera nuit'} ${at(town)}, à ${far}.`,
   strip: (ring, far) => `${ring ? 'L’anneau passe' : 'Il fera nuit'} à ${far} d’ici.`,
+
+  past: {
+    title: (date) => `L’éclipse du ${date}`,
+    over: 'Celle-\u2060ci est déjà passée.',
+    next: (date) => `La prochaine\u00a0: ${date}`,
+    tag: 'passée',
+    seats: 'Les meilleures places ce jour-\u2060là',
+    light: (ring) => (ring ? 'Pas d’anneau' : 'Il faisait jour'),
+    gets: (ring) => (ring ? 'Ici, on a vu l’anneau.' : 'Ici, il a fait nuit.'),
+    main: (ring, during, time) =>
+      ring
+        ? `L’anneau est apparu à ${time} et a duré environ ${during}.`
+        : `La nuit est tombée à ${time} et a duré environ ${during}.`,
+    hills: 'Aucune colline ne cachait l’éclipse.',
+    clear: 'Rien ne cachait l’éclipse.',
+    inTheWay: {
+      tree: 'Un arbre cachait l’éclipse.',
+      building: 'Un bâtiment cachait l’éclipse.',
+      hill: 'Une colline cachait l’éclipse.',
+    },
+    mayHide: {
+      tree: 'Un arbre a pu cacher l’éclipse.',
+      building: 'Un bâtiment a pu cacher l’éclipse.',
+      hill: 'Une colline a pu cacher l’éclipse.',
+    },
+    low: 'Le Soleil était trop bas ici.',
+    brief: (ring) =>
+      ring
+        ? 'Ici, on a vu l’anneau moins d’une minute, ou pas du tout.'
+        : 'Ici, il a fait nuit moins d’une minute, ou pas du tout.',
+    stays: (ring) => (ring ? 'Pas d’anneau ici.' : 'Il n’a pas fait nuit ici.'),
+    coveredAt: (much, time, where) => `La Lune cachait ${much} du Soleil à ${time}, ${where}.`,
+    unseen: 'Pas d’éclipse ici.',
+    strip: (ring, far) => `${ring ? 'L’anneau est passé' : 'Il a fait nuit'} à ${far} d’ici.`,
+  },
 
   near: (name) => `Près ${of(the(name))}`,
   where: (wind: number, high: High) => `${high && (high === 'low' ? 'bas ' : 'haut ')}vers ${WINDS[wind]}`,

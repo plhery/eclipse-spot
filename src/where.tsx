@@ -6,7 +6,7 @@ import { INK, style } from './atlas-style';
 import { best } from './best';
 import { mapmaker, patient } from './chart';
 import { count } from './count';
-import { coverage, localEclipse, pathMargin, type Coming } from './eclipse';
+import { coverage, isAhead, localEclipse, pathMargin, type Coming } from './eclipse';
 import { km, turn } from './geo';
 import { code, L, root, rtl } from './lang';
 import { mapped } from './mapped';
@@ -19,7 +19,7 @@ import { loadSkies, type Skies } from './skies';
 import { standsAround, standsOf, type Kind, type Stand } from './stands';
 import { Strip, type Card } from './strip';
 import { Tongues } from './tongues';
-import { country, distance, lasting, outlook, shortDay } from './words';
+import { country, distance, lasting, lasts, outlook, shortDay } from './words';
 
 export type At = { lat: number; lon: number; name?: string; snap?: boolean };
 type Hit = At & {
@@ -37,11 +37,14 @@ type Hit = At & {
 /** Close enough to point at one street. */
 const CLOSE = 13;
 
+const gone = (eclipse: Coming) => !isAhead(eclipse, Date.now());
+/** Where it goes light all along, or did. */
+const light = (eclipse: Coming) => (gone(eclipse) ? L.past : L).light(eclipse.kind === 'ring');
 /** What a place gets, next to its name. 99% is not nearly dark, so nobody reads it here. */
 function hit(eclipse: Coming, p: Omit<Hit, 'gets' | 'dark'>): Hit {
   const l = localEclipse(eclipse, p.lat, p.lon);
-  const light = l.cover < 0.005 ? L.none : L.light(eclipse.kind === 'ring');
-  return { ...p, gets: l.dark ? lasting(l.dark, eclipse) : light, dark: l.dark > 0 };
+  const gets = l.dark ? lasts(l, eclipse) : l.cover < 0.005 ? L.none : light(eclipse);
+  return { ...p, gets, dark: l.dark > 0 };
 }
 const ofTown = (eclipse: Coming, town: Place) => {
   const { id, lat, lon, called: name, country: c } = town;
@@ -152,6 +155,10 @@ type Props = {
   onTown(town: Place | null): void;
   onDates(): void;
   onIntro(): void;
+  /** From an eclipse that is over to one that is not. */
+  onNext(): void;
+  /** The day of that one. */
+  next: string;
   /** The map is there, or somebody is about to search. */
   onSettled(): void;
   /** The map is there, all of it. */
@@ -183,6 +190,8 @@ export function Where({
   onTown,
   onDates,
   onIntro,
+  onNext,
+  next,
   onSettled,
   onMap,
 }: Props) {
@@ -234,6 +243,7 @@ export function Where({
     };
   }, [eclipse]);
 
+  const over = gone(eclipse);
   const good = useMemo(
     () => (atlas && skies ? goodTowns(eclipse, atlas, skies, homeOf(atlas)) : []),
     [eclipse, some, skies],
@@ -254,7 +264,9 @@ export function Where({
         : good.map(({ place, dark, clear }) => ({
             key: `${place.id}`,
             name: place.called,
-            more: [country(place.country), outlook(clear).toLowerCase()].filter(Boolean).join(L.comma),
+            more: [country(place.country), !over && outlook(clear).toLowerCase()]
+              .filter(Boolean)
+              .join(L.comma),
             gets: lasting(dark, eclipse),
             lat: place.lat,
             lon: place.lon,
@@ -366,7 +378,7 @@ export function Where({
           return lat > s - by && lat < n + by && off < e - w + 2 * by;
         };
         // Towns in the dark with their minutes. For the cities around, the bitten Sun says it: a percentage reads as a chance.
-        const plain = L.light(ring).replace(/^./u, (c) => c.toLowerCase());
+        const plain = light(eclipse).replace(/^./u, (c) => c.toLowerCase());
         print.current = ({ places }) => {
           const features = places.flatMap((p) => {
             const big = p.people > 250000;
@@ -381,7 +393,7 @@ export function Where({
                 properties: {
                   id: p.id,
                   name: p.called,
-                  gets: l.dark ? `\n${lasting(l.dark, eclipse)}` : l.cover > 0.9 ? `\n${plain}` : '',
+                  gets: l.dark ? `\n${lasts(l, eclipse)}` : l.cover > 0.9 ? `\n${plain}` : '',
                   dark: l.dark > 0,
                   // All of it gone is for the path alone: a crescent has to stay in sight.
                   sun: `sun${l.dark ? STEPS : Math.min(STEPS - 2, Math.round(l.cover * STEPS))}`,
@@ -601,7 +613,7 @@ export function Where({
             </button>
           )}
           <h1 ref={title} class={near || town ? '' : 'line'} tabIndex={-1}>
-            {near ? L.tap : (town?.called ?? L.line)}
+            {near ? L.tap : (town?.called ?? (over ? L.past.over : L.line))}
           </h1>
           <button class="date" onClick={onDates}>
             <i class={eclipse.kind} />
@@ -609,9 +621,9 @@ export function Where({
             <Down />
           </button>
           {!town && !near && (
-            <button class="how" onClick={onIntro}>
-              <Play />
-              {L.intro.name}
+            <button class="how" onClick={over ? onNext : onIntro}>
+              {!over && <Play />}
+              {over ? L.past.next(shortDay(next)) : L.intro.name}
             </button>
           )}
         </header>
@@ -673,8 +685,8 @@ export function Where({
         </p>
         {!near && !query && !!cards.length && (
           <Strip
-            title={town ? L.free : L.seats}
-            aside={!town ? <Tongues /> : skies && outlook(skies.clear(town.lat, town.lon))}
+            title={town ? L.free : over ? L.past.seats : L.seats}
+            aside={!town ? <Tongues /> : skies && !over && outlook(skies.clear(town.lat, town.lon))}
             word={word}
             cards={cards}
             on={on}

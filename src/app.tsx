@@ -105,7 +105,7 @@ export function App() {
   /** The map comes first. Then, if nobody has begun to use it, what one can do with it. */
   const greet = () =>
     setTimeout(() => {
-      if (!fresh.current || document.hidden) return;
+      if (!fresh.current || document.hidden || !isAhead(here.current.eclipse, Date.now())) return;
       fresh.current = false;
       saw();
       count('intro');
@@ -154,7 +154,7 @@ export function App() {
 
   // A spot says its own, once it knows what it is called.
   useEffect(() => {
-    if (!at) document.title = titled(eclipse.date, town?.called);
+    if (!at) document.title = titled(eclipse.date, town?.called, !isAhead(eclipse, Date.now()));
   }, [view, town]);
   useEffect(() => {
     if (!visit) return;
@@ -172,7 +172,8 @@ export function App() {
   const go = (to: View) => {
     if (to.at && !at) back.current = document.activeElement?.closest('.cards button') ?? null;
     const before = kept()?.deep;
-    const deep = !to.at ? 0 : !at ? 1 : before ? before + 1 : 0;
+    // Another eclipse has another map: the one behind this spot is not the way back.
+    const deep = !to.at || to.eclipse !== eclipse ? 0 : !at ? 1 : before ? before + 1 : 0;
     history.pushState({ town: to.town, deep } satisfies Kept, '', hash(to));
     setView(to);
     if (to.at) setLast(to.at);
@@ -180,6 +181,12 @@ export function App() {
   };
   const goSpot = (to: At) =>
     go({ eclipse, at: to, town: town && km(town.lat, town.lon, to.lat, to.lon) < 25 ? view.town : '' });
+  const goEclipse = (to: Coming) => {
+    setLast(null);
+    count('eclipse', { date: to.date });
+    go({ eclipse: to, town: '', at: null });
+    back.current = '.date';
+  };
   const goTown = (to: Place | null) => {
     setCalm((n) => n + 1);
     setLast(null);
@@ -202,6 +209,8 @@ export function App() {
           count('how');
           setIntro(true);
         }}
+        onNext={() => goEclipse(next())}
+        next={next().date}
         onSettled={all}
         onMap={greet}
       />
@@ -224,11 +233,17 @@ export function App() {
           }}
           onTown={goTown}
           onSpot={goSpot}
+          onEclipse={(to, spot) => {
+            count('eclipse', { date: to.date });
+            go({ eclipse: to, town: '', at: spot });
+          }}
           onAnswer={() => setTold(true)}
           onMove={(to) => {
             const spot = hash({ ...view, at: to });
             history.replaceState({ town: view.town, deep: kept()?.deep ?? 0 } satisfies Kept, '', spot);
             setLast(to);
+            // Nothing left to look up without a signal.
+            if (!isAhead(eclipse, Date.now())) return;
             try {
               localStorage.setItem(LAST, spot);
             } catch {
@@ -257,16 +272,14 @@ export function App() {
         </button>
         <h2>{L.which}</h2>
         <ul>
-          {ECLIPSES.filter((e) => isAhead(e, Date.now())).map((e) => (
-            <li key={e.date}>
+          {/* Those that are over stay, to compare with what one saw. */}
+          {ECLIPSES.map((e) => (
+            <li key={e.date} class={isAhead(e, Date.now()) ? '' : 'over'}>
               <button
                 aria-current={e === eclipse}
                 onClick={() => {
                   dates.current?.close();
-                  setLast(null);
-                  count('eclipse', { date: e.date });
-                  go({ eclipse: e, town: '', at: null });
-                  back.current = '.date';
+                  goEclipse(e);
                 }}
               >
                 <i class={e.kind} />
@@ -274,11 +287,15 @@ export function App() {
                   {day(e.date)}
                   <small>{lands(e.where)}</small>
                 </span>
-                <b>
-                  {/* A number keeps its unit when the words break. */}
-                  {lasting(e.longest, e).replace(/(\d) /g, '$1\u00a0')}
-                  <small>{L.word(e.kind === 'ring')}</small>
-                </b>
+                {isAhead(e, Date.now()) ? (
+                  <b>
+                    {/* A number keeps its unit when the words break. */}
+                    {lasting(e.longest, e).replace(/(\d) /g, '$1\u00a0')}
+                    <small>{L.word(e.kind === 'ring')}</small>
+                  </b>
+                ) : (
+                  <b>{L.past.tag}</b>
+                )}
               </button>
             </li>
           ))}

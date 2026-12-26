@@ -127,10 +127,38 @@ for (const path of ['#2027-08-02/36.71711,-4.40964/Playa%20de%20La%20Malagueta',
 await visit('another eclipse: the keyboard stays with the date', wide, async (p) => {
   await p.locator('.date').focus();
   await p.keyboard.press('Enter');
-  await p.locator('.dates li button').first().focus();
+  assert.match(await p.locator('.dates li.over').innerText(), /^12 August 2026\n.*\nover$/i);
+  await p.locator('.dates li:not(.over) button').first().focus();
   await p.keyboard.press('Enter');
   await until(p, /^button\.date .*6 Feb 2027/);
 });
+await visit(
+  'an eclipse that is over: told in the past, no film, no way there, and one tap to the next one at the same place',
+  { ...phone, isNew: true },
+  async (p) => {
+    await p.waitForSelector('.map[data-ready]');
+    assert.equal(await p.locator('h1').innerText(), 'This one is over.');
+    assert.equal(await greeted(p), false);
+    await type(p, 'oviedo');
+    await p.locator('.found button').first().tap();
+    await answered(p);
+    assert.match(
+      await p.locator('.sheet').innerText(),
+      /It went dark here\.\s+The dark lasted about 1 min 50, from/,
+    );
+    assert.equal(await p.locator('.way').count(), 0);
+    assert.equal(await p.locator('button.wear').count(), 0);
+    await p.locator('.main').tap();
+    await p.waitForFunction(() => location.hash.startsWith('#2027-08-02/43.36'));
+    await answered(p);
+    assert.match(await p.locator('.sheet').innerText(), /It won’t go dark here/);
+    await p.locator('.leave').tap();
+    await p.waitForFunction(() => location.hash === '#2027-08-02');
+    await p.goBack();
+    await p.waitForFunction(() => location.hash.startsWith('#2026-08-12/43.36'));
+  },
+  '#2026-08-12',
+);
 await visit(
   'a search: said aloud, Escape ends it, Enter takes the first and leaves the field',
   wide,
