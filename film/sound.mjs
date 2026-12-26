@@ -1,15 +1,12 @@
 // The sound of the film for elsewhere, made from nothing: sines and noise, no recording and nobody's music.
-//   node film/sound.mjs out sound.wav
+//   node film/sound.mjs sound.wav
 // It reads the same cut as the picture: birds in the light, a thud and a chord when it goes, crickets in the dark.
 import { writeFileSync } from 'node:fs';
-import { CUTS, DARK, startsOf, STEP } from './promo-cut.ts';
+import { CUT, SECONDS, STARTS } from './promo-cut.ts';
 
-const [name = 'out', file = 'sound.wav'] = process.argv.slice(2);
-const cut = CUTS[name];
-const starts = startsOf(cut);
-const seconds = starts.at(-1) + cut.at(-1).len;
+const [file = 'sound.wav'] = process.argv.slice(2);
 const RATE = 48000;
-const size = Math.round(seconds * RATE);
+const size = Math.round(SECONDS * RATE);
 const dry = [new Float32Array(size), new Float32Array(size)];
 const wet = [new Float32Array(size), new Float32Array(size)];
 
@@ -144,7 +141,6 @@ const CHORDS = {
   G: [43, 50, 59, 62, 69],
   A: [45, 52, 59, 61, 64],
   Bm: [47, 54, 57, 62, 66],
-  Fm: [42, 50, 57, 62, 69],
   Em: [40, 52, 55, 62, 66],
 };
 const RUNS = {
@@ -152,70 +148,78 @@ const RUNS = {
   G: [74, 79, 83, 86, 83, 79],
   A: [73, 76, 81, 85, 81, 76],
   Bm: [74, 78, 83, 86, 83, 78],
-  Fm: [74, 78, 81, 86, 81, 78],
   Em: [71, 76, 79, 83, 79, 76],
 };
-/** Each place its chord; the last one leads home. */
-const WAY = { 5: ['G', 'Fm', 'Bm', 'G', 'A'], 6: ['G', 'Fm', 'Em', 'Bm', 'G', 'A'] };
-const many = cut.filter((s) => s.kind === 'place').length;
-let next = 0;
+/** It climbs, and pulls. */
+const riser = (at, len, from, to, gain = 0.05) => {
+  for (const [more, pan] of [
+    [1, -0.6],
+    [1.006, 0.6],
+    [1.5, 0],
+  ]) {
+    let turn = 0;
+    put(at, len, gain, pan, 0.5, (s) => {
+      const x = s / len;
+      turn += (TAU * hz(from) * (hz(to) / hz(from)) ** x * more) / RATE;
+      return (Math.sin(turn) + 0.4 * Math.sin(2 * turn)) * x * x * Math.min(1, (len - s) / 0.03);
+    });
+  }
+};
+const wind = (at, len, gain = 0.5) => air(at, len, gain, 120, 900, -0.5, 0.5);
 
-cut.forEach((shot, i) => {
-  const at = starts[i];
-  const end = at + shot.len;
-  if (shot.kind === 'out') {
-    birds(at, DARK.out, 0.06);
-    air(at + 0.35, 0.8, 0.5, 200, 2600);
-    thud(at + DARK.out, 0.75);
-    chord(at + DARK.out, end - at - DARK.out + 0.4, CHORDS.D, 0.055);
-    sparkle(at + DARK.out + 0.1, 1.4);
-    crickets(at + DARK.out + 0.3, end - at - DARK.out - 0.3);
-    pluck(at + DARK.out + 0.25, 74, 0.2, -0.2);
-    pluck(at + DARK.out + 0.5, 81, 0.2, 0.2);
-    pluck(at + DARK.out + 1, 78, 0.16);
-  } else if (shot.kind === 'map') {
-    const half = at + shot.len / 2;
-    air(at - 0.1, shot.len + 0.2, 0.7, 150, 1500, -1, 1);
-    chord(at, shot.len / 2 + 0.3, CHORDS.Bm, 0.04);
-    chord(half, shot.len / 2 + 0.3, CHORDS.G, 0.04);
-    run(at, half, RUNS.Bm);
-    run(half, end, RUNS.G, 0.13, 1);
-    for (let t = at; t < end; t += 0.5) thud(t, 0.16);
-  } else if (shot.kind === 'place') {
-    const key = WAY[many][next++];
-    const dark = at + DARK.place;
-    birds(at, DARK.place, 0.05);
-    pluck(at, RUNS[key][0], 0.15, -0.3);
-    pluck(at + 0.25, RUNS[key][1], 0.13, 0.3);
-    thud(dark, 0.6);
-    chord(dark, end - dark + 0.35, CHORDS[key], 0.05);
-    run(dark, end, RUNS[key], 0.13, 2);
-    sparkle(dark + 0.1, 0.8, 0.022);
-    crickets(dark + 0.2, end - dark - 0.2, 0.009);
-  } else if (shot.kind === 'wall') {
-    const dark = at + DARK.wall;
-    birds(at, DARK.wall, 0.055);
+CUT.forEach(({ kind, len, dark, go, out }, i) => {
+  const at = STARTS[i];
+  const end = at + len;
+  const open = at + out;
+  if (kind === 'street') {
+    const night = at + dark;
+    birds(at, dark, 0.055);
     // Not quite in tune, and dull: one stands behind a house.
-    pluck(at + 0.25, 63, 0.24, -0.1);
+    pluck(at, 63, 0.24, -0.1);
     pluck(at + 0.5, 57, 0.24, 0.1);
-    thud(dark, 0.45);
-    chord(dark, at + STEP[0] + 0.7 - dark, [39, 46, 52], 0.045);
-    for (const [k, s] of [0.02, 0.27, 0.52, 0.77].entries())
-      step(at + STEP[0] + s, 0.5, k % 2 ? 0.25 : -0.25);
-    air(at + STEP[0] - 0.1, 1.1, 0.45, 200, 2400, 0.6, -0.6);
-    const there = at + STEP[0] + 0.5;
-    const key = cut[i + 1]?.kind === 'end' ? 'A' : 'D';
-    thud(there, 0.6);
-    chord(there, end - there + 0.35, CHORDS[key], 0.055);
-    run(there, end, RUNS[key], 0.15);
-    sparkle(there, 1.2, 0.03);
-    crickets(there + 0.2, end - there - 0.2, 0.009);
+    thud(night, 0.7);
+    chord(night, out - dark + 0.2, [39, 46, 52], 0.05);
+    // Run.
+    for (let k = 0; k < 8; k++) step(at + go + k * 0.25, k > 3 ? 0.28 : 0.5, k % 2 ? 0.25 : -0.25);
+    air(at + go - 0.1, 0.9, 0.5, 200, 2600, 0.6, -0.6);
+    thud(open, 0.7);
+    chord(open, end - open + 0.3, CHORDS.D, 0.055);
+    run(open, end, RUNS.D, 0.14);
+    sparkle(open, 1.2, 0.03);
+    crickets(open + 0.2, end - open - 0.2, 0.009);
+  } else if (kind === 'hill') {
+    const night = at + dark;
+    wind(at - 0.1, 2.6, 0.7);
+    pluck(at, 63, 0.22, -0.1);
+    pluck(at + 0.5, 57, 0.22, 0.1);
+    chord(at, go + 0.3, [39, 46, 52], 0.04);
+    for (let k = 0; k < 8; k++) thud(at + go + k * 0.25, 0.16 + k * 0.03);
+    riser(at + go, dark - go, 50, 74);
+    chord(open, dark - out + 0.15, CHORDS.G, 0.05, 0.3);
+    run(open, night, RUNS.G, 0.12);
+    // The last of the light, on top of the mountain.
+    thud(night, 0.85);
+    chord(night, end - night + 0.3, CHORDS.Bm, 0.06);
+    run(night, end, RUNS.Bm, 0.15);
+    sparkle(night - 0.05, 1.5, 0.04);
+    wind(night, 2.4, 0.35);
+  } else if (kind === 'map') {
+    thud(at, 0.45);
+    chord(at, out + 0.2, CHORDS.Em, 0.045);
+    for (const s of [0, 0.5, 1, 1.5]) pluck(at + s, [64, 67, 71, 74][s * 2], 0.15, s - 0.7);
+    for (let k = 0; k < 11; k++) step(at + go + k * 0.25, 0.32, k % 2 ? 0.25 : -0.25);
+    air(open - 0.4, 0.8, 0.4, 200, 2400, -0.6, 0.6);
+    thud(open, 0.65);
+    chord(open, end - open + 0.3, CHORDS.A, 0.055);
+    run(open, end, RUNS.A, 0.15);
+    sparkle(open, 1.2, 0.03);
+    crickets(open + 0.2, end - open - 0.2, 0.009);
   } else {
     air(at - 0.2, 1.4, 0.8, 150, 2800, 0, 0);
     thud(at, 0.5);
     thud(at + 0.75, 0.7);
     chord(at, 1.2, CHORDS.D.slice(0, 3), 0.04, 0.6);
-    chord(at + 0.75, shot.len - 1.1, [...CHORDS.D, 69, 74], 0.05);
+    chord(at + 0.75, len - 1.1, [...CHORDS.D, 69, 74], 0.05);
     [74, 78, 81, 86].forEach((note, k) => pluck(at + 0.75 + k * 0.125, note, 0.2, -0.45 + k * 0.3));
     for (const [t, note] of [
       [1.75, 81],
@@ -226,7 +230,7 @@ cut.forEach((shot, i) => {
     ])
       pluck(at + t, note, 0.12, between(-0.4, 0.4));
     sparkle(at + 0.8, 2.6, 0.03);
-    crickets(at + 1, shot.len - 1.8, 0.008);
+    crickets(at + 1, len - 1.8, 0.008);
     // The light comes back.
     air(end - 1.1, 1, 0.4, 200, 3000);
     birds(end - 0.62, 0.62, 0.06);

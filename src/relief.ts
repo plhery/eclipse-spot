@@ -11,18 +11,18 @@ const HAZE = 14000;
 
 /** How a view lies on the screen: its first column in degrees, degrees to a column, the row of the horizon, rows to a degree. */
 type Lie = { cols: number; rows: number; first: number; each: number; flat: number; deg: number };
-type Relief = Lie & { ground: Ground; x: number; y: number; dots: Uint16Array };
+type Relief = Lie & { ground: Ground; x: number; y: number; eye: number; dots: Uint16Array };
 
-function shape(ground: Ground, x: number, y: number, lie: Lie): Relief {
+function shape(ground: Ground, x: number, y: number, eye: number, lie: Lie): Relief {
   const { cols, rows, first, each, flat, deg } = lie;
   const dots = new Uint16Array(cols * rows);
-  const eye = Math.max(0, ground.height(x, y)) + 2;
+  const { step } = ground;
   for (let i = 0; i < cols; i++) {
     const az = (first + (i + 0.5) * each) * RAD;
     const [s, c] = [Math.sin(az), Math.cos(az)];
     let best = -Infinity;
     let free = rows;
-    for (let d = 180; d < 125000 && free > 0; d += Math.max(40, d * 0.008)) {
+    for (let d = 180; d < 125000 && free > 0; d += Math.max(step / 3, d * 0.008)) {
       const [X, Y] = [x + s * d, y + c * d];
       const up = ground.height(X, Y);
       const t = (up - eye) / d - (d * 0.87) / (2 * 6371000);
@@ -31,7 +31,7 @@ function shape(ground: Ground, x: number, y: number, lie: Lie): Relief {
       const row = clamp(Math.round(flat - (Math.atan(t) / RAD) * deg), 0, rows);
       if (row >= free) continue;
       // Lit from the left and a little from above, like any map: it brings out the valleys.
-      const e = Math.max(70, d * 0.006);
+      const e = Math.max((step * 7) / 12, d * 0.006);
       const left = ground.height(X - c * e, Y + s * e);
       const right = ground.height(X + c * e, Y - s * e);
       const wet = up < 0.5 && left < 0.5 && right < 0.5;
@@ -42,7 +42,7 @@ function shape(ground: Ground, x: number, y: number, lie: Lie): Relief {
       free = row;
     }
   }
-  return { ...lie, ground, x, y, dots };
+  return { ...lie, ground, x, y, eye, dots };
 }
 
 let last: Relief | null = null;
@@ -56,13 +56,15 @@ export function relief(
   lie: Lie,
   /** What a slope looks like so deep in the haze, both 0 to 1; or the sea. */
   paint: (deep: number, light: number, sea: boolean) => number[],
+  eye = Math.max(0, ground.height(x, y)) + 2,
 ) {
   const same =
     last?.ground === ground &&
     last.x === x &&
     last.y === y &&
+    last.eye === eye &&
     (Object.keys(lie) as (keyof Lie)[]).every((k) => Math.abs(last![k] - lie[k]) < 1e-6);
-  if (!same) last = shape(ground, x, y, lie);
+  if (!same) last = shape(ground, x, y, eye, lie);
   const { cols, rows, dots } = last!;
   page ??= document.createElement('canvas');
   if (page.width !== cols || page.height !== rows) [page.width, page.height] = [cols, rows];

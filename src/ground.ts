@@ -55,7 +55,6 @@ const FINE = 320;
 const STEP = 120;
 const FAR = 128;
 const WIDE = 2000;
-const HALF = (FINE * STEP) / 2;
 
 /** The land around one place, as far as anyone can see from there. */
 export class Ground {
@@ -64,6 +63,9 @@ export class Ground {
     readonly lon: number,
     readonly near: Float32Array,
     readonly wide: Float32Array,
+    /** Squares along the side of the near map, and metres to each. */
+    readonly n = FINE,
+    readonly step = STEP,
   ) {}
 
   /** Metres east and north of the middle. */
@@ -71,7 +73,9 @@ export class Ground {
     return { x: turn(lon - this.lon) * across(this.lat), y: (lat - this.lat) * UP };
   }
   height(x: number, y: number) {
-    if (Math.abs(x) < HALF - STEP && Math.abs(y) < HALF - STEP) return between(this.near, FINE, STEP, x, y);
+    const { n, step } = this;
+    const edge = (n / 2 - 1) * step;
+    if (Math.abs(x) < edge && Math.abs(y) < edge) return between(this.near, n, step, x, y);
     // The wide map narrows towards the poles, like the planet does.
     const w = (x * across(this.lat + y / UP)) / across(this.lat);
     return between(this.wide, FAR, WIDE, w, y);
@@ -106,7 +110,7 @@ function between(a: Float32Array, n: number, step: number, x: number, y: number)
   return (a[k] * (1 - f) + a[k + 1] * f) * (1 - g) + (a[k + n] * (1 - f) + a[k + n + 1] * f) * g;
 }
 
-export async function loadGround(lat: number, lon: number) {
+export async function loadGround(lat: number, lon: number, fine = FINE, step = STEP) {
   const square = async (n: number, metres: number, steady: boolean) => {
     const zoom = Math.ceil(Math.log2((156543 * Math.cos(lat * RAD)) / metres / 1.1));
     const wanted = Array.from({ length: n * n }, (_, k) => {
@@ -124,8 +128,8 @@ export async function loadGround(lat: number, lon: number) {
     );
     return Float32Array.from(wanted, (w) => got.get(w.key)![w.at]);
   };
-  const [near, wide] = await Promise.all([square(FINE, STEP, true), square(FAR, WIDE, false)]);
-  return new Ground(lat, lon, near, wide);
+  const [near, wide] = await Promise.all([square(fine, step, true), square(FAR, WIDE, false)]);
+  return new Ground(lat, lon, near, wide, fine, step);
 }
 
 /** The lie of the land close by: 30 m squares, smoothed, for one map square and a little around it. */

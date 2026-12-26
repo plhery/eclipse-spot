@@ -79,8 +79,9 @@ export class Place {
     around.follow(x, y, day.local.azimuth);
     const hills = new Hills(await loadGround(lat, lon));
     hills.from(lat, lon);
-    for (let i = 0; around.version < 10 && i < 600; i++) await wait(100);
-    if (around.version < 10) throw new Error(`Not all of ${lat}, ${lon} arrived`);
+    const all = 1 + Math.round(around.held().size / around.size) ** 2;
+    for (let i = 0; around.version < all && i < 1200; i++) await wait(100);
+    if (around.version < all) throw new Error(`Not all of ${lat}, ${lon} arrived`);
     this.photos.wanted = true;
     const { azimuth } = day.local;
     this.scene = {
