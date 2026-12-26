@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Please do not open a public issue for a security vulnerability. Use GitHub’s private [security advisory form](https://github.com/plhery/umbra-eclipse-atlas/security/advisories/new) and include:
+Please do not open a public issue for a security vulnerability. Use GitHub’s private [security advisory form](https://github.com/plhery/eclipse-finder/security/advisories/new) and include:
 
 - the affected URL or component;
 - clear reproduction steps;
