@@ -42,8 +42,8 @@ type Story = {
 const STORIES: Record<string, Story> = {
   total: {
     date: '2027-08-02',
-    spot: { lat: 35.1644, lon: -5.26789 },
-    before: [18, 75],
+    spot: { lat: 35.17579, lon: -5.2727 },
+    before: [18, 30],
     wide: { lat: 33.4, lon: 4.5, zoom: 3.35 },
     towns: [
       { lat: 36.53, lon: -6.29 },

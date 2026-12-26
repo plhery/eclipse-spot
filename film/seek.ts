@@ -52,7 +52,9 @@ export async function seek(lat: number, lon: number, cells: number, date = '2027
           const balance = Math.min(walls, 10) / 10 + Math.min(leaves, 5) / 10 + Math.min(open, 9) / 9;
           const score = balance * Math.min(1.2, mean / 10);
           if (score < 0.9) continue;
-          if (judge(a, hills, day, x, y).sight !== 'clear') continue;
+          // A plain yes, as the site says it: nothing hides the Sun, and no house is missing from the map.
+          const { sight, blind, on } = judge(a, hills, day, x, y);
+          if (sight !== 'clear' || blind || on !== 'ground') continue;
           found.push({ ...a.place(x, y), score, walls, leaves, hills: mean, dark: day.local.dark });
         }
     }

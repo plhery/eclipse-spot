@@ -21,7 +21,7 @@ npm run build
 npm start       # serves dist/ and the squares on 4180
 ```
 
-`PORT`, `CACHE_DIR`, `CACHE_GB` (20), `AT_ONCE` (10), `HANDS` (2), `COPY_DIR`, `SITE_DIR`, `SITE_URL`, `OTHER_NAMES` (they lead to `SITE_URL`) and `NOINDEX` change the server. The map of a path is made once with `data/copy.sh` (`data/COPY.md`). `data/warm.ts` then asks the site for what people will want first. Without a map, `LIVE_MAP=1` reads Overture's own tiles: for your own machine only, they don't allow it on a public site.
+`PORT`, `CACHE_DIR`, `CACHE_GB` (20), `AT_ONCE` (10), `HANDS` (2), `COPY_DIR`, `SITE_DIR`, `SITE_URL`, `OTHER_NAMES` (they lead to `SITE_URL`) and `NOINDEX` change the server. The map of a path is made once with `data/copy.sh` (`data/COPY.md`). `data/warm.ts` then asks the site for what people will want first. `data/tell.ts` tells search engines about pages that say something new (IndexNow; the `.txt` in `public/` is its key, use your own). Without a map, `LIVE_MAP=1` reads Overture's own tiles: for your own machine only, they don't allow it on a public site.
 
 The name is in `src/lang/list.ts`, the address of the code at the top of `vite.config.ts`.
 

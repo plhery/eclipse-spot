@@ -16,7 +16,7 @@ const FILES = import.meta.glob<string>('./film/*.{mp4,jpg}', {
 });
 /** What they show: film/intro.ts has the same spots. */
 const FILMS = {
-  total: { date: '2027-08-02', name: 'Chefchaouen', country: 'MA', lat: 35.1644, lon: -5.26789 },
+  total: { date: '2027-08-02', name: 'Chefchaouen', country: 'MA', lat: 35.17579, lon: -5.2727 },
   ring: { date: '2027-02-06', name: 'Esquel', country: 'AR', lat: -42.91397, lon: -71.31186 },
 };
 /** When each of the three steps begins, and the end, in seconds. */
