@@ -65,6 +65,7 @@ export const style = (ring: boolean, alone = false) => {
       shadow: { type: 'geojson', data: empty },
       towns: { type: 'geojson', data: empty },
       pins: { type: 'geojson', data: empty },
+      looked: { type: 'geojson', data: empty },
     },
     layers: [
       {
@@ -327,6 +328,19 @@ export const style = (ring: boolean, alone = false) => {
             '#fffaf0',
           ],
           'text-halo-width': 1.8,
+        },
+      },
+      // The spots somebody has looked at. Further out they would only cover the towns.
+      {
+        id: 'looked',
+        type: 'symbol',
+        source: 'looked',
+        minzoom: 9,
+        layout: {
+          'icon-image': ['get', 'sees'],
+          'icon-size': ['interpolate', ['linear'], ['zoom'], 9, 0.5, 13, 1],
+          'icon-overlap': 'always',
+          'symbol-sort-key': ['get', 'order'],
         },
       },
       // Pins stand on top of the map: names keep out from under them.

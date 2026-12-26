@@ -9,6 +9,7 @@ import { count } from './count';
 import { coverage, isAhead, localEclipse, pathMargin, type Coming } from './eclipse';
 import { km, turn } from './geo';
 import { code, L, root, rtl } from './lang';
+import { looked, type Sees } from './looked';
 import { mapped } from './mapped';
 import { RAD } from './scene';
 import { goodTowns } from './good';
@@ -111,6 +112,49 @@ const sun = (gone: number, ring: boolean) => {
     c.globalCompositeOperation = 'source-atop';
     disc(far * 17, 17.5, INK);
   }
+  return c.getImageData(0, 0, size, size);
+};
+
+/** A spot somebody has looked at says what came out: a tick, a cross, or a question. */
+const MARKS: Record<Sees, string> = { yes: '#23804f', no: '#8f2f45', maybe: '#6d628c' };
+const mark = (sees: Sees) => {
+  const size = 96;
+  const c = new OffscreenCanvas(size, size).getContext('2d')!;
+  const disc = (r: number, fill: string) => {
+    c.fillStyle = fill;
+    c.beginPath();
+    c.arc(size / 2, size / 2, r, 0, 7);
+    c.fill();
+  };
+  c.shadowColor = '#221a3a66';
+  c.shadowBlur = 8;
+  c.shadowOffsetY = 3;
+  disc(41, '#fff9ee');
+  c.shadowColor = 'transparent';
+  disc(34, MARKS[sees]);
+  c.strokeStyle = c.fillStyle = '#fff9ee';
+  c.lineWidth = 9;
+  c.lineCap = c.lineJoin = 'round';
+  c.beginPath();
+  if (sees === 'yes') {
+    c.moveTo(33, 50);
+    c.lineTo(44, 61);
+    c.lineTo(64, 38);
+  } else if (sees === 'no') {
+    c.moveTo(36, 36);
+    c.lineTo(60, 60);
+    c.moveTo(60, 36);
+    c.lineTo(36, 60);
+  } else {
+    // The Arabic one looks the other way.
+    c.translate(size / 2, 0);
+    if (rtl) c.scale(-1, 1);
+    c.arc(0, 38, 11, Math.PI, Math.PI * 2.4);
+    c.quadraticCurveTo(0, 50, 0, 56);
+    c.moveTo(0, 69);
+    c.lineTo(0, 69.1);
+  }
+  c.stroke();
   return c.getImageData(0, 0, size, size);
 };
 
@@ -343,25 +387,33 @@ export function Where({
       m.on('click', (e: MapMouseEvent) => {
         setHits(null);
         const { x, y } = e.point;
-        const label = m.getLayer('pinned')
-          ? m.queryRenderedFeatures(
-              [
-                [x - 8, y - 8],
-                [x + 8, y + 8],
-              ] as never,
-              { layers: ['pinned', 'towns'] },
-            )[0]
-          : undefined;
+        const under = (by: number, layers: string[]) =>
+          m.getLayer('pinned') &&
+          m.queryRenderedFeatures(
+            [
+              [x - by, y - by],
+              [x + by, y + by],
+            ] as never,
+            { layers },
+          )[0];
+        const seen = under(4, ['looked']);
+        if (seen) {
+          const { lat, lon, name } = seen.properties as At;
+          return act.current.onGo({ lat, lon, name });
+        }
+        const label = under(8, ['pinned', 'towns']);
         if (label) return act.current.onTown(known.current!.at(label.properties.id)!);
         point(e.lngLat);
       });
       m.on('mousemove', (e: MapMouseEvent) => {
         const on =
-          m.getLayer('pinned') && m.queryRenderedFeatures(e.point, { layers: ['pinned', 'towns'] }).length;
+          m.getLayer('pinned') &&
+          m.queryRenderedFeatures(e.point, { layers: ['pinned', 'towns', 'looked'] }).length;
         m.getCanvas().style.cursor = on || m.getZoom() >= CLOSE ? 'pointer' : '';
       });
       m.once('style.load', () => {
         for (let i = 0; i <= STEPS; i++) m.addImage(`sun${i}`, sun(i / STEPS, ring));
+        for (const sees of ['yes', 'no', 'maybe'] as const) m.addImage(sees, mark(sees), { pixelRatio: 3 });
         // Nothing to see, but as big as a pin.
         m.addImage('pin', { width: 84, height: 84, data: new Uint8Array(84 * 84 * 4) });
         const shape = outline(eclipse, line);
@@ -449,6 +501,19 @@ export function Where({
         m.jumpTo({ center: [at.lon, at.lat], zoom: 14.5 });
     } else if (was) out();
   }, [ready, town, spots, at]);
+
+  // Back from a spot, the map has it.
+  useEffect(() => {
+    if (!ready || away) return;
+    (map.current!.getSource('looked') as GeoJSONSource).setData({
+      type: 'FeatureCollection',
+      features: looked(eclipse.date).map(({ lat, lon, name, sees }, order) => ({
+        type: 'Feature',
+        properties: { lat, lon, name, sees, order },
+        geometry: { type: 'Point', coordinates: [lon, lat] },
+      })),
+    });
+  }, [ready, away]);
 
   // Every card has its pin. Out on the whole path there is room for one only: that of the card looked at.
   const pins = useRef<Marker[]>([]);

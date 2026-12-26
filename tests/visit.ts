@@ -213,6 +213,31 @@ await visit(
   },
   '#2027-08-02/36.71711,-4.40964/Playa%20de%20La%20Malagueta',
 );
+await visit(
+  'spots looked at: marked on the map behind them, and one tap from it',
+  phone,
+  async (p) => {
+    const marks = () =>
+      p.evaluate(() =>
+        (JSON.parse(localStorage.getItem('looked-at') ?? '[]') as { sees: string }[]).map((s) => s.sees),
+      );
+    await answered(p);
+    assert.match(await p.locator('.sheet h1').innerText(), /You’ll see it/);
+    await p.waitForTimeout(800);
+    assert.deepEqual(await marks(), ['yes']);
+    await p.locator('.leave').tap();
+    await p.waitForSelector('.map[data-ready]');
+    await p.waitForTimeout(2500);
+    // Beside its middle: only the mark leads to the very same spot.
+    const { width, height } = p.viewportSize()!;
+    await p.touchscreen.tap(width / 2 + 9, height / 2 + 6);
+    await answered(p);
+    assert.match(p.url(), /#2027-08-02\/36\.71711,-4\.40964\/Playa%20de%20La%20Malagueta$/);
+    await p.waitForTimeout(800);
+    assert.deepEqual(await marks(), ['yes']);
+  },
+  '#2027-08-02/36.71711,-4.40964/Playa%20de%20La%20Malagueta',
+);
 await visit('a town without checked spots: Enter on the map takes the middle', wide, async (p) => {
   await type(p, 'velez malaga');
   await p.keyboard.press('Enter');

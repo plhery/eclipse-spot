@@ -6,6 +6,7 @@ import { km } from './geo';
 import { wayOut, type Good } from './good';
 import { loadGround } from './ground';
 import { dayAt, Hills, judge, look, nearest, outside, REACH, type Day } from './judge';
+import { sees, type Sees } from './looked';
 import { housesAt } from './mapped';
 import { centreLine, toTheDark, type Step } from './path';
 import { Photos } from './photo';
@@ -48,6 +49,8 @@ export type Told = Said & {
   busy: boolean;
   /** Whether it has been and gone. */
   over: boolean;
+  /** For the mark it leaves on the map. */
+  sees: Sees | null;
 };
 
 /** Who wants north up on one spot wants it on the next. */
@@ -341,6 +344,7 @@ export class Stage {
         north,
         busy: known === 'queue' && told.act === 'wait',
         over,
+        sees: over ? null : sees(local, answer, known),
       });
     this.tick(this.when);
     // Until there is something to see there, the last view stays.

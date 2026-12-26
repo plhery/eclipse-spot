@@ -5,6 +5,7 @@ import { localEclipse, nextAt, type Coming } from './eclipse';
 import { km } from './geo';
 import { Back, Close, Glasses, Home, Minus, Plus, Share, Sun, Way } from './icons';
 import { L, rtl } from './lang';
+import { visit } from './looked';
 import { housesAt } from './mapped';
 import type { Atlas, Place } from './places';
 import { loadSkies } from './skies';
@@ -89,6 +90,7 @@ export function Spot({
     if (!atlas) return;
     let last = '';
     let rest = 0;
+    const look = visit(eclipse.date);
     const s = (stage.current = new Stage(
       {
         sky: sky.current!,
@@ -120,6 +122,7 @@ export function Spot({
         // The same words a few steps on: the links in "Get ready" still have to lead there.
         rest = window.setTimeout(() => {
           onMove(here.current!);
+          if (t.sees) look(here.current!, t.sees);
           setTold(t);
         }, 500);
         if (now === last) return;
