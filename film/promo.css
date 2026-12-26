@@ -59,7 +59,7 @@
   line-height: 1.35;
 }
 #film .fine p:first-child {
-  font-size: calc(3.6 * var(--u));
+  font-size: calc(4.2 * var(--u));
 }
 /* Above what the apps write over it. */
 #film.tall .fine {
@@ -85,8 +85,14 @@
   inset-inline: 6% 42%;
 }
 /* On one line, above the roofs. */
-#film.square .line,
-#film.wide .line {
+#film .line {
   font-size: calc(11.4 * var(--u));
   white-space: nowrap;
+}
+#film .owner {
+  right: calc(2 * var(--u));
+  bottom: calc(1.6 * var(--u));
+  color: var(--ink);
+  font-size: calc(2.6 * var(--u));
+  text-shadow: 0 0 3px #fff9ee;
 }

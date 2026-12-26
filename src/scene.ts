@@ -22,7 +22,17 @@ export type Scene = {
   /** Only passing by, in a film: no room for doubt about how tall things are. */
   sure?: true;
   /** And its own way to frame the sky: degrees below the horizon and in all, how big the Sun is, how much of its way shows, turned to it or to the dark. */
-  lens?: { below: number; span: number; disc: number; way: number; hold: boolean };
+  lens?: {
+    below: number;
+    span: number;
+    disc: number;
+    way: number;
+    hold: boolean;
+    /** A camera that flies: its height above the sea in metres, how far to the side of the dark it looks, and whether something hides the Sun from there. */
+    eye?: number;
+    turn?: number;
+    hid?: boolean;
+  };
 };
 
 export const RAD = Math.PI / 180;

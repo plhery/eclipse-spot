@@ -133,7 +133,7 @@ function sketch(
     const f = (i: number) => clamp(mix(color[i] * shade, air[i], haze), 0, 255) | 0;
     return (255 << 24) | (f(2) << 16) | (f(1) << 8) | f(0);
   };
-  const eye = a.eye(X0, Y0);
+  const eye = scene.lens?.eye ?? a.eye(X0, Y0);
   const here = a.cell(X0, Y0);
   const roof = here >= 0 && a.kind[here] === HOUSE;
   const leaves: number[] = [];
@@ -278,7 +278,7 @@ export function drawSky(canvas: HTMLCanvasElement, scene: Scene) {
   const deg = h / span;
   const flat = h - below * deg;
   // Turned to the dark; it only follows the Sun when it would leave the picture.
-  const middle = day.local.azimuth;
+  const middle = day.local.azimuth + (lens?.turn ?? 0);
   const off = ((now.azimuth - middle + 540) % 360) - 180;
   const room = lens?.hold ? 0 : Math.max(10, w / 2 / deg - 9);
   const aim = middle + off - clamp(off, -room, room);
@@ -382,7 +382,7 @@ export function drawSky(canvas: HTMLCanvasElement, scene: Scene) {
       const k = wet ? 1 : 1 + (light - 0.5) * 0.5 * (1 - deep);
       return color.map((v) => v * k);
     };
-    c.drawImage(relief(hills.ground, x, y, lie, paint), 0, 0, w, h);
+    c.drawImage(relief(hills.ground, x, y, lie, paint, lens?.eye), 0, 0, w, h);
   } else {
     c.fillStyle = css(tone('hill'));
     c.fillRect(0, sy(0), w, h);
@@ -418,11 +418,13 @@ export function drawSky(canvas: HTMLCanvasElement, scene: Scene) {
   c.drawImage(sketch(scene, w, h, q, deg, flat, aim, night), 0, 0, w, h);
   // Behind something: say where it is all the same, as if one could look through.
   const { thing, hill } = front;
-  if (thing || hill || now.altitude < Math.max(front.look.angle, skyline(now.azimuth)) + 2) {
+  if (lens?.hid ?? (thing || hill || now.altitude < Math.max(front.look.angle, skyline(now.azimuth)) + 2)) {
     // No doubt about it: then nothing there may look like a Sun to see.
     const sure =
-      (thing && front.look.least > now.altitude) || (hill && skyline(now.azimuth) - 0.3 > now.altitude);
-    if (sure) track(0.16);
+      lens?.hid ||
+      (thing && front.look.least > now.altitude) ||
+      (hill && skyline(now.azimuth) - 0.3 > now.altitude);
+    if (sure) track(0.16 * (lens?.way ?? 1));
     else if (thing || hill) {
       track(0.22);
       shine(0.4);
