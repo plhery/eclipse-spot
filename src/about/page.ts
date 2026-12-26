@@ -20,7 +20,7 @@ const linked = (words: string, ...to: string[]) => {
 };
 
 /** What stands between <main> and </main>. */
-export function about(code: Code, home: string) {
+export function about(code: Code, name: string, home: string) {
   const w = ABOUT[code];
   const p = (words: string, ...to: string[]) => `<p>${linked(words, ...to)}</p>`;
   const li = (words: string, ...to: string[]) => `<li>${linked(words, ...to)}</li>`;
@@ -36,7 +36,7 @@ export function about(code: Code, home: string) {
       : `<a href="${root}${l.path}about.html" lang="${l.tag}" onclick="try{localStorage.lang='${l.code}'}catch{}">${l.name}</a>`,
   );
   return [
-    p(`[${w.back}]`, './'),
+    p(`[${name}]`, './'),
     `<h1>${w.title}</h1>`,
     `<p class="tongues">${tongues.join(' ')}</p>`,
     `<h2>${w.privacy}</h2>`,

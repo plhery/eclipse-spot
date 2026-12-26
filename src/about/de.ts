@@ -2,7 +2,6 @@ import type { About } from './en';
 
 export const de: About = {
   title: 'Quellen und Datenschutz',
-  back: 'Zurück zur Karte',
   privacy: 'Datenschutz',
   counted:
     'Keine Cookies, kein Konto, keine Werbung. Wir zählen Besuche, ein paar Klicks und wie oft zu viel los war. Welche Orte du dir ansiehst oder was du eintippst, erfassen wir nie.',

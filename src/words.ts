@@ -36,6 +36,8 @@ const dates = once(() => {
 const FIRST: Record<string, string> = { fr: '1er ', it: '1º ' };
 const first = (date: string) => date.replace(/^1 /, FIRST[code] ?? '1 ');
 const full = (date: string) => first(dates().long.format(Date.parse(date)));
+/** What the browser's tab, a bookmark and the list of pages one has seen say. */
+export const titled = (date: string, place?: string) => L.title(full(date), place);
 /** "2 August 2027". What would take two lines of a phone's list is short there: "2 ago 2027", "25. Nov. 2030". */
 export const day = (date: string): string => {
   const long = full(date);

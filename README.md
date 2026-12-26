@@ -1,4 +1,4 @@
-# Cover the Sun
+# Eclipse Finder
 
 ![A black Sun with a bright rim over trees and a house at dusk](public/share.jpg)
 
@@ -23,7 +23,7 @@ npm start       # serves dist/ and the squares on 4180
 
 `PORT`, `CACHE_DIR`, `CACHE_GB` (20), `AT_ONCE` (10), `HANDS` (2), `COPY_DIR`, `SITE_DIR`, `SITE_URL` and `NOINDEX` change the server. The map of a path is made once with `data/copy.sh` (`data/COPY.md`). `data/warm.ts` then asks the site for what people will want first. Without a map, `LIVE_MAP=1` reads Overture's own tiles: for your own machine only, they don't allow it on a public site.
 
-The name and the address of the code are in one place, the top of `vite.config.ts`.
+The name is in `src/lang`, one for each language, and the address of the code at the top of `vite.config.ts`.
 
 Outside Spain there is no photo we may show, so the ground is drawn from the same heights. `VITE_WORLD_PHOTO=on`, set for both the build and the server, shows Esri's photo on your own machine.
 

@@ -36,7 +36,8 @@ const send = (payload: object) => {
           hostname: location.hostname,
           screen: `${screen.width}x${screen.height}`,
           language: navigator.language,
-          title: document.title,
+          // Never the page's own title: that one says the place.
+          title: 'Eclipse Finder',
           url: `/${LANGS.find((l) => l.code === code)!.path}`,
           referrer: from(),
           ...payload,

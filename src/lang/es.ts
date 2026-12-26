@@ -5,13 +5,18 @@ const long = (min: number, s: number) => `${min} min${s ? ` ${s} s` : ''}`;
 
 /** Glasses have another name in every country: gafas (puestas), lentes, anteojos (puestos). */
 export const spanish = (gafas: string, o: 'a' | 'o'): Lang => ({
-  title: '%NAME%: ¿verás el eclipse desde ahí?',
+  name: 'Buscaeclipses',
+  short: 'Buscaeclipses',
+  line: 'Encuentra el mejor sitio',
+  title: (date, place) =>
+    place
+      ? `${place}, eclipse del ${date}: encuentra el mejor sitio | Buscaeclipses`
+      : `Eclipse del ${date}: el mejor sitio | Buscaeclipses`,
   description:
-    'Elige un hotel, una playa o una calle y mira si un edificio, un árbol o un cerro tapa desde ahí el eclipse total de Sol del 2 de agosto de 2027, cuánto dura la oscuridad y dónde ponerte si no se ve.',
+    'Hotel, playa o calle: ¿dónde se ve mejor el eclipse total de Sol del 2 de agosto de 2027, sin edificios, árboles ni cerros delante, y cuánto dura la oscuridad?',
   pick: 'Elige un hotel, una playa o una calle y mira si algo tapa la vista.',
   picture: 'Un Sol negro de borde brillante sobre unos árboles y una casa al anochecer',
 
-  ask: '¿Verás el eclipse?',
   tap: 'Toca el punto exacto',
   whole: 'Todo el recorrido',
   hotel: 'Hotel, playa, calle',

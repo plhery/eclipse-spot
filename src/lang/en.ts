@@ -11,14 +11,21 @@ const WINDS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west
  */
 export const en = {
   // ---- the page itself, filled in by vite.config.ts
-  title: '%NAME%: will you see the eclipse from there?',
+  /** What it is called, under its icon on a phone, and what it is for. */
+  name: 'Eclipse Finder',
+  short: 'Eclipse Finder',
+  line: 'Find your best spot',
+  /** Of the page, once a place is chosen or before. No place is ever called the best one: it may not be. */
+  title: (date: string, place?: string) =>
+    place
+      ? `${place}, eclipse of ${date}: find your best spot | Eclipse Finder`
+      : `Eclipse Finder: find your best spot for ${date}`,
   description:
-    'Pick a hotel, a beach or a street and see whether a building, a tree or a hill hides the total solar eclipse of 2 August 2027 from there, for how long it goes dark, and where to stand instead.',
+    'Your best spot for the total solar eclipse of 2 August 2027: is a building, tree or hill in the way of your hotel, beach or street, and how long does it go dark?',
   pick: 'Pick a hotel, a beach or a street, and see what stands in the way.',
   picture: 'A black Sun with a bright rim over trees and a house at dusk',
 
   // ---- the map
-  ask: 'Will you see the eclipse?',
   tap: 'Tap your spot',
   whole: 'All of it',
   hotel: 'Hotel, beach, address',

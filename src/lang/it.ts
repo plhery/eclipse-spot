@@ -13,16 +13,23 @@ const at = (name: string) =>
 /** Il 98%, l’80%, l’11%, l’1%, lo 0%. */
 const the = (much: string) =>
   /^0\D/.test(much) ? `lo ${much}` : /^(1|8\d?|11)\D/.test(much) ? `l’${much}` : `il ${much}`;
+/** Del 2 agosto, dell’8 aprile, dell’11 giugno. */
+const of = (date: string) => (/^(8|11) /.test(date) ? `dell’${date}` : `del ${date}`);
 const upper = (words: string) => words[0].toUpperCase() + words.slice(1);
 
 export const it: Lang = {
-  title: '%NAME%: da dove vedrai l’eclissi?',
+  name: 'Trova Eclissi',
+  short: 'Trova Eclissi',
+  line: 'Scopri il posto migliore',
+  title: (date, place) =>
+    place
+      ? `${place}, eclissi ${of(date)}: scopri il posto migliore | Trova Eclissi`
+      : `Eclissi ${of(date)}: il posto migliore | Trova Eclissi`,
   description:
-    'Scegli un hotel, una spiaggia o una via e guarda se un edificio, un albero o una collina copre da lì l’eclissi totale di Sole del 2 agosto 2027, per quanto tempo farà buio e dove metterti se non si vede.',
+    'Hotel, spiaggia o via: dove si vede meglio l’eclissi totale di Sole del 2 agosto 2027, senza edifici, alberi o colline davanti, e quanto dura il buio?',
   pick: 'Scegli un hotel, una spiaggia o una via e guarda se c’è qualcosa davanti.',
   picture: 'Un Sole nero dal bordo luminoso sopra degli alberi e una casa al crepuscolo',
 
-  ask: 'Vedrai l’eclissi?',
   tap: 'Tocca il punto esatto',
   whole: 'Tutta la mappa',
   hotel: 'Hotel, spiaggia, via',

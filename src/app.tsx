@@ -9,7 +9,7 @@ import { code, L } from './lang';
 import { loadAtlas, loadFew, type Atlas, type Place } from './places';
 import { Spot } from './spot';
 import { Where, type At } from './where';
-import { day, lands, lasting } from './words';
+import { day, lands, lasting, titled } from './words';
 
 /** One eclipse, one town to look around in or none, one spot or none. The town goes by name and country. */
 type View = { eclipse: Coming; town: string; at: At | null };
@@ -132,6 +132,10 @@ export function App() {
     setVisit((v) => v + 1);
   }, [town]);
 
+  // A spot says its own, once it knows what it is called.
+  useEffect(() => {
+    if (!at) document.title = titled(eclipse.date, town?.called);
+  }, [view, town]);
   useEffect(() => {
     if (!visit) return;
     // Once the list that led here is gone.

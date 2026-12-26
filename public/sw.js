@@ -31,7 +31,7 @@ addEventListener('fetch', (e) => {
   if (page && !/^([a-z-]+\/)?$/.test(path)) return;
   // The page itself comes fresh whenever it can; its parts and the land never change under the same name.
   const land = /^(around|hills)\//.test(path);
-  if (!page && !land && !/^assets\/|\.(svg|png|webmanifest)$/.test(path)) return;
+  if (!page && !land && !/^assets\/|\.(svg|png)$/.test(path)) return;
   const name = land ? LAND : SITE;
   const key = page ? root.href + path : request;
   e.respondWith(

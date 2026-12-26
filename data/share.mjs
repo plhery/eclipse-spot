@@ -15,27 +15,41 @@ const page = await browser.newPage({ viewport: { width: 1740, height: 1300 }, re
 const only = process.argv.slice(2);
 for (const { code, path, tag } of LANGS) {
   if (only.length && !only.includes(code)) continue;
-  const { ask } = (await import(`../src/lang/${code}.ts`))[code];
+  const { name, line } = (await import(`../src/lang/${code}.ts`))[code];
   await page.goto('about:blank');
   await page.goto(`${SITE}/${path}${path ? '' : '?lang=en'}${SPOT}`);
   await page.waitForSelector('.main:not(:disabled)');
   await page.addStyleTag({
     content: `
       .spot { grid-template-rows: 630px auto 1fr !important }
-      .spot > :not(canvas:first-child), .where { visibility: hidden }
-      #says { position: fixed; inset-inline-start: 72px; top: 0; display: grid; align-content: center;
-        width: 560px; height: 630px; color: #fff9ee; font-size: 104px; font-weight: 700; line-height: 0.96;
-        letter-spacing: -0.04em }
-      [dir='rtl'] #says { font-size: 96px; line-height: 1.3 }
+      .spot > :not(canvas[role='img']), .where { visibility: hidden }
+      #says { position: fixed; inset-inline-start: 72px; top: 0; display: grid; align-content: center; grid-template-columns: 100%;
+        width: 610px; height: 500px; color: #fff9ee; font-weight: 700; line-height: 0.96; letter-spacing: -0.04em }
+      #says small { display: block; margin-top: 28px; color: inherit; font-size: 48px; font-weight: 500; line-height: 1.1;
+        letter-spacing: -0.02em }
+      [dir='rtl'] #says { line-height: 1.15 }
     `,
   });
-  await page.evaluate((ask) => {
-    const says = document.createElement('div');
-    says.id = 'says';
-    says.textContent = ask;
-    document.body.append(says);
-    dispatchEvent(new Event('resize'));
-  }, ask);
+  await page.evaluate(
+    (words) => {
+      const says = document.createElement('div');
+      says.id = 'says';
+      const [name, line] = words.map((word, i) => {
+        const one = says.appendChild(document.createElement(i ? 'small' : 'b'));
+        one.textContent = word;
+        return one;
+      });
+      document.body.append(says);
+      // As large as its longest word lets it be.
+      for (let size = document.dir === 'rtl' ? 112 : 132; size > 60; size--) {
+        name.style.fontSize = `${size}px`;
+        if (name.scrollWidth <= says.clientWidth) break;
+      }
+      line.dir = 'auto';
+      dispatchEvent(new Event('resize'));
+    },
+    [name.replace('-', '-\u2060'), line],
+  );
   await page.waitForTimeout(1500);
   const shot = await page.screenshot({
     clip: { x: tag === 'ar' ? 540 : 0, y: 0, width: 1200, height: 630 },

@@ -2,7 +2,6 @@ import type { About } from './en';
 
 export const fr: About = {
   title: 'Sources et vie privée',
-  back: 'Retour à la carte',
   privacy: 'Vie privée',
   counted:
     'Pas de cookies, pas de compte, pas de publicité. Nous comptons les visites, quelques clics et les moments où il y a trop de monde, jamais les endroits que vous regardez ni ce que vous écrivez.',

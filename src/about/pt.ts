@@ -2,7 +2,6 @@ import type { About } from './en';
 
 export const pt: About = {
   title: 'Fontes e privacidade',
-  back: 'Voltar ao mapa',
   privacy: 'Privacidade',
   counted:
     'Sem cookies, sem cadastro, sem anúncios. Contamos as visitas, alguns toques e quantas vezes o site ficou cheio, nunca os lugares que você olha nem o que digita.',

@@ -1,4 +1,5 @@
 // The other languages: complete, nothing left in English, and never careless about the glasses.
+import { readFile } from 'node:fs/promises';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { about, ABOUT } from '../src/about/page';
 import { ECLIPSES } from '../src/eclipse';
@@ -10,7 +11,19 @@ import { es, spanish } from '../src/lang/es';
 import { fr } from '../src/lang/fr';
 import { it as italian } from '../src/lang/it';
 import { pt } from '../src/lang/pt';
-import { country, day, distance, lands, lasting, named, near, percent, shortDay, tight } from '../src/words';
+import {
+  country,
+  day,
+  distance,
+  lands,
+  lasting,
+  named,
+  near,
+  percent,
+  shortDay,
+  tight,
+  titled,
+} from '../src/words';
 
 const ALL: Record<Exclude<Code, 'en'>, Lang> = { es, pt, fr, de, it: italian, ar };
 /** Everything a pack can say, by the way to it. */
@@ -322,13 +335,35 @@ describe('small pieces', () => {
   });
 });
 
+describe('the name', () => {
+  it('stands in the title with the day and the place, and fits under an icon', async () => {
+    for (const { code: to } of LANGS) {
+      await speak(to);
+      expect(L.short.length, to).toBeLessThan(15);
+      expect(L.description.length, to).toBeLessThan(165);
+      for (const { date } of ECLIPSES)
+        for (const place of [undefined, 'Tarifa']) {
+          const title = titled(date, place);
+          expect(title).toContain(L.name);
+          expect(title).toContain(date.slice(0, 4));
+          expect(title.includes('Tarifa')).toBe(!!place);
+        }
+    }
+    await speak('it');
+    expect(titled('2048-06-11')).toMatch(/dell’11 giugno 2048/);
+  });
+  it('is all the counter hears: a title may say where somebody looks', async () => {
+    expect(await readFile('src/count.ts', 'utf8')).not.toMatch(/document\.title/);
+  });
+});
+
 describe('the page of sources', () => {
   it('has the same links in every language', () => {
     const links = (to: Code) =>
-      [...about(to, 'https://code').matchAll(/href="(https:[^"]+)"/g)].map((m) => m[1]);
+      [...about(to, 'Name', 'https://code').matchAll(/href="(https:[^"]+)"/g)].map((m) => m[1]);
     for (const { code: to } of LANGS) {
       expect(links(to)).toEqual(links('en'));
-      expect(about(to, 'https://code')).not.toMatch(/undefined|\[|\]/);
+      expect(about(to, 'Name', 'https://code')).not.toMatch(/undefined|\[|\]/);
     }
   });
 });

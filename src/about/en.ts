@@ -1,7 +1,6 @@
 /** The page of sources and privacy. What stands in [brackets] is a link; they come in the same order in every language. */
 export const en = {
   title: 'Sources and privacy',
-  back: 'Back to the map',
   privacy: 'Privacy',
   counted:
     'No cookies, no account, no ads. We count visits, a few taps and how often it was busy, never where you look or what you type.',

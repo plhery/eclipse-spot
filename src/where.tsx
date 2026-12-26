@@ -584,7 +584,8 @@ export function Where({ away, atlas, eclipse, at, town, calm, onGo, onTown, onDa
             </button>
           )}
           <h1 ref={title} tabIndex={-1}>
-            {near ? L.tap : (town?.called ?? L.ask)}
+            {near ? L.tap : (town?.called ?? L.name.replace('-', '-\u2060'))}
+            {!near && !town && <small>{L.line}</small>}
           </h1>
           <button class="date" onClick={onDates}>
             <i class={eclipse.kind} />

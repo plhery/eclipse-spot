@@ -23,6 +23,7 @@ import {
   near,
   shortDay,
   tight,
+  titled,
   wear,
 } from './words';
 
@@ -173,6 +174,9 @@ export function Spot({ atlas, eclipse, at, from, onBack, onTown, onSpot, onAnswe
   const name =
     (told ? called(told.strayed) : at.name && named(at.name)) ??
     (told ? (off > 0.7 ? near(told.town.called) : told.town.called) : '');
+  useEffect(() => {
+    document.title = titled(eclipse.date, name);
+  }, [name]);
   /** A beach or a hotel says little without its town. Far out the nearest one may well be the wrong one. */
   const by = from?.called ?? (told ? (off > 8 ? country(told.town.country) : told.town.called) : '');
   const town = !told || name.includes(by) ? [] : [by];

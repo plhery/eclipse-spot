@@ -5,13 +5,18 @@ const long = (min: number, s: number) => `${min} min${s ? ` ${s} s` : ''}`;
 
 /** „SoFi“ is what everybody calls it, and the glasses are sold as „SoFi-Brille“. */
 export const de: Lang = {
-  title: '%NAME%: Wo siehst du die Sonnenfinsternis?',
+  name: 'SoFi-Finder',
+  short: 'SoFi-Finder',
+  line: 'Finde den besten Platz',
+  title: (date, place) =>
+    place
+      ? `${place}, Sonnenfinsternis am ${date}: Finde den besten Platz | SoFi-Finder`
+      : `Sonnenfinsternis am ${date}: bester Ort | SoFi-Finder`,
   description:
-    'Such dir ein Hotel, einen Strand oder eine Straße aus und sieh nach, ob ein Haus, ein Baum oder ein Berg dort die totale Sonnenfinsternis am 2. August 2027 verdeckt, wie lange es dunkel bleibt und wo du besser stehst.',
+    'Hotel, Strand oder Straße: Wo siehst du die totale Sonnenfinsternis am 2. August 2027 am besten, ohne Haus, Baum oder Berg davor, und wie lange ist es dunkel?',
   pick: 'Such dir ein Hotel, einen Strand oder eine Straße aus und sieh nach, ob dort etwas die Sonnenfinsternis verdeckt.',
   picture: 'Eine schwarze Sonne mit hellem Rand über Bäumen und einem Haus in der Dämmerung',
 
-  ask: 'Siehst du die\u00a0SoFi?',
   tap: 'Tipp auf deinen Platz',
   whole: 'Ganze Karte',
   hotel: 'Hotel, Strand, Adresse',

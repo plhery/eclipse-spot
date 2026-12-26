@@ -25,13 +25,18 @@ const to = (name: string) => `${{ o: 'ao', a: 'à', '': 'a' }[the(name)]} ${name
 const long = (min: number, s: number) => `${min} min${s ? ` ${s} s` : ''}`;
 
 export const pt: Lang = {
-  title: '%NAME%: dá para ver o eclipse daí?',
+  name: 'Caça-Eclipses',
+  short: 'Caça-Eclipses',
+  line: 'Encontre o melhor lugar',
+  title: (date, place) =>
+    place
+      ? `${place}, eclipse de ${date}: encontre o melhor lugar | Caça-Eclipses`
+      : `Eclipse de ${date}: o melhor lugar | Caça-Eclipses`,
   description:
-    'Escolha um hotel, uma praia ou uma rua e veja se um prédio, uma árvore ou um morro vai esconder o eclipse total do Sol de 2 de agosto de 2027, por quanto tempo fica escuro e aonde ir se não der para ver.',
+    'Hotel, praia ou rua: onde ver melhor o eclipse total do Sol de 2 de agosto de 2027, sem prédio, árvore ou morro na frente, e por quanto tempo fica escuro?',
   pick: 'Escolha um hotel, uma praia ou uma rua e veja se algo esconde o Sol.',
   picture: 'Um Sol preto de borda brilhante sobre árvores e uma casa ao anoitecer',
 
-  ask: 'Você vai ver o eclipse?',
   tap: 'Toque no ponto exato',
   whole: 'Ver a faixa toda',
   hotel: 'Hotel, praia, rua',

@@ -11,9 +11,8 @@ import { it } from './src/lang/it.ts';
 import { CHOICE, LANGS, type Code } from './src/lang/list.ts';
 import { pt } from './src/lang/pt.ts';
 
-/** What the site is called, and where its code is. Here and nowhere else. */
-const NAME = 'Cover the Sun';
-const CODE = 'https://github.com/plhery/umbra-eclipse-atlas';
+/** Where its code is. Its name is in src/lang, one for each language. */
+const CODE = 'https://github.com/plhery/eclipse-finder';
 
 const WORDS: Record<Code, Lang> = { en, es, pt, fr, de, it, ar };
 const LOCALES: Record<Code, string> = {
@@ -25,6 +24,8 @@ const LOCALES: Record<Code, string> = {
   it: 'it_IT',
   ar: 'ar_AR',
 };
+/** The eclipse most people come for: the pages are about that one until somebody chooses another. */
+const FIRST = '2027-08-02';
 type One = (typeof LANGS)[number];
 type Page = 'index.html' | 'about.html';
 
@@ -52,24 +53,31 @@ function translate(html: string, page: Page, { code, path, tag }: One) {
   const file = page === 'index.html' ? '' : page;
   const other = (lang: string, to: string) =>
     `<link rel="alternate" hreflang="${lang}" href="${(root || './') + to + file}" />`;
+  const day = new Intl.DateTimeFormat(`${code === 'en' ? 'en-GB' : tag}-u-nu-latn`, {
+    dateStyle: 'long',
+    timeZone: 'UTC',
+  }).format(Date.parse(FIRST));
   const said: Record<string, string> = {
     LANG: tag,
     DIR: code === 'ar' ? 'rtl' : 'ltr',
     ROOT: root,
-    TITLE: file ? `${ABOUT[code].title}, %NAME%` : w.title,
+    TITLE: file ? `${ABOUT[code].title} | ${w.name}` : w.title(day),
+    NAME: w.name,
+    SHORT: w.short,
     DESCRIPTION: w.description,
     LOCALE: LOCALES[code],
-    ASK: w.ask,
     PICK: w.pick,
     PICTURE: w.picture,
     SHARE: path ? `share-${code}.jpg` : 'share.jpg',
     CHOOSE: path ? '' : choose,
     ALTERNATES: [...LANGS.map((l) => other(l.tag, l.path)), other('x-default', '')].join('\n    '),
-    BODY: file && about(code, CODE),
+    BODY: file && about(code, w.name, CODE),
   };
-  return (path ? html.replace(/(src|href|content)="\.\/(?!")/g, '$1="../') : html)
-    .replace(/(?:<!--)?%([A-Z]+)%(?:-->)?/g, (all, key) => said[key] ?? all)
-    .replaceAll('%NAME%', NAME);
+  // What is not in that folder: all but the page itself and its own manifest.
+  return (path ? html.replace(/(src|href|content)="\.\/(?!"|app\.webmanifest)/g, '$1="../') : html).replace(
+    /(?:<!--)?%([A-Z]+)%(?:-->)?/g,
+    (all, key) => said[key] ?? all,
+  );
 }
 
 const pages: Plugin = {
@@ -107,26 +115,32 @@ const pages: Plugin = {
         else made.source = source;
       }
     }
-    /** For whoever puts it on the home screen of a phone. */
+    /** For whoever puts it on the home screen of a phone: it opens in the language it was put there in. */
     const icon = (src: string, sizes: string, type: string, purpose: string) => ({
       src,
       sizes,
       type,
       purpose,
     });
-    const source = JSON.stringify({
-      name: NAME,
-      short_name: NAME,
-      start_url: './',
-      display: 'standalone',
-      background_color: '#a9d8e2',
-      theme_color: '#a9d8e2',
-      icons: [
-        icon('./icon.svg', 'any', 'image/svg+xml', 'any'),
-        icon('./icon-512.png', '512x512', 'image/png', 'any maskable'),
-      ],
-    });
-    this.emitFile({ type: 'asset', fileName: 'app.webmanifest', source });
+    for (const { code, path, tag } of LANGS) {
+      const root = path ? '../' : './';
+      const source = JSON.stringify({
+        name: WORDS[code].name,
+        short_name: WORDS[code].short,
+        lang: tag,
+        dir: code === 'ar' ? 'rtl' : 'ltr',
+        start_url: './',
+        scope: root,
+        display: 'standalone',
+        background_color: '#a9d8e2',
+        theme_color: '#a9d8e2',
+        icons: [
+          icon(`${root}icon.svg`, 'any', 'image/svg+xml', 'any'),
+          icon(`${root}icon-512.png`, '512x512', 'image/png', 'any maskable'),
+        ],
+      });
+      this.emitFile({ type: 'asset', fileName: `${path}app.webmanifest`, source });
+    }
   },
 };
 
