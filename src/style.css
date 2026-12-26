@@ -335,7 +335,7 @@ bdi {
 }
 .by {
   position: absolute;
-  right: 10px;
+  inset-inline-end: 10px;
   bottom: calc(100% + 5px);
   padding: 3px 7px;
   border-radius: 8px;
@@ -343,9 +343,6 @@ bdi {
   color: var(--paper);
   font-size: 11px;
   direction: ltr;
-}
-[dir='rtl'] .by {
-  inset-inline: 10px auto;
 }
 /* What to do about the answer, and the way there. */
 .do {
@@ -895,15 +892,6 @@ dialog .tongues {
 .dates b {
   font-variant-numeric: tabular-nums;
   text-align: end;
-}
-.dates .over {
-  color: var(--soft);
-}
-.dates .over b {
-  font-weight: 600;
-}
-.dates .over i {
-  opacity: 0.45;
 }
 
 /* A short film of what this does. */

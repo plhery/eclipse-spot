@@ -168,50 +168,14 @@ export const en = {
     `${town} gets ${ring ? 'the ring' : 'dark'}, ${far} away.`,
   strip: (ring: boolean, far: string) => `The ${ring ? 'ring' : 'dark'} is ${far} away.`,
 
-  // ---- an eclipse that is over: the same answers, looking back
-  past: {
-    /** Of the page. */
-    title: (date: string) => `The eclipse of ${date}`,
-    over: 'This one is over.',
-    /** On a button: to the next eclipse, at the same place. */
-    next: (date: string) => `Next one: ${date}`,
-    /** In the list of eclipses, in place of "dark". */
-    tag: 'over',
-    seats: 'Best seats that day',
-    light: (ring: boolean) => (ring ? 'No ring' : 'Stayed light'),
-    gets: (ring: boolean) => (ring ? 'The ring was here.' : 'It went dark here.'),
-    main: (ring: boolean, long: string, time: string) =>
-      `The ${ring ? 'ring' : 'dark'} lasted about ${long}, from ${time}.`,
-    hills: 'No hill was in the way.',
-    clear: 'Nothing was in the way.',
-    inTheWay: {
-      tree: 'A tree was in the way.',
-      building: 'A building was in the way.',
-      hill: 'A hill was in the way.',
-    },
-    mayHide: {
-      tree: 'A tree may have hidden it.',
-      building: 'A building may have hidden it.',
-      hill: 'A hill may have hidden it.',
-    },
-    low: 'The Sun was too low here.',
-    brief: (ring: boolean) => `The ${ring ? 'ring' : 'dark'} lasted under a minute here, if it came at all.`,
-    stays: (ring: boolean) => (ring ? 'No ring here.' : 'It didn’t go dark here.'),
-    coveredAt: (much: string, time: string, where: string) => `${much} covered at ${time}, ${where}.`,
-    unseen: 'You couldn’t see it here.',
-    strip: (ring: boolean, far: string) => `The ${ring ? 'ring' : 'dark'} was ${far} away.`,
-  },
-
   // ---- small pieces
   near: (name: string) => `Near ${name}`,
   /** Eight winds, from north by way of east. */
   where: (wind: number, high: High) => `${high && `${high} `}in the ${WINDS[wind]}`,
   under: 'under 1 min',
-  lasting: (min: number, s: number) =>
-    min ? `${min} min${s ? ` ${String(s).padStart(2, '0')}` : ''}` : `${s} s`,
+  lasting: (min: number, s: number) => `${min} min${s ? ` ${String(s).padStart(2, '0')}` : ''}`,
   /** The same inside a sentence. */
-  during: (min: number, s: number) =>
-    min ? `${min} min${s ? ` ${String(s).padStart(2, '0')}` : ''}` : `${s} s`,
+  during: (min: number, s: number) => `${min} min${s ? ` ${String(s).padStart(2, '0')}` : ''}`,
   units: { m: 'm', km: 'km' },
   comma: ', ',
   parts: {

@@ -148,40 +148,11 @@ export const ar: Lang = {
   other: (ring, town, far) => `${ring ? 'تظهر الحلقة' : 'يحلّ الظلام'} في ${own(town)}، على بُعد ${far}.`,
   strip: (ring, far) => `${ring ? 'منطقة الحلقة' : 'منطقة الظلام'} على بُعد ${far}.`,
 
-  past: {
-    title: (date) => `كسوف الشمس في ${date}`,
-    over: 'انتهى هذا الكسوف.',
-    next: (date) => `الكسوف القادم: ${date}`,
-    tag: 'انتهى',
-    seats: 'أفضل الأماكن في ذلك اليوم',
-    light: (ring) => (ring ? 'لا حلقة' : 'لا ظلام'),
-    gets: (ring) => (ring ? 'ظهرت الحلقة هنا.' : 'حلّ الظلام هنا.'),
-    main: (ring, during, time) =>
-      ring
-        ? `تشكّلت الحلقة الساعة ${time} ودامت نحو ${during}.`
-        : `بدأ الظلام الساعة ${time} ودام نحو ${during}.`,
-    hills: 'لم تحجب الرؤية أي تلّة.',
-    clear: 'لم يحجب الرؤية شيء.',
-    inTheWay: { tree: 'حجبته شجرة.', building: 'حجبه مبنى.', hill: 'حجبته تلّة.' },
-    mayHide: {
-      tree: 'ربما حجبت شجرة الرؤية.',
-      building: 'ربما حجب مبنى الرؤية.',
-      hill: 'ربما حجبت تلّة الرؤية.',
-    },
-    low: 'كانت الشمس منخفضة جدًا هنا.',
-    brief: (ring) =>
-      ring ? 'دامت الحلقة هنا أقل من دقيقة، إن ظهرت أصلًا.' : 'دام الظلام هنا أقل من دقيقة، إن حلّ أصلًا.',
-    stays: (ring) => (ring ? 'لم تظهر الحلقة هنا.' : 'لم يحلّ الظلام هنا.'),
-    coveredAt: (much, time, where) => `غطّى القمر ${much} من الشمس الساعة ${time}، ${where}.`,
-    unseen: 'لم يكن مرئيًا من هنا.',
-    strip: (ring, far) => `${ring ? 'كانت منطقة الحلقة' : 'كانت منطقة الظلام'} على بُعد ${far}.`,
-  },
-
   near: (name) => `قرب ${name}`,
   where: (wind: number, high: High) => `${high && (high === 'low' ? 'منخفضةً ' : 'عاليةً ')}جهة ${WINDS[wind]}`,
   under: 'أقل من دقيقة',
-  lasting: (min, s) => (min ? `${min} د${s ? ` ${s} ث` : ''}` : `${s} ث`),
-  during: (min, s) => (min ? `${minutes(min)}${s ? ` و${seconds(s)}` : ''}` : seconds(s)),
+  lasting: (min, s) => `${min} د${s ? ` ${s} ث` : ''}`,
+  during: (min, s) => `${minutes(min)}${s ? ` و${seconds(s)}` : ''}`,
   units: { m: 'م', km: 'كم' },
   comma: '، ',
   parts: {

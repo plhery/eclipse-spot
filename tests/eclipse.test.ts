@@ -44,20 +44,6 @@ describe.each(checked)('%s', (date, rows) => {
   });
 });
 
-it('is not sure of the dark near the edge of the path, however short it is elsewhere', () => {
-  const at = (date: string, lat: number, lon: number) =>
-    localEclipse(
-      ECLIPSES.find((e) => e.date === date)!,
-      lat,
-      lon,
-    );
-  // A minute, fifteen kilometres in, next to half of one at two kilometres.
-  expect(at('2026-08-12', 64.1466, -21.9426)).toMatchObject({ kind: 'total', edge: false });
-  expect(at('2026-08-12', 43.263, -2.935)).toMatchObject({ kind: 'total', edge: true });
-  expect(at('2027-08-02', 36.4234, -5.1472).edge).toBe(false);
-  expect(at('2027-08-02', 40.42, -3.7)).toMatchObject({ dark: 0, edge: false });
-});
-
 it('covers all, part or none of the Sun', () => {
   expect(coverage(1, 1.05, 0)).toBe(1);
   expect(coverage(1, 0.9, 0)).toBeCloseTo(0.81);

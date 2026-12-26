@@ -17,6 +17,7 @@ import { dayAt, Hills, judge, nearest } from '../src/judge.ts';
 import { Atlas, type Place } from '../src/places.ts';
 import { KINDS, type Kind, type PackedStand } from '../src/stands.ts';
 import { placeOf, squareAt, USE } from '../src/tiles.ts';
+import { EDGE } from '../src/words.ts';
 import { ENGLISH, HAND, WRONG } from './looked.ts';
 import { pretend } from './node.ts';
 import { overpass } from './overpass.ts';
@@ -409,7 +410,7 @@ function townsOf(eclipse: Coming) {
   const towns = (read(`${eclipse.date}.json`).picks as [number, number][]).map(([id]) => atlas.places[id]);
   for (const p of [...atlas.places].sort((a, b) => b.people - a.people)) {
     if (p.people < 100e3) break;
-    if (localEclipse(eclipse, p.lat, p.lon).edge) continue;
+    if (localEclipse(eclipse, p.lat, p.lon).dark < EDGE) continue;
     if (!towns.some((t) => km(t.lat, t.lon, p.lat, p.lon) < 20)) towns.push(p);
   }
   return towns;

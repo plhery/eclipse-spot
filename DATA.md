@@ -121,7 +121,7 @@ The places to stand of 2 August 2027 and 6 February 2027 were each looked at on 
 
 ### Eclipse times
 
-Computed here. The tests compare them with [OPALE](https://opale.imcce.fr), the space service of the Paris Observatory (Licence Ouverte 2.0), and with the path tables of [Fred Espenak, NASA's GSFC](https://eclipse.gsfc.nasa.gov), which allow copies with credit. That goes for the eclipse of 12 August 2026 too: at twelve places from Reykjavík to Palma, the hours are within 3 seconds of the Observatory's.
+Computed here. The tests compare them with [OPALE](https://opale.imcce.fr), the space service of the Paris Observatory (Licence Ouverte 2.0), and with the path tables of [Fred Espenak, NASA's GSFC](https://eclipse.gsfc.nasa.gov), which allow copies with credit.
 
 ### Planets and stars in the dark
 

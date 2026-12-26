@@ -6,19 +6,26 @@ export const ADDRESS = 'eclipsespot.com';
 
 type Words = {
   date: string;
+  out: string;
+  where: string;
+  dark: string;
   wrong: string;
   right: string;
-  check: string;
   line: string;
   glasses: string;
+  credit: string;
 };
 export const WORDS: Partial<Record<Code, Words>> & { en: Words } = {
   en: {
-    date: 'Solar eclipse, 2 August 2027',
+    date: '2 August 2027',
+    out: 'The Sun goes out.',
+    where: 'Where will you stand?',
+    dark: 'of darkness',
     wrong: 'Wrong spot.',
     right: 'Right spot.',
-    check: 'Check your spot.',
     line: 'Find your best eclipse spot',
-    glasses: 'Eclipse glasses on, except while it’s fully dark.',
+    glasses: 'Eclipse glasses on until it’s fully dark.',
+    credit:
+      'Map © OpenStreetMap contributors, Overture Maps, OpenMapTiles. Trees: Meta, WRI. Hills: Terrain Tiles.',
   },
 };

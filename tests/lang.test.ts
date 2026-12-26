@@ -61,7 +61,6 @@ function sayings(words: object, way = ''): [string, string][] {
           [false, '4 min', '10:45'],
           [true, '4 min', '10:45'],
         ],
-        coveredAt: [['98%', '10:45', 'X']],
         about: [
           ['8 m', '20 m'],
           ['', '20 m'],

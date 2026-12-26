@@ -223,8 +223,6 @@ export type Local = {
   cover: number;
   /** Seconds of darkness, or of the ring. */
   dark: number;
-  /** Under a minute of it, and too near the edge of the path to be sure of any. */
-  edge: boolean;
   /** Milliseconds since 1970: first bite, darkness or ring starts, middle, it ends, last bite. */
   first: number;
   start: number;
@@ -237,8 +235,6 @@ export type Local = {
   sky: Sky;
 };
 
-/** Our edge of the path is good to about a kilometre: the Moon's mountains and valleys move it. In Earth radii. */
-const EDGE = 3 / 6371;
 const dayStart = (eclipse: Eclipse) => Date.parse(eclipse.date + 'T00:00:00Z');
 const toTime = (eclipse: Eclipse, t: number) =>
   dayStart(eclipse) + (eclipse.elements.t0 + t) * 3600e3 - eclipse.deltaT * 1000;
@@ -283,14 +279,12 @@ export function localEclipse(eclipse: Eclipse, lat: number, lon: number): Local 
   if (!cover) first = last = mid;
   const start = central ? edge(covered, -0.15) : best;
   const end = central ? edge(covered, 0.15) : best;
-  const dark = central ? (end - start) * 3600 : 0;
   const seen = at(best);
   const view = sky(seen, lat);
   return {
     kind: total ? 'total' : central ? 'ring' : cover ? 'partial' : 'none',
     cover: total ? 1 : cover,
-    dark,
-    edge: central && dark < 60 && Math.abs(o.l2) - o.m < EDGE,
+    dark: central ? (end - start) * 3600 : 0,
     first: toTime(eclipse, first),
     start: toTime(eclipse, start),
     max: toTime(eclipse, best),
@@ -309,13 +303,6 @@ export function inShadow(eclipse: Eclipse, lat: number, lon: number, when: numbe
 }
 
 export const isAhead = (eclipse: Eclipse, now: number) => now < dayStart(eclipse) + 86400e3 * 1.5;
-
-/** Whether nothing is left to see of it from there. Where nothing ever was, the day decides. */
-export const isOver = (eclipse: Eclipse, local: Local, now: number) =>
-  local.kind === 'none' ? !isAhead(eclipse, now) : now > local.last;
-/** The next one worth looking up from there. */
-export const nextAt = (eclipse: Eclipse, lat: number, lon: number, now: number) =>
-  ECLIPSES.find((e) => e.date > eclipse.date && isAhead(e, now) && localEclipse(e, lat, lon).cover > 0.1);
 
 /** The clocks of Argentina, Chile and Uruguay, and of the coast from Abidjan to Lagos: the ring of February 2027. */
 const RING =
