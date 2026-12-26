@@ -22,7 +22,7 @@ const the = (name: string) =>
 const of = (name: string) => `d${the(name) || 'e'} ${name}`;
 const at = (name: string) => `${{ o: 'No', a: 'Na', '': 'Em' }[the(name)]} ${name}`;
 const to = (name: string) => `${{ o: 'ao', a: 'à', '': 'a' }[the(name)]} ${name}`;
-const long = (min: number, s: number) => `${min} min${s ? ` ${s} s` : ''}`;
+const long = (min: number, s: number) => (min ? `${min} min${s ? ` ${s} s` : ''}` : `${s} s`);
 
 export const pt: Lang = {
   line: 'Ache o melhor lugar para o eclipse',
@@ -166,6 +166,41 @@ export const pt: Lang = {
   coveredAt: (much, time, where) => `Sol ${much} coberto às ${time}, ${where}.`,
   other: (ring, town, far) => `${at(town)}, a ${far}, ${ring ? 'tem anel' : 'fica escuro'}.`,
   strip: (ring, far) => `A faixa ${ring ? 'do anel' : 'escura'} fica a ${far}.`,
+
+  past: {
+    title: (date) => `O eclipse de ${date}`,
+    over: 'Este já passou.',
+    next: (date) => `O próximo: ${date}`,
+    tag: 'já passou',
+    seats: 'Os melhores lugares naquele dia',
+    light: (ring) => (ring ? 'Sem anel' : 'Continuou claro'),
+    gets: (ring) => (ring ? 'Aqui deu para ver o anel.' : 'Aqui o dia virou noite.'),
+    main: (ring, during, time) =>
+      ring
+        ? `Às ${time} o anel apareceu por cerca de ${during}.`
+        : `Às ${time} ficou escuro por cerca de ${during}.`,
+    hills: 'Nenhum morro escondia o Sol.',
+    clear: 'A vista estava livre.',
+    inTheWay: {
+      tree: 'Uma árvore escondia o Sol.',
+      building: 'Um prédio escondia o Sol.',
+      hill: 'Um morro escondia o Sol.',
+    },
+    mayHide: {
+      tree: 'Uma árvore pode ter escondido o Sol.',
+      building: 'Um prédio pode ter escondido o Sol.',
+      hill: 'Um morro pode ter escondido o Sol.',
+    },
+    low: 'O Sol estava baixo demais aqui.',
+    brief: (ring) =>
+      ring
+        ? 'Aqui o anel apareceu por menos de um minuto, se é que apareceu.'
+        : 'Aqui ficou escuro por menos de um minuto, se é que ficou.',
+    stays: (ring) => (ring ? 'Aqui não teve anel.' : 'Aqui não escureceu.'),
+    coveredAt: (much, time, where) => `Sol ${much} coberto às ${time}, ${where}.`,
+    unseen: 'Aqui não teve eclipse.',
+    strip: (ring, far) => `A faixa ${ring ? 'do anel' : 'escura'} ficava a ${far}.`,
+  },
 
   near: (name) => `Perto ${of(name)}`,
   where: (wind: number, high: High) => `${high && (high === 'low' ? 'baixo, ' : 'alto, ')}${WINDS[wind]}`,

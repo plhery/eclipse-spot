@@ -1,13 +1,13 @@
 // The hours of the eclipse for somebody's own calendar, written here, on their device.
 import { L } from './lang';
-import { always, clock, EDGE } from './words';
+import { always, clock } from './words';
 import type { Local } from './eclipse';
 
 export type Entry = { title: string; from: number; to: number; where: string; text: string; link: string };
 
 /** What the calendar says that day. Where nobody is sure of the dark, only when most of the Sun is gone. */
-export const event = ({ kind, dark, start, max }: Local, zone: string) => {
-  const what = kind === 'ring' && dark >= EDGE ? 'ring' : always({ kind, dark }) ? 'most' : 'dark';
+export const event = ({ kind, edge, start, max }: Local, zone: string) => {
+  const what = kind === 'ring' && !edge ? 'ring' : always({ kind, edge }) ? 'most' : 'dark';
   return L.event[what].replace('0:00', clock(what === 'most' ? max : start, zone));
 };
 

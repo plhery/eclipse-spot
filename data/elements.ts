@@ -1,6 +1,6 @@
 /**
  * Writes what the site knows about eclipses:
- *   src/data/coming.json   the ones to travel for, 2027 to 2050: dark or ring, crossing land
+ *   src/data/coming.json   the ones to travel for, 2026 to 2050: dark or ring, crossing land
  *   src/data/all.json      every solar eclipse from 1900 to 2200, to list what one place gets
  *
  * Source: NASA's Five Millennium Canon, as packaged by @astronomy-bundle/solar-eclipse (MIT).
@@ -12,6 +12,8 @@ import { writeFileSync } from 'node:fs';
 
 /** Where the good part of each path is: countries, and `parts` in src/lang. The keys decide which eclipses are offered. */
 const WHERE: Record<string, string> = {
+  // Over, and kept: whoever was there can compare.
+  '2026-08-12': 'GL IS ES',
   '2027-02-06': 'patagonia CI',
   '2027-08-02': 'ES MA EG',
   '2028-01-26': 'EC BR ES',

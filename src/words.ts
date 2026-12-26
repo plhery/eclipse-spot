@@ -37,7 +37,8 @@ const FIRST: Record<string, string> = { fr: '1er ', it: '1º ' };
 const first = (date: string) => date.replace(/^1 /, FIRST[code] ?? '1 ');
 const full = (date: string) => first(dates().long.format(Date.parse(date)));
 /** What the browser's tab, a bookmark and the list of pages one has seen say. */
-export const titled = (date: string, place?: string) => `${L.title(full(date), place)} | ${NAME}`;
+export const titled = (date: string, place?: string, over = false) =>
+  `${over && !place ? L.past.title(full(date)) : L.title(full(date), place)} | ${NAME}`;
 /** "2 August 2027". What would take two lines of a phone's list is short there: "2 ago 2027", "25. Nov. 2030". */
 export const day = (date: string): string => {
   const long = full(date);
@@ -78,14 +79,14 @@ const rounded = (seconds: number, { kind, date }: Eclipse) => {
   const step = kind === 'total' && date < '2034' ? 5 : 10;
   return Math.round(seconds / step) * step;
 };
-/** Under a minute is within two or three kilometres of the edge, and the edge itself is good to about one. */
-export const EDGE = 60;
 const minutes = (seconds: number, eclipse: Eclipse, as: typeof L.lasting) => {
-  if (seconds < EDGE) return L.under;
-  const s = rounded(seconds, eclipse);
+  const s = Math.max(5, rounded(seconds, eclipse));
   return as(Math.floor(s / 60), s % 60);
 };
 export const lasting = (seconds: number, eclipse: Eclipse) => minutes(seconds, eclipse, L.lasting);
+/** For a label, where there is no room to say how sure that is. */
+export const lasts = ({ dark, edge }: Pick<Local, 'dark' | 'edge'>, eclipse: Eclipse) =>
+  edge ? L.under : lasting(dark, eclipse);
 
 /**
  * Places that stopped changing their clocks since 2024 (tzdata 2026f), Morocco in September 2026. A phone that has not
@@ -132,7 +133,7 @@ export const distance = (km: number) => {
   return `${n < 9.5 ? tenth().format(Math.max(0.1, n)) : round(n)} ${american() ? 'mi' : L.units.km}`;
 };
 
-export type Act = 'sure' | 'move' | 'stand' | 'map' | 'wait' | 'away';
+export type Act = 'sure' | 'move' | 'stand' | 'map' | 'wait' | 'away' | 'next';
 export type Said = { big: string; line: string; act: Act };
 
 const NAMES: Record<number, What> = { [TREE]: 'tree', [HOUSE]: 'building', [HILL]: 'hill' };
@@ -156,18 +157,21 @@ export const outlook = (clear: number | null) => (clear === null || clear >= 16 
 /** Seconds left on each side of the dark, for whoever is slow. */
 const EARLY = 5;
 /** Where the glasses never come off: at a ring, outside the path, and at its edge, where nobody is sure of the dark. */
-export const always = ({ kind, dark }: Pick<Local, 'kind' | 'dark'>) => kind !== 'total' || dark < EDGE;
+export const always = ({ kind, edge }: Pick<Local, 'kind' | 'edge'>) => kind !== 'total' || edge;
 /** What to wear at that minute. Off in full darkness only, and not where nobody is sure of it. */
-export function wear({ kind, start, dark }: Pick<Local, 'kind' | 'start' | 'dark'>, when: number) {
+export function wear(
+  { kind, start, dark, edge }: Pick<Local, 'kind' | 'start' | 'dark' | 'edge'>,
+  when: number,
+) {
   if (kind === 'none') return null;
-  if (always({ kind, dark })) return { off: false, text: L.wear.always };
+  if (always({ kind, edge })) return { off: false, text: L.wear.always };
   const off = when > start + EARLY * 1000 && when < start + (dark - EARLY) * 1000;
   return { off, text: off ? L.wear.off : L.wear.on };
 }
 
 /** Glasses come off in full darkness and at no other time: never for a ring, never outside the path. */
-export const glasses = ({ kind, dark }: Pick<Local, 'kind' | 'dark'>) =>
-  L.keep[kind === 'ring' ? 'ring' : kind !== 'total' ? 'none' : dark < EDGE ? 'edge' : 'total'];
+export const glasses = ({ kind, edge }: Pick<Local, 'kind' | 'edge'>) =>
+  L.keep[kind === 'ring' ? 'ring' : kind !== 'total' ? 'none' : edge ? 'edge' : 'total'];
 
 /**
  * What is known of the way to the Sun: all of it, not yet, not yet because of a crowd, nothing, or only the hills,
@@ -207,7 +211,7 @@ export function say(
       act: out ? 'away' : 'map',
     };
   }
-  if (local.dark < EDGE) return { big: L.edge, line: L.brief(ring), act: 'map' };
+  if (local.edge) return { big: L.edge, line: L.brief(ring), act: 'map' };
   const main = L.main(ring, minutes(local.dark, eclipse, L.during), clock(local.start, zone));
   if (known === 'soon') return { big: L.looking, line: main, act: 'wait' };
   if (known === 'queue') return { big: L.busy, line: main, act: 'wait' };
@@ -258,5 +262,41 @@ export function say(
       .join(' '),
     // Few people can stand up there: the ground next to it comes first.
     act: roof ? act : 'sure',
+  };
+}
+
+/** The same once it is over: what one saw from there, or why not. Nothing left to look for, but the next one. */
+export function was(
+  local: Local,
+  eclipse: Eclipse,
+  answer: Answer,
+  known: Known,
+  zone: string,
+  away: number,
+): Said {
+  const { past: P } = L;
+  const ring = eclipse.kind === 'ring';
+  const act = 'next';
+  if (local.kind === 'none') return { big: P.unseen, line: P.strip(ring, distance(away)), act };
+  if (!local.dark) {
+    const line = P.coveredAt(percent(local.cover), clock(local.max, zone), where(local));
+    return { big: P.stays(ring), line, act };
+  }
+  // Nobody takes their glasses off on this any more: only the last kilometre stays open.
+  if (local.edge && local.dark < 20) return { big: L.edge, line: P.brief(ring), act };
+  const main = P.main(ring, minutes(local.dark, eclipse, L.during), clock(local.start, zone));
+  if (known === 'soon' || known === 'queue') return { big: L.looking, line: main, act: 'wait' };
+  const { thing } = answer;
+  const kind = thing && NAMES[thing.kind];
+  if (kind && answer.sight === 'hidden')
+    return local.altitude < FLAT && kind === 'hill'
+      ? { big: P.low, line: main, act }
+      : { big: P.inTheWay[kind], line: `${about(thing)} ${main}`, act };
+  const clear = answer.sight === 'clear' && !answer.blind && (known === 'hills' ? P.hills : P.clear);
+  const doubt = kind && answer.sight === 'close' && !answer.blind && P.mayHide[kind];
+  return {
+    big: P.gets(ring),
+    line: [main, doubt || (known !== 'no' && clear)].filter(Boolean).join(' '),
+    act,
   };
 }

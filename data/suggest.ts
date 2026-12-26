@@ -4,6 +4,26 @@
  * A town that turns out to be off the path, or barely on it, is dropped when baking.
  */
 export const SUGGEST: Record<string, Record<string, string[]>> = {
+  // Over: where it was longest and highest that evening, for whoever was there.
+  '2026-08-12': {
+    ES: [
+      'A Coruña',
+      'Oviedo',
+      'Gijón',
+      'León',
+      'Burgos',
+      'Palencia',
+      'Valladolid',
+      'Soria',
+      'Logroño',
+      'Zaragoza',
+      'Teruel',
+      'Castelló de la Plana',
+      'Peñíscola',
+      'Palma de Mallorca',
+    ],
+    IS: ['Reykjavík', 'Keflavík', 'Ísafjörður'],
+  },
   // Not Togo, Benin or Nigeria: the Sun sets there during the ring.
   '2027-02-06': {
     AR: [
