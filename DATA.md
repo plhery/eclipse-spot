@@ -19,7 +19,7 @@ Terms read on 24 and 25 December 2026. Quotes are word for word; "not stated" me
 
 Nothing here needs an account, a key or money today. Used once, to prepare the site: [ERA5](#weather), [EOT20](#tides), [GeoNames and Wikidata](#towns), [Overpass](#openstreetmap-by-way-of-overpass), [NASA and IMCCE](#eclipse-times).
 
-What a visitor's browser contacts: our server, OpenFreeMap, and IGN for the photo when looking at Spain. The two see an IP address and which part of the map is on screen. On the public address it also tells our own Umami that somebody came, which of six things they did and whether it was busy (`src/count.ts`): never a place, a search or a coordinate. No cookies, and nothing at all for browsers that ask not to be tracked. `about.html` says all this to visitors.
+What a visitor's browser contacts: our server, OpenFreeMap, and IGN for the photo when looking at Spain. The two see an IP address and which part of the map is on screen. On the public address it also tells our own Umami that somebody came, which of a few things they did and whether it was busy (`src/count.ts`): never a place, a search or a coordinate. No cookies, and nothing at all for browsers that ask not to be tracked. `about.html` says all this to visitors.
 
 ## Eclipses without a copy
 
@@ -122,6 +122,14 @@ The places to stand of 2 August 2027 and 6 February 2027 were each looked at on 
 ### Eclipse times
 
 Computed here. The tests compare them with [OPALE](https://opale.imcce.fr), the space service of the Paris Observatory (Licence Ouverte 2.0), and with the path tables of [Fred Espenak, NASA's GSFC](https://eclipse.gsfc.nasa.gov), which allow copies with credit.
+
+### Planets and stars in the dark
+
+Computed here too, from E. M. Standish's [Keplerian elements](https://ssd.jpl.nasa.gov/planets/approx_pos.html) (JPL) and the places of the 21 brightest stars. A test compares the planets with JPL's Horizons: within 0.15 degrees, less than a third of the Moon.
+
+### The films
+
+`film/` draws them picture by picture with the site's own code, so they show what the site shows and have the same sources: the map (Natural Earth, OpenFreeMap), our copy, the trees, the hills. `film/make.sh` makes the ones in `src/film/`.
 
 ### Letters
 

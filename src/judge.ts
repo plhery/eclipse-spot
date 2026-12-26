@@ -26,8 +26,9 @@ export function dayAt(eclipse: Eclipse, lat: number, lon: number): Day {
 /** The hills all around, from one point. Looked at again only after a few steps. */
 export class Hills {
   private seen = new Map<number, { angle: number; far: number }>();
-  private x = NaN;
-  private y = NaN;
+  /** The point itself, in metres from the middle of the ground. */
+  x = NaN;
+  y = NaN;
   constructor(readonly ground: Ground) {}
   from(lat: number, lon: number) {
     const { x, y } = this.ground.local(lat, lon);

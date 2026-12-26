@@ -1,8 +1,11 @@
 // What you see from there, looking towards the Sun.
 import { EYE, HOUSE } from './around';
+import { drawCrown, drawSpark } from './corona';
 import type { Sky } from './eclipse';
 import { inFront, look, type Day, type Look } from './judge';
-import { clamp, cross, fit, mix, RAD, type Scene } from './scene';
+import { relief } from './relief';
+import { clamp, cross, fit, mix, PAPER, RAD, type Scene } from './scene';
+import { shining } from './stars';
 import { wallHeight } from './tiles';
 
 const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -13,6 +16,7 @@ const NIGHT = { top: hex('#1d1747'), low: hex('#f0935a'), hill: hex('#4a3768') }
 /** Close to the horizon the Sun turns everything around it orange. */
 const DUSK = { top: hex('#6f9fc4'), low: hex('#ffcf96'), hill: hex('#a08fa6') };
 const PAINT: Record<string, number[][]> = {
+  slope: ['#93b07f', '#3d2f63'].map(hex),
   ground: ['#d8c6a0', '#5b4a6b'].map(hex),
   road: ['#b9b4b0', '#4a4064'].map(hex),
   sea: ['#4f9fb4', '#39407c'].map(hex),
@@ -28,13 +32,21 @@ const UNDER = ['ground', 'road', 'sea', 'ground', 'ground', 'ground', 'ground'];
 /** How far across the Sun the Moon has come, 0 to 1. */
 const covered = ({ x, y, moon }: Sky) => clamp((1 + moon - Math.hypot(x, y)) / (2 * Math.min(1, moon)), 0, 1);
 
-/** One Sun with its bite, drawn on its own so that the bite shows the sky behind. */
-function sun(c: CanvasRenderingContext2D, px: number, py: number, r: number, s: Sky, alpha: number) {
+/** One Sun with its bite, drawn on its own so that the bite shows the sky behind. `blaze`: how much what is left of it shines. */
+function sun(
+  c: CanvasRenderingContext2D,
+  px: number,
+  py: number,
+  r: number,
+  s: Sky,
+  alpha: number,
+  blaze = 0,
+) {
   const size = Math.ceil(r * 2 + 4);
   const o = new OffscreenCanvas(size * 2, size * 2);
   const q = o.getContext('2d')!;
   q.scale(2, 2);
-  q.fillStyle = '#ffbe4f';
+  q.fillStyle = css(tint([255, 190, 79], [255, 240, 200], blaze));
   q.beginPath();
   q.arc(size / 2, size / 2, r, 0, 7);
   q.fill();
@@ -43,6 +55,14 @@ function sun(c: CanvasRenderingContext2D, px: number, py: number, r: number, s: 
   q.arc(size / 2 + s.x * r, size / 2 - s.y * r, s.moon * r, 0, 7);
   q.fill();
   c.globalAlpha = alpha;
+  if (blaze) {
+    c.shadowColor = `rgb(255 196 92 / ${blaze})`;
+    for (const far of [1.6, 0.5]) {
+      c.shadowBlur = r * far * c.getTransform().a;
+      c.drawImage(o, px - size / 2, py - size / 2, size, size);
+    }
+    c.shadowBlur = 0;
+  }
   c.drawImage(o, px - size / 2, py - size / 2, size, size);
   c.globalAlpha = 1;
 }
@@ -189,7 +209,8 @@ function sketch(
         const lamp = ink(lit.lamp, 1, haze);
         const bay = Math.floor(along / 3);
         // A door here and there says how big it all is.
-        const door = pane && f > 0.36 && f < 0.66 && bumps(bay * 5.75, 9) > 0.55;
+        const entry = pane && bumps(bay * 5.75, 9) > 0.55;
+        const door = entry && f > 0.36 && f < 0.66;
         for (let j = y; j < free; j++) {
           const up = at * rise[j] + eye - z;
           const v = up / 3.1 - Math.floor(up / 3.1);
@@ -198,7 +219,7 @@ function sketch(
               ? edge
               : door && up < 2.2
                 ? dark
-                : pane && !(door && up < 3.1) && up < size - 0.8 && v > 0.3 && v < 0.75
+                : pane && !(entry && up < 3.1) && up < size - 0.8 && v > 0.3 && v < 0.75
                   ? bumps(bay * 7.25, Math.floor(up / 3.1) * 5.25 + 3) > 0.66
                     ? lamp
                     : dim
@@ -263,13 +284,15 @@ export function drawSky(canvas: HTMLCanvasElement, scene: Scene) {
   const sx = (az: number) => w / 2 + (((az - aim + 540) % 360) - 180) * deg;
   const sy = (alt: number) => flat - alt * deg;
   const total = day.local.kind === 'total' && when >= day.local.start && when <= day.local.end;
+  /** Seconds to the dark, or since. The last light goes in no time. */
+  const gap =
+    day.local.kind === 'total' ? Math.max(day.local.start - when, when - day.local.end, 0) / 1000 : Infinity;
+  const fall = clamp(1 - gap / 24, 0, 1) ** 2;
   const dusk = clamp((11 - now.altitude) / 13, 0, 1);
-  const night = total
-    ? 1
-    : Math.max(
-        clamp((covered(now) - 0.86) * 3, 0, day.local.kind === 'total' ? 0.42 : 0.2),
-        clamp(-now.altitude / 12, 0, 0.7),
-      );
+  const night = Math.max(
+    mix(clamp((covered(now) - 0.86) * 3, 0, day.local.kind === 'total' ? 0.42 : 0.2), 1, fall),
+    clamp(-now.altitude / 12, 0, 0.7),
+  );
   const tone = (k: 'top' | 'low' | 'hill') => tint(tint(DAY[k], DUSK[k], dusk), NIGHT[k], night);
   const g = c.createLinearGradient(0, 0, 0, flat);
   g.addColorStop(0, css(tone('top')));
@@ -295,41 +318,77 @@ export function drawSky(canvas: HTMLCanvasElement, scene: Scene) {
     }
   };
   const shine = (alpha: number) => {
-    const glow = c.createRadialGradient(mx, my, R * (total ? 0.9 : 0.6), mx, my, R * (total ? 3.6 : 2.6));
-    if (total) {
-      glow.addColorStop(0, '#fffdf4');
-      glow.addColorStop(0.12, '#ffeec4cc');
-      glow.addColorStop(0.45, '#ffdca044');
-      glow.addColorStop(1, '#ffdca000');
-    } else {
+    if (fall < 1) {
+      const glow = c.createRadialGradient(mx, my, R * 0.6, mx, my, R * 2.6);
       glow.addColorStop(0, '#fff3c8aa');
       glow.addColorStop(1, '#fff3c800');
+      // The less of it is left, the more of the sky shows in the bite.
+      c.globalAlpha = alpha * (1 - fall) * mix(1, 0.3, covered(now) ** 3);
+      c.fillStyle = glow;
+      c.fillRect(mx - R * 4, my - R * 4, R * 8, R * 8);
+      c.globalAlpha = 1;
     }
-    c.globalAlpha = alpha;
-    c.fillStyle = glow;
-    c.fillRect(mx - R * 4, my - R * 4, R * 8, R * 8);
-    if (total) {
+    const crown = clamp(1 - gap / 9, 0, 1);
+    if (crown) {
+      drawCrown(c, mx, my, R, Math.min(r, 2), alpha * crown);
+      c.globalAlpha = alpha * crown;
       c.fillStyle = '#120d2b';
       c.beginPath();
       c.arc(mx, my, R, 0, 7);
       c.fill();
-    } else sun(c, mx, my, R, now, alpha);
-    c.globalAlpha = 1;
+      c.globalAlpha = 1;
+    }
+    // The thinner, the more it dazzles.
+    if (!total) sun(c, mx, my, R, now, alpha, clamp((covered(now) - 0.7) / 0.3, 0, 1));
+    // Light is left where the Moon has not come yet: on the other side of its middle.
+    const inside = Math.min(when - day.local.start, day.local.end - when) / 1000;
+    const spark =
+      Math.max(clamp(1 - gap / 11, 0, 1), 0.3 * clamp(1 - gap / 90, 0, 1)) * clamp(1 - inside / 1.5, 0, 1);
+    if (spark) drawSpark(c, mx, my, R, Math.atan2(-now.y, -now.x), alpha * spark);
   };
-  track(total ? 0.55 : 0.75);
+  if (night > 0.42)
+    for (const s of shining(when, around.place(scene.x, scene.y).lat, around.place(scene.x, scene.y).lon)) {
+      const [px, py] = [sx(s.azimuth), sy(s.altitude)];
+      // Drawn as big as it is here, the Sun hides those right beside it.
+      if (px < 0 || px > w || py < 0 || Math.hypot(px - mx, py - my) < R * 1.5) continue;
+      c.globalAlpha = (night - 0.42) / 0.58;
+      c.fillStyle = PAPER;
+      c.beginPath();
+      c.arc(px, py, clamp(1.7 - s.bright * 0.42, 1, 3.2), 0, 7);
+      c.fill();
+      c.globalAlpha = 1;
+    }
+  track(mix(0.75, 0.55, fall));
   shine(1);
 
   // Far hills, then everything in the neighbourhood, one thin slice of the view at a time.
   const skyline = (az: number) => Math.max(hills ? hills.angle(az) : 0, -1);
-  c.fillStyle = css(tone('hill'));
-  c.beginPath();
-  c.moveTo(0, h);
-  for (let x = 0; x <= w + 4; x += 4) c.lineTo(x, sy(skyline(aim + (x - w / 2) / deg)));
-  c.lineTo(w, h);
-  c.fill();
+  const q = scene.busy ? 1 : Math.min(r, 2);
+  if (hills) {
+    const [near, far] = [tint(PAINT.slope[0], PAINT.slope[1], night), tone('hill')];
+    const low = tone('low');
+    const sea = tint(PAINT.sea[0], PAINT.sea[1], night);
+    const cols = Math.round((w * q) / 2);
+    const rows = Math.round(h * q);
+    const lie = { cols, rows, first: aim - w / 2 / deg, each: w / deg / cols, flat: flat * q, deg: deg * q };
+    const { x, y } = hills;
+    const paint = (deep: number, light: number, wet: boolean) => {
+      const color = tint(
+        tint(wet ? sea : near, far, clamp(deep * 1.7, 0, 1)),
+        low,
+        clamp(deep - 0.45, 0, 1) * 0.8,
+      );
+      const k = wet ? 1 : 1 + (light - 0.5) * 0.5 * (1 - deep);
+      return color.map((v) => v * k);
+    };
+    c.drawImage(relief(hills.ground, x, y, lie, paint), 0, 0, w, h);
+  } else {
+    c.fillStyle = css(tone('hill'));
+    c.fillRect(0, sy(0), w, h);
+  }
   const front = inFront(around, hills, day, scene.x, scene.y, when);
   // It may be taller than that: how much taller, where it matters.
-  if (front.look.most > now.altitude && front.look.angle < now.altitude) {
+  if (!scene.sure && front.look.most > now.altitude && front.look.angle < now.altitude) {
     const wide = 26;
     const veil = c.createLinearGradient(mx - wide * deg, 0, mx + wide * deg, 0);
     const [r1, g1, b1] = tint(PAINT.wall[0], PAINT.wall[1], night).map(Math.round);
@@ -355,7 +414,7 @@ export function drawSky(canvas: HTMLCanvasElement, scene: Scene) {
     c.lineTo(mx + wide * deg, h);
     c.fill();
   }
-  c.drawImage(sketch(scene, w, h, scene.busy ? 1 : Math.min(r, 2), deg, flat, aim, night), 0, 0, w, h);
+  c.drawImage(sketch(scene, w, h, q, deg, flat, aim, night), 0, 0, w, h);
   // Behind something: say where it is all the same, as if one could look through.
   const { thing, hill } = front;
   if (thing || hill || now.altitude < Math.max(front.look.angle, skyline(now.azimuth)) + 2) {

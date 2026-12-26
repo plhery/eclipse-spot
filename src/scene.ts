@@ -19,6 +19,8 @@ export type Scene = {
   old: boolean;
   /** Whether everything towards the Sun has arrived. */
   ready: boolean;
+  /** Only passing by, in a film: no room for doubt about how tall things are. */
+  sure?: true;
 };
 
 export const RAD = Math.PI / 180;
