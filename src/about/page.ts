@@ -1,4 +1,4 @@
-import { LANGS, type Code } from '../lang/list.ts';
+import { LANGS, NAME, type Code } from '../lang/list.ts';
 import { ar } from './ar.ts';
 import { de } from './de.ts';
 import { en, type About } from './en.ts';
@@ -20,7 +20,7 @@ const linked = (words: string, ...to: string[]) => {
 };
 
 /** What stands between <main> and </main>. */
-export function about(code: Code, name: string, home: string) {
+export function about(code: Code, home: string) {
   const w = ABOUT[code];
   const p = (words: string, ...to: string[]) => `<p>${linked(words, ...to)}</p>`;
   const li = (words: string, ...to: string[]) => `<li>${linked(words, ...to)}</li>`;
@@ -36,7 +36,7 @@ export function about(code: Code, name: string, home: string) {
       : `<a href="${root}${l.path}about.html" lang="${l.tag}" onclick="try{localStorage.lang='${l.code}'}catch{}">${l.name}</a>`,
   );
   return [
-    p(`[${name}]`, './'),
+    p(`[${NAME}]`, './'),
     `<h1>${w.title}</h1>`,
     `<p class="tongues">${tongues.join(' ')}</p>`,
     `<h2>${w.privacy}</h2>`,

@@ -9,6 +9,8 @@ export const LANGS = [
   { code: 'ar', path: 'ar/', tag: 'ar', name: 'العربية' },
 ] as const;
 export type Code = (typeof LANGS)[number]['code'];
+/** What the site is called, in all of them. */
+export const NAME = 'Eclipse Spot';
 /** Where a choice made by hand is kept, on the device. */
 export const CHOICE = 'lang';
 /** What people call a country where the standard list has another name for it. */

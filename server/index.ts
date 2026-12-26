@@ -20,6 +20,22 @@ const SITE = process.env.SITE_DIR ?? join(import.meta.dirname, '../dist');
 const VERSION = `v10${WORLD ? '-photo' : ''}`;
 /** Where the site lives, for the picture under a shared link and the other languages: only a whole address will do there. */
 const HOME = process.env.SITE_URL?.replace(/\/$/, '');
+/** Its other names, www and the one it had before, lead there for good, whatever the page. */
+const NAMES = new Set(process.env.OTHER_NAMES?.split(','));
+/** A page still open under the old name goes on asking for its parts there. That can stop in February 2027. */
+const PART = /^\/(assets|around|hills|find)(\/|$)/;
+/** The first page in each language, for search engines: the rest of the site is behind a # and one page to them. */
+const sitemap = () => {
+  const at = (path: string) => `${HOME}/${path}`;
+  const others = [...LANGS.map((l) => [l.tag, l.path]), ['x-default', '']]
+    .map(([tag, path]) => `<xhtml:link rel="alternate" hreflang="${tag}" href="${at(path)}"/>`)
+    .join('');
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${LANGS.map((l) => `<url><loc>${at(l.path)}</loc>${others}</url>`).join('\n')}
+</urlset>
+`;
+};
 /** A try-out that search engines should leave alone. */
 const HIDDEN = process.env.NOINDEX === '1';
 
@@ -147,10 +163,19 @@ createServer(async (req, res) => {
   res.setHeader('x-content-type-options', 'nosniff');
   if (HIDDEN) res.setHeader('x-robots-tag', 'noindex, nofollow');
   try {
-    const { pathname, searchParams: query } = new URL(`http://x${req.url}`);
+    const { pathname, search, searchParams: query } = new URL(`http://x${req.url}`);
     path = decodeURIComponent(pathname);
     const [, x, y] = /^\/around\/(\d+)\/(\d+)\.webp$/.exec(path) ?? [];
-    if (HIDDEN && path === '/robots.txt') return void res.end('User-agent: *\nDisallow: /\n');
+    if (HOME && NAMES.has(req.headers.host ?? '') && !PART.test(path))
+      return void res
+        .writeHead(301, { location: HOME + pathname + search, 'cache-control': 'max-age=3600' })
+        .end();
+    if (path === '/robots.txt' && (HIDDEN || HOME))
+      return void res.end(
+        `User-agent: *\n${HIDDEN ? 'Disallow: /' : `Allow: /\n\nSitemap: ${HOME}/sitemap.xml`}\n`,
+      );
+    if (path === '/sitemap.xml' && HOME)
+      return void res.writeHead(200, { 'content-type': 'application/xml' }).end(sitemap());
     if (path === '/find') {
       const words = query.get('q') ?? '';
       if (words.trim().length < 3) return void res.writeHead(400).end();

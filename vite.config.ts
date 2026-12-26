@@ -8,11 +8,11 @@ import { en, type Lang } from './src/lang/en.ts';
 import { es } from './src/lang/es.ts';
 import { fr } from './src/lang/fr.ts';
 import { it } from './src/lang/it.ts';
-import { CHOICE, LANGS, type Code } from './src/lang/list.ts';
+import { CHOICE, LANGS, NAME, type Code } from './src/lang/list.ts';
 import { pt } from './src/lang/pt.ts';
 
-/** Where its code is. Its name is in src/lang, one for each language. */
-const CODE = 'https://github.com/plhery/eclipse-finder';
+/** Where its code is. */
+const CODE = 'https://github.com/plhery/eclipse-spot';
 
 const WORDS: Record<Code, Lang> = { en, es, pt, fr, de, it, ar };
 const LOCALES: Record<Code, string> = {
@@ -61,9 +61,8 @@ function translate(html: string, page: Page, { code, path, tag }: One) {
     LANG: tag,
     DIR: code === 'ar' ? 'rtl' : 'ltr',
     ROOT: root,
-    TITLE: file ? `${ABOUT[code].title} | ${w.name}` : w.title(day),
-    NAME: w.name,
-    SHORT: w.short,
+    TITLE: `${file ? ABOUT[code].title : w.title(day)} | ${NAME}`,
+    NAME,
     DESCRIPTION: w.description,
     LOCALE: LOCALES[code],
     PICK: w.pick,
@@ -71,7 +70,7 @@ function translate(html: string, page: Page, { code, path, tag }: One) {
     SHARE: path ? `share-${code}.jpg` : 'share.jpg',
     CHOOSE: path ? '' : choose,
     ALTERNATES: [...LANGS.map((l) => other(l.tag, l.path)), other('x-default', '')].join('\n    '),
-    BODY: file && about(code, w.name, CODE),
+    BODY: file && about(code, CODE),
   };
   // What is not in that folder: all but the page itself and its own manifest.
   return (path ? html.replace(/(src|href|content)="\.\/(?!"|app\.webmanifest)/g, '$1="../') : html).replace(
@@ -125,8 +124,8 @@ const pages: Plugin = {
     for (const { code, path, tag } of LANGS) {
       const root = path ? '../' : './';
       const source = JSON.stringify({
-        name: WORDS[code].name,
-        short_name: WORDS[code].short,
+        name: NAME,
+        short_name: NAME,
         lang: tag,
         dir: code === 'ar' ? 'rtl' : 'ltr',
         start_url: './',

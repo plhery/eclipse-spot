@@ -60,9 +60,7 @@ await visit(
     await type(p, 'malaga');
     await p.keyboard.press('Enter');
     await until(p, /^h1 Málaga/);
-    await p.waitForFunction(() =>
-      /^Málaga, eclipse of 2 August 2027: .+ \| Eclipse Finder$/.test(document.title),
-    );
+    await p.waitForFunction(() => /^Málaga, eclipse of 2 August 2027 \| Eclipse Spot$/.test(document.title));
   },
 );
 await visit(
@@ -120,8 +118,8 @@ await visit('a city out of the dark: back is the map as it was, with its cards',
   await answered(p);
   assert.match(await p.locator('.sheet h1').innerText(), /won’t go dark/);
   await p.locator('.leave').tap();
-  await until(p, /^h1 Eclipse Finder/);
-  assert.equal(await p.title(), 'Eclipse Finder: find your best spot for 2 August 2027');
+  await until(p, /^h1\.line Find your best eclipse spot/);
+  assert.equal(await p.title(), 'Where to see the eclipse of 2 August 2027 | Eclipse Spot');
   await p.waitForTimeout(1500);
   assert.equal(await p.locator('.cards button').first().isVisible(), true);
 });

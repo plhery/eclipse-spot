@@ -13,7 +13,7 @@ const beach = {
   to: malaga.last,
   where: 'Playa de La Malagueta, Málaga, Spain',
   text: 'You’ll see it. Dark for about 1 min 55, from 10:48 local time; bring eclipse glasses.',
-  link: 'https://x.org/#2027-08-02/36.71711,-4.40964/Playa%20de%20La%20Malagueta',
+  link: 'https://eclipsespot.com/#2027-08-02/36.71711,-4.40964/Playa%20de%20La%20Malagueta',
 };
 const NOW = Date.UTC(2026, 11, 26, 15);
 afterAll(() => speak('en'));
@@ -28,7 +28,7 @@ describe('the calendar', () => {
     const whole = ics.replace(/\r\n /g, '').split('\r\n');
     const of = (key: string) =>
       whole.filter((l) => l.startsWith(`${key}:`)).map((l) => l.slice(key.length + 1));
-    expect(of('UID')).toEqual(['2027-08-02_36.71711_-4.40964@eclipse-finder']);
+    expect(of('UID')).toEqual(['2027-08-02_36.71711_-4.40964@eclipsespot.com']);
     expect(of('DTSTAMP')).toEqual(['20261226T150000Z']);
     expect(of('LOCATION')).toEqual(['Playa de La Malagueta\\, Málaga\\, Spain']);
     expect(of('DESCRIPTION')[0]).toBe(

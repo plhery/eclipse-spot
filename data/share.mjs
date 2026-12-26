@@ -3,7 +3,7 @@
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import sharp from 'sharp';
-import { LANGS } from '../src/lang/list.ts';
+import { LANGS, NAME } from '../src/lang/list.ts';
 
 const SITE = process.env.SITE ?? 'http://localhost:4180';
 const SPOT = process.env.SPOT ?? '#2027-08-02/35.78367,-5.81146';
@@ -15,7 +15,7 @@ const page = await browser.newPage({ viewport: { width: 1740, height: 1300 }, re
 const only = process.argv.slice(2);
 for (const { code, path, tag } of LANGS) {
   if (only.length && !only.includes(code)) continue;
-  const { name, line } = (await import(`../src/lang/${code}.ts`))[code];
+  const { line } = (await import(`../src/lang/${code}.ts`))[code];
   await page.goto('about:blank');
   await page.goto(`${SITE}/${path}${path ? '' : '?lang=en'}${SPOT}`);
   await page.waitForSelector('.main:not(:disabled)');
@@ -25,7 +25,8 @@ for (const { code, path, tag } of LANGS) {
       .spot > :not(canvas[role='img']), .where { visibility: hidden }
       #says { position: fixed; inset-inline-start: 72px; top: 0; display: grid; align-content: center; grid-template-columns: 100%;
         width: 610px; height: 500px; color: #fff9ee; font-weight: 700; line-height: 0.96; letter-spacing: -0.04em }
-      #says small { display: block; margin-top: 28px; color: inherit; font-size: 48px; font-weight: 500; line-height: 1.1;
+      #says b { text-wrap: balance }
+      #says small { display: block; margin-top: 30px; color: #ffc163; font-size: 42px; font-weight: 700; line-height: 1.1;
         letter-spacing: -0.02em }
       [dir='rtl'] #says { line-height: 1.15 }
     `,
@@ -34,21 +35,21 @@ for (const { code, path, tag } of LANGS) {
     (words) => {
       const says = document.createElement('div');
       says.id = 'says';
-      const [name, line] = words.map((word, i) => {
+      const [line, name] = words.map((word, i) => {
         const one = says.appendChild(document.createElement(i ? 'small' : 'b'));
         one.textContent = word;
         return one;
       });
       document.body.append(says);
-      // As large as its longest word lets it be.
-      for (let size = document.dir === 'rtl' ? 112 : 132; size > 60; size--) {
-        name.style.fontSize = `${size}px`;
-        if (name.scrollWidth <= says.clientWidth) break;
+      // As large as its longest word and three lines let it be.
+      for (let size = document.dir === 'rtl' ? 100 : 94; size > 50; size--) {
+        line.style.fontSize = `${size}px`;
+        if (line.scrollWidth <= says.clientWidth && line.offsetHeight < size * 3.8) break;
       }
-      line.dir = 'auto';
+      name.lang = 'en';
       dispatchEvent(new Event('resize'));
     },
-    [name.replace('-', '-\u2060'), line],
+    [line, NAME],
   );
   await page.waitForTimeout(1500);
   const shot = await page.screenshot({

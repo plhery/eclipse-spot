@@ -1,7 +1,11 @@
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { mkdir, mkdtemp, readdir, rm, utimes, writeFile } from 'node:fs/promises';
+import { get } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
+import { LANGS } from '../src/lang/list';
 import { allowance, Busy, line, shelf, trim } from '../server/limits';
 
 it('does so many things at a time and refuses a line that is too long', async () => {
@@ -71,7 +75,7 @@ it('keeps what it has at hand under a weight, whatever kind it is', async () => 
 it('forgets what failed, and what is empty counts too', async () => {
   const keep = shelf(10000);
   let times = 0;
-  const once = keep(
+  const kept = keep(
     'once',
     async () => {
       if (!times++) throw new Error('no');
@@ -79,10 +83,10 @@ it('forgets what failed, and what is empty counts too', async () => {
     },
     () => 0,
   );
-  await expect(once('a')).rejects.toThrow('no');
-  expect(await once('a')).toBe(null);
+  await expect(kept('a')).rejects.toThrow('no');
+  expect(await kept('a')).toBe(null);
   expect(times).toBe(2);
-  for (let i = 0; i < 100; i++) await once(`${i}`);
+  for (let i = 0; i < 100; i++) await kept(`${i}`);
   expect(keep.weight()).toBe(10000);
 });
 it('throws the oldest away when the folder is full', async () => {
@@ -97,4 +101,51 @@ it('throws the oldest away when the folder is full', async () => {
   await trim(dir, 3 * 40960);
   expect(await readdir(join(dir, 'a'))).toEqual(['3', '4']);
   await rm(dir, { recursive: true });
+});
+it('has one address: its other names lead there, page by page, and search engines are told', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'site-'));
+  await mkdir(join(dir, 'fr'));
+  const page = '<link rel="canonical" href="./" /><link rel="alternate" hreflang="fr" href="../fr/" />';
+  for (const file of ['index.html', 'fr/index.html']) await writeFile(join(dir, file), page);
+  const port = 41800 + Math.floor(Math.random() * 1000);
+  const env = {
+    ...process.env,
+    PORT: `${port}`,
+    SITE_DIR: dir,
+    CACHE_DIR: join(dir, 'cache'),
+    SITE_URL: 'https://new.org',
+    OTHER_NAMES: 'www.new.org,old.org',
+  };
+  const server = spawn(process.execPath, ['server/index.ts'], { env, stdio: ['ignore', 'pipe', 'inherit'] });
+  try {
+    await once(server.stdout, 'data');
+    // fetch() won't let anybody choose the name it asks for.
+    const ask = async (host: string, path: string) => {
+      const [res] = await once(get({ port, path, headers: { host } }), 'response');
+      let body = '';
+      for await (const some of res) body += some;
+      return { status: res.statusCode, to: res.headers.location, body };
+    };
+    for (const old of ['www.new.org', 'old.org']) {
+      expect(await ask(old, '/fr/?e=2027-08-02&lat=36.7')).toMatchObject({
+        status: 301,
+        to: 'https://new.org/fr/?e=2027-08-02&lat=36.7',
+      });
+      expect((await ask(old, '/share.jpg')).to).toBe('https://new.org/share.jpg');
+      expect((await ask(old, '//evil.org/')).to).toBe('https://new.org//evil.org/');
+      expect((await ask(old, '/assets/gone.js')).status).toBe(404);
+    }
+    const { status, body } = await ask('new.org', '/fr/');
+    expect([status, body]).toEqual([
+      200,
+      page.replace('"./"', '"https://new.org/fr/"').replace('../fr/', 'https://new.org/fr/'),
+    ]);
+    expect((await ask('new.org', '/robots.txt')).body).toContain('Sitemap: https://new.org/sitemap.xml');
+    const map = (await ask('new.org', '/sitemap.xml')).body;
+    for (const { path } of LANGS) expect(map).toContain(`<loc>https://new.org/${path}</loc>`);
+    expect(map.match(/hreflang/g)).toHaveLength(LANGS.length * (LANGS.length + 1));
+  } finally {
+    server.kill();
+    await rm(dir, { recursive: true, force: true });
+  }
 });

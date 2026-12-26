@@ -2,9 +2,9 @@
  * Counts visits, a few taps and how often it was busy. Never a place, a word somebody typed or an address with either in it, and nothing is
  * kept on the device. Elsewhere than on the public site, and for whoever asked not to be tracked, it does nothing.
  */
-import { code, LANGS } from './lang';
+import { code, LANGS, NAME } from './lang';
 
-const HOMES = ['umbra-eclipse.plhery.com'];
+const HOMES = ['eclipsespot.com'];
 const TO = 'https://u.plhery.com/api/send';
 const WEBSITE = 'bc9f8fd4-11b5-4597-ba36-86232932e930';
 
@@ -38,7 +38,7 @@ const send = (payload: object) => {
           screen: `${screen.width}x${screen.height}`,
           language: navigator.language,
           // Never the page's own title: that one says the place.
-          title: 'Eclipse Finder',
+          title: NAME,
           url: `/${LANGS.find((l) => l.code === code)!.path}`,
           referrer: from(),
           ...payload,

@@ -9,6 +9,7 @@ services:
     environment:
       NOINDEX: ${NOINDEX:-1}
       SITE_URL: ${SITE_URL:-}
+      OTHER_NAMES: ${OTHER_NAMES:-}
       AT_ONCE: ${AT_ONCE:-12}
       CACHE_GB: ${CACHE_GB:-5}
       COPY_DIR: /copy

@@ -423,19 +423,6 @@ bdi {
   line-height: 1.1;
   letter-spacing: -0.03em;
 }
-/* What it is for, under its name. */
-.ask h1:has(small) {
-  white-space: nowrap;
-}
-.ask h1 small {
-  display: block;
-  margin-top: 3px;
-  color: var(--soft);
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: 0;
-}
 .date {
   display: flex;
   align-items: center;
@@ -588,6 +575,12 @@ bdi {
 }
 .ask h1 {
   flex: 1;
+}
+/* What the site is for: a sentence, with the row to itself. */
+.ask .line {
+  flex-basis: 100%;
+  font-size: 25px;
+  text-wrap: balance;
 }
 .back {
   display: grid;
@@ -978,11 +971,8 @@ dialog .tongues {
   .ask h1 {
     font-size: 24px;
   }
-  .ask h1:has(small) {
-    font-size: 21px;
-  }
-  .ask h1 small {
-    font-size: 13px;
+  .ask .line {
+    font-size: 22px;
   }
   .ask header {
     gap: 5px;
@@ -1010,12 +1000,6 @@ dialog .tongues {
   }
   :is(.ask, .sheet, .strip, dialog) :is(h1, h2) {
     line-height: 1.25;
-  }
-  .ask h1:has(small) {
-    font-size: 24px;
-  }
-  .ask h1 small {
-    font-size: 14px;
   }
   .main,
   .top p {

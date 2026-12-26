@@ -18,13 +18,9 @@ const of = (date: string) => (/^(8|11) /.test(date) ? `dell’${date}` : `del ${
 const upper = (words: string) => words[0].toUpperCase() + words.slice(1);
 
 export const it: Lang = {
-  name: 'Trova Eclissi',
-  short: 'Trova Eclissi',
-  line: 'Scopri il posto migliore',
+  line: 'Trova il tuo posto per l’eclissi',
   title: (date, place) =>
-    place
-      ? `${place}, eclissi ${of(date)}: scopri il posto migliore | Trova Eclissi`
-      : `Eclissi ${of(date)}: il posto migliore | Trova Eclissi`,
+    place ? `${place}, eclissi solare ${of(date)}` : `Dove vedere l’eclissi ${of(date)}`,
   description:
     'Hotel, spiaggia o via: dove si vede meglio l’eclissi totale di Sole del 2 agosto 2027, senza edifici, alberi o colline davanti, e quanto dura il buio?',
   pick: 'Scegli un hotel, una spiaggia o una via e guarda se c’è qualcosa davanti.',

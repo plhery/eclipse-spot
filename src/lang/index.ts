@@ -2,7 +2,7 @@ import { en, type Lang } from './en';
 import { LANGS, type Code } from './list';
 
 export type { High, What } from './en';
-export { CALLED, CHOICE, LANGS } from './list';
+export { CALLED, CHOICE, LANGS, NAME } from './list';
 export type { Code } from './list';
 
 /** The words in use, the language they are in, and how that language is written where the visitor lives. */

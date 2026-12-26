@@ -25,13 +25,8 @@ const to = (name: string) => `${{ o: 'ao', a: 'à', '': 'a' }[the(name)]} ${name
 const long = (min: number, s: number) => `${min} min${s ? ` ${s} s` : ''}`;
 
 export const pt: Lang = {
-  name: 'Caça-Eclipses',
-  short: 'Caça-Eclipses',
-  line: 'Encontre o melhor lugar',
-  title: (date, place) =>
-    place
-      ? `${place}, eclipse de ${date}: encontre o melhor lugar | Caça-Eclipses`
-      : `Eclipse de ${date}: o melhor lugar | Caça-Eclipses`,
+  line: 'Ache o melhor lugar para o eclipse',
+  title: (date, place) => (place ? `${place}, eclipse de ${date}` : `Onde ver o eclipse de ${date}`),
   description:
     'Hotel, praia ou rua: onde ver melhor o eclipse total do Sol de 2 de agosto de 2027, sem prédio, árvore ou morro na frente, e por quanto tempo fica escuro?',
   pick: 'Escolha um hotel, uma praia ou uma rua e veja se algo esconde o Sol.',

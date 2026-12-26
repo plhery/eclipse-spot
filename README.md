@@ -1,8 +1,8 @@
-# Eclipse Finder
+# Eclipse Spot
 
 ![A black Sun with a bright rim over trees and a house at dusk](public/share.jpg)
 
-**[umbra-eclipse.plhery.com](https://umbra-eclipse.plhery.com)**
+**[eclipsespot.com](https://eclipsespot.com)**
 
 Type a hotel, a beach or an address, and see whether you will see the eclipse from exactly there: what stands in front of the Sun, how tall it is, and how far to walk to get clear of it. It has the 31 total and ring eclipses from 2027 to 2049. Houses, streets and search are there for the paths we have a map of, 6 February and 2 August 2027 so far. For the others it knows the times, the hills and the towns, and says so.
 
@@ -21,9 +21,9 @@ npm run build
 npm start       # serves dist/ and the squares on 4180
 ```
 
-`PORT`, `CACHE_DIR`, `CACHE_GB` (20), `AT_ONCE` (10), `HANDS` (2), `COPY_DIR`, `SITE_DIR`, `SITE_URL` and `NOINDEX` change the server. The map of a path is made once with `data/copy.sh` (`data/COPY.md`). `data/warm.ts` then asks the site for what people will want first. Without a map, `LIVE_MAP=1` reads Overture's own tiles: for your own machine only, they don't allow it on a public site.
+`PORT`, `CACHE_DIR`, `CACHE_GB` (20), `AT_ONCE` (10), `HANDS` (2), `COPY_DIR`, `SITE_DIR`, `SITE_URL`, `OTHER_NAMES` (they lead to `SITE_URL`) and `NOINDEX` change the server. The map of a path is made once with `data/copy.sh` (`data/COPY.md`). `data/warm.ts` then asks the site for what people will want first. Without a map, `LIVE_MAP=1` reads Overture's own tiles: for your own machine only, they don't allow it on a public site.
 
-The name is in `src/lang`, one for each language, and the address of the code at the top of `vite.config.ts`.
+The name is in `src/lang/list.ts`, the address of the code at the top of `vite.config.ts`.
 
 Outside Spain there is no photo we may show, so the ground is drawn from the same heights. `VITE_WORLD_PHOTO=on`, set for both the build and the server, shows Esri's photo on your own machine.
 
@@ -38,7 +38,7 @@ Outside Spain there is no photo we may show, so the ground is drawn from the sam
 - `src/where.tsx`, `src/spot.tsx`: the two screens. `about.html`: sources and privacy.
 - `src/mapped.ts`: the eclipses we have a map of.
 - `src/lang/`, `src/about/`: every word on the site, one file per language, each at its own address (`/es/`, `/pt-br/`, `/fr/`, `/de/`, `/it/`, `/ar/`). A new language is a line in `src/lang/list.ts`, a file in each folder, its names (`data/said.ts`) and its share picture (`data/share.mjs`). Have somebody who grew up with it read it, the sentences about glasses twice.
-- `src/count.ts`: counts visits, six taps and busy moments on the public address, never a place.
+- `src/count.ts`: counts visits, a few taps and busy moments on the public address, never a place.
 
 ## Data
 
@@ -58,7 +58,7 @@ Put `cities15000.txt` and `cities500.txt` from GeoNames in `data/raw` first; eac
 
 ## Before this
 
-Until December 2026 this address and this repository were Umbra, an eclipse atlas. Its last version is the branch `umbra-v1`.
+Until December 2026 this repository was Umbra, an eclipse atlas, at umbra-eclipse.plhery.com. That address leads here now. Its last version is the branch `umbra-v1`.
 
 ## Licence
 

@@ -336,15 +336,14 @@ describe('small pieces', () => {
 });
 
 describe('the name', () => {
-  it('stands in the title with the day and the place, and fits under an icon', async () => {
+  it('stands in the title with the day and the place, and ends it', async () => {
     for (const { code: to } of LANGS) {
       await speak(to);
-      expect(L.short.length, to).toBeLessThan(15);
       expect(L.description.length, to).toBeLessThan(165);
       for (const { date } of ECLIPSES)
         for (const place of [undefined, 'Tarifa']) {
           const title = titled(date, place);
-          expect(title).toContain(L.name);
+          expect(title).toMatch(/ \| Eclipse Spot$/);
           expect(title).toContain(date.slice(0, 4));
           expect(title.includes('Tarifa')).toBe(!!place);
         }
@@ -360,10 +359,10 @@ describe('the name', () => {
 describe('the page of sources', () => {
   it('has the same links in every language', () => {
     const links = (to: Code) =>
-      [...about(to, 'Name', 'https://code').matchAll(/href="(https:[^"]+)"/g)].map((m) => m[1]);
+      [...about(to, 'https://code').matchAll(/href="(https:[^"]+)"/g)].map((m) => m[1]);
     for (const { code: to } of LANGS) {
       expect(links(to)).toEqual(links('en'));
-      expect(about(to, 'Name', 'https://code')).not.toMatch(/undefined|\[|\]/);
+      expect(about(to, 'https://code')).not.toMatch(/undefined|\[|\]/);
     }
   });
 });

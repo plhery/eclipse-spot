@@ -32,11 +32,11 @@ export const file = ({ title, from, to, where, text, link }: Entry, now: number)
   [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Eclipse Finder//EN',
+    'PRODID:-//Eclipse Spot//EN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
     // The same spot once more takes the place of the first one.
-    `UID:${/#([^/]+\/[^/]+)/.exec(link)?.[1].replace(/[^\d.-]/g, '_')}@eclipse-finder`,
+    `UID:${/#([^/]+\/[^/]+)/.exec(link)?.[1].replace(/[^\d.-]/g, '_')}@eclipsespot.com`,
     `DTSTAMP:${stamp(now)}`,
     `DTSTART:${stamp(from)}`,
     `DTEND:${stamp(to)}`,
