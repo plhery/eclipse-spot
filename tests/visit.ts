@@ -144,7 +144,7 @@ await visit(
     await answered(p);
     assert.match(
       await p.locator('.sheet').innerText(),
-      /It went dark here\.\s+The dark lasted about 1 min 50, from/,
+      /It went dark here\.\s+The dark lasted about 1\smin\s50, from/,
     );
     assert.equal(await p.locator('.way').count(), 0);
     assert.equal(await p.locator('button.wear').count(), 0);
