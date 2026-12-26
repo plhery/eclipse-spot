@@ -1,13 +1,20 @@
 // A visitor with a keyboard and a screen reader, then one with a phone, in a real browser: node tests/visit.ts [address]
 // Not part of `npm test`: it needs Chrome and a running site. Keep it off the public address, it would be counted.
 import assert from 'node:assert/strict';
-import { chromium, type Page } from 'playwright';
+import { chromium, type BrowserContextOptions, type Page } from 'playwright';
 
 const home = process.argv[2] ?? 'http://localhost:4180/';
 const browser = await chromium.launch({ channel: 'chrome' });
 let failed = 0;
-async function visit(what: string, options: object, steps: (p: Page) => Promise<void>, path = '') {
+async function visit(
+  what: string,
+  { isNew, ...options }: BrowserContextOptions & { isNew?: boolean },
+  steps: (p: Page) => Promise<void>,
+  path = '',
+) {
   const context = await browser.newContext({ timezoneId: 'Europe/Paris', locale: 'en-GB', ...options });
+  // Everybody else has seen the film already.
+  if (!isNew) await context.addInitScript(() => localStorage.setItem('intro', '1'));
   const p = await context.newPage();
   p.setDefaultTimeout(20000);
   try {
@@ -41,6 +48,82 @@ const type = async (p: Page, words: string) => {
 };
 const answered = (p: Page) => p.waitForSelector('.main:not(:disabled)');
 
+/** Whether the film's window opens by itself, given the time. */
+const greeted = (p: Page) =>
+  p.waitForSelector('.intro[open]', { timeout: 6000 }).then(
+    () => true,
+    () => false,
+  );
+await visit(
+  'somebody new: a film once, and one tap from it to the dark',
+  { ...phone, isNew: true },
+  async (p) => {
+    assert.equal(await greeted(p), true);
+    await p.waitForFunction(
+      () => document.querySelector<HTMLVideoElement>('.intro video')!.currentTime > 0.5,
+    );
+    // Paused where a button says so.
+    await p.getByRole('button', { name: 'Pause' }).tap();
+    await p.getByRole('button', { name: 'Play', exact: true }).waitFor();
+    await p.locator('.intro .main').tap();
+    await answered(p);
+    assert.match(await p.locator('.top').innerText(), /Chefchaouen/);
+    assert.match(await p.locator('.sheet h1').innerText(), /You’ll see it/);
+    await p.goto(home);
+    await p.waitForSelector('.map[data-ready]');
+    assert.equal(await greeted(p), false);
+  },
+);
+await visit(
+  'the film: Escape, the cross and a tap beside it close it',
+  { ...wide, isNew: true },
+  async (p) => {
+    assert.equal(await greeted(p), true);
+    assert.match(await on(p), /^dialog\.intro How it works/);
+    const gone = () => p.waitForSelector('.intro', { state: 'detached' });
+    await p.keyboard.press('Escape');
+    await gone();
+    await p.getByRole('button', { name: 'How it works' }).click();
+    await p.locator('.intro .close').click();
+    await gone();
+    await until(p, /^button\.how/);
+    await p.keyboard.press('Enter');
+    await p.waitForSelector('.intro[open]');
+    await p.mouse.click(20, 780);
+    await gone();
+    assert.equal(await p.locator('.spot').count(), 0);
+  },
+);
+await visit(
+  'less motion: a picture instead of the film, and nothing of it fetched',
+  { ...phone, isNew: true, reducedMotion: 'reduce' },
+  async (p) => {
+    const films: string[] = [];
+    p.on('request', (r) => r.url().includes('.mp4') && films.push(r.url()));
+    assert.equal(await greeted(p), true);
+    await p.waitForTimeout(1500);
+    assert.deepEqual(films, []);
+    assert.match(await p.locator('.intro li.on').innerText(), /go dark/);
+  },
+);
+await visit('already busy when the map comes: no film', { ...wide, isNew: true }, async (p) => {
+  await p.locator('form input').focus();
+  await p.keyboard.type('mal');
+  assert.equal(await greeted(p), false);
+});
+for (const path of ['#2027-08-02/36.71711,-4.40964/Playa%20de%20La%20Malagueta', '#2027-08-02'])
+  await visit(
+    `sent here by somebody (${path.slice(0, 14)}…): no film, and none on the way back`,
+    { ...phone, isNew: true },
+    async (p) => {
+      assert.equal(await greeted(p), false);
+      if (!path.includes('/')) return;
+      await p.locator('.leave').tap();
+      await p.waitForSelector('.map[data-ready]');
+      assert.equal(await greeted(p), false);
+    },
+    path,
+  );
 await visit('another eclipse: the keyboard stays with the date', wide, async (p) => {
   await p.locator('.date').focus();
   await p.keyboard.press('Enter');

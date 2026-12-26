@@ -107,6 +107,7 @@ it('has one address: its other names lead there, page by page, and search engine
   await mkdir(join(dir, 'fr'));
   const page = '<link rel="canonical" href="./" /><link rel="alternate" hreflang="fr" href="../fr/" />';
   for (const file of ['index.html', 'fr/index.html']) await writeFile(join(dir, file), page);
+  await writeFile(join(dir, 'film.mp4'), '0123456789');
   const port = 41800 + Math.floor(Math.random() * 1000);
   const env = {
     ...process.env,
@@ -144,6 +145,21 @@ it('has one address: its other names lead there, page by page, and search engine
     const map = (await ask('new.org', '/sitemap.xml')).body;
     for (const { path } of LANGS) expect(map).toContain(`<loc>https://new.org/${path}</loc>`);
     expect(map.match(/hreflang/g)).toHaveLength(LANGS.length * (LANGS.length + 1));
+
+    // A film comes in pieces, or iPhones don't play it. Nothing else does.
+    const part = async (path: string, range: string) => {
+      const [res] = await once(get({ port, path, headers: { host: 'new.org', range } }), 'response');
+      let body = '';
+      for await (const some of res) body += some;
+      return [res.statusCode, res.headers['content-range'], body];
+    };
+    expect(await part('/film.mp4', 'bytes=0-1')).toEqual([206, 'bytes 0-1/10', '01']);
+    expect(await part('/film.mp4', 'bytes=4-')).toEqual([206, 'bytes 4-9/10', '456789']);
+    expect(await part('/film.mp4', 'bytes=7-99')).toEqual([206, 'bytes 7-9/10', '789']);
+    expect(await part('/film.mp4', 'bytes=-3')).toEqual([206, 'bytes 7-9/10', '789']);
+    expect(await part('/film.mp4', 'bytes=10-')).toEqual([416, 'bytes */10', '']);
+    expect(await part('/film.mp4', 'bytes=1-2,4-5')).toEqual([200, undefined, '0123456789']);
+    expect((await part('/robots.txt', 'bytes=0-1'))[0]).toBe(200);
   } finally {
     server.kill();
     await rm(dir, { recursive: true, force: true });

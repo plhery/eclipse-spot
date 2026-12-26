@@ -9,7 +9,19 @@ const TO = 'https://u.plhery.com/api/send';
 const WEBSITE = 'bc9f8fd4-11b5-4597-ba36-86232932e930';
 
 type Seen =
-  'search' | 'other name' | 'answer' | 'busy' | 'move' | 'share' | 'directions' | 'calendar' | 'eclipse';
+  | 'intro'
+  | 'intro tried'
+  | 'intro closed'
+  | 'how'
+  | 'search'
+  | 'other name'
+  | 'answer'
+  | 'busy'
+  | 'move'
+  | 'share'
+  | 'directions'
+  | 'calendar'
+  | 'eclipse';
 const asks = navigator as Navigator & { globalPrivacyControl?: boolean };
 const on = HOMES.includes(location.hostname) && asks.doNotTrack !== '1' && !asks.globalPrivacyControl;
 const from = () => {

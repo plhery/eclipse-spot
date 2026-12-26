@@ -31,6 +31,17 @@ export const de: Lang = {
   noMap: 'Die Karte lässt sich hier nicht öffnen. Gib einen Ort ein.',
   which: 'Welche Sonnenfinsternis?',
   close: 'Schließen',
+  intro: {
+    name: 'So funktioniert’s',
+    steps: (ring) => [
+      'Such dir einen Ort aus',
+      'Sorg für freie Sicht',
+      ring ? 'Sieh zu, wie der Ring entsteht' : 'Sieh zu, wie es dunkel wird',
+    ],
+    go: (town) => `Probier’s in ${town} aus`,
+    play: 'Abspielen',
+    pause: 'Pausieren',
+  },
   language: 'Sprache',
 
   looking: 'Mal sehen…',

@@ -57,6 +57,17 @@ export const fr: Lang = {
   noMap: 'La carte ne s’ouvre pas ici. Écrivez un lieu.',
   which: 'Quelle éclipse\u202f?',
   close: 'Fermer',
+  intro: {
+    name: 'Comment ça marche',
+    steps: (ring) => [
+      'Choisissez un lieu',
+      'Trouvez une vue dégagée',
+      ring ? 'Regardez l’anneau se former' : 'Regardez la nuit tomber',
+    ],
+    go: (town) => `Essayez ${at(town)}`,
+    play: 'Lecture',
+    pause: 'Pause',
+  },
   language: 'Langue',
 
   looking: 'On regarde…',

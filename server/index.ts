@@ -1,6 +1,6 @@
 // The site and the squares of the world it asks for. Squares are made once, then kept on disk.
 import { mkdir, readdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
-import { createServer, type ServerResponse } from 'node:http';
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 import { promisify } from 'node:util';
 import { brotliCompress, constants, gzip as gzipped } from 'node:zlib';
@@ -102,6 +102,7 @@ const TYPES: Record<string, string> = {
   '.webp': 'image/webp',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
+  '.mp4': 'video/mp4',
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
   '.webmanifest': 'application/manifest+json',
@@ -140,12 +141,25 @@ readdir(join(SITE, 'assets')).then(
   },
   () => {},
 );
-async function file(path: string, accept: string, res: ServerResponse) {
+/** From one byte to another: iPhones ask for films that way and play nothing else. */
+function piece(range: string, size: number) {
+  const [, a, b] = /^bytes=(\d*)-(\d*)$/.exec(range) ?? [];
+  if (!a && !b) return null;
+  const from = a ? +a : Math.max(0, size - +b);
+  const to = a && b ? Math.min(+b, size - 1) : size - 1;
+  return from <= to ? { from, to } : undefined;
+}
+async function file(path: string, { headers }: IncomingMessage, res: ServerResponse) {
   const found = await site(path);
   if (!found) return void res.writeHead(404).end();
+  const accept = String(headers['accept-encoding'] ?? '');
+  const film = found.type === TYPES['.mp4'];
+  const size = found.plain.length;
+  const part = film && headers.range ? piece(headers.range, size) : null;
+  if (part === undefined) return void res.writeHead(416, { 'content-range': `bytes */${size}` }).end();
   const how = (['br', 'gzip'] as const).find((h) => found[h] && accept.includes(h));
-  const body = how ? found[how]! : found.plain;
-  res.writeHead(200, {
+  const body = part ? found.plain.subarray(part.from, part.to + 1) : how ? found[how]! : found.plain;
+  res.writeHead(part ? 206 : 200, {
     'content-type': found.type,
     'content-length': body.length,
     // Without no-transform Cloudflare slips its own visitor counter into the page.
@@ -154,6 +168,8 @@ async function file(path: string, accept: string, res: ServerResponse) {
       : 'no-cache, no-transform',
     vary: 'accept-encoding',
     ...(how && { 'content-encoding': how }),
+    ...(film && { 'accept-ranges': 'bytes' }),
+    ...(part && { 'content-range': `bytes ${part.from}-${part.to}/${size}` }),
   });
   res.end(body);
 }
@@ -194,7 +210,7 @@ createServer(async (req, res) => {
     const [, hz, hx, hy] = (/^\/hills\/(\d+)\/(\d+)\/(\d+)\.(?:webp|png)$/.exec(path) ?? []).map(Number);
     const wide = whole ? 2 ** hz : 2 ** (hz + 1);
     const far = hx < wide && hy < wide && hz <= 15;
-    if (!x && !far) return await file(path, String(req.headers['accept-encoding'] ?? ''), res);
+    if (!x && !far) return await file(path, req, res);
     if (!far && (+x >= 2 ** ZOOM || +y >= 2 ** ZOOM || !matters(+x, +y)))
       return void res.writeHead(404).end();
     const { made, whole: done } = far

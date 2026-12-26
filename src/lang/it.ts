@@ -44,6 +44,17 @@ export const it: Lang = {
   noMap: 'Qui la mappa non si apre. Scrivi un posto.',
   which: 'Quale eclissi?',
   close: 'Chiudi',
+  intro: {
+    name: 'Come funziona',
+    steps: (ring) => [
+      'Scegli un posto',
+      'Trova una vista libera',
+      ring ? 'Guarda formarsi l’anello' : 'Guarda il giorno farsi notte',
+    ],
+    go: (town) => `Provalo ${at(town)}`,
+    play: 'Riproduci',
+    pause: 'Metti in pausa',
+  },
   language: 'Lingua',
 
   looking: 'Vediamo…',

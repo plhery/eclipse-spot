@@ -1,0 +1,37 @@
+/* Only the pictures: no words. */
+#film {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--ink);
+}
+#film > * {
+  position: absolute;
+}
+#film canvas {
+  touch-action: auto;
+}
+.finger {
+  z-index: 9;
+  left: -22px;
+  top: -22px;
+  width: 44px;
+  height: 44px;
+  border: 3px solid #fff9ee;
+  border-radius: 50%;
+  background: #fff9ee77;
+  box-shadow:
+    0 0 0 2px #221a3a66,
+    0 3px 14px #221a3a77;
+}
+.finger.wave {
+  background: none;
+  border-width: 2px;
+  box-shadow: 0 0 0 1px #221a3a44;
+}
+/* The clock moves these, not the browser. */
+#film *,
+#film *::before {
+  animation: none !important;
+  transition: none !important;
+}

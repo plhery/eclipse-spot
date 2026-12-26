@@ -79,8 +79,10 @@ function sayings(words: object, way = ''): [string, string][] {
           [true, '2 km'],
         ],
       }[key] ??
-      (['light', 'word', 'gets', 'brief', 'stays'].includes(key) ? [[false], [true]] : [['X', 'Y', 'Z']]);
-    return some.map((a) => [`${at}(${a.join()})`, v(...a)]);
+      (['light', 'word', 'gets', 'brief', 'stays', 'steps'].includes(key)
+        ? [[false], [true]]
+        : [['X', 'Y', 'Z']]);
+    return some.map((a) => [`${at}(${a.join()})`, [v(...a)].flat().join('\n')]);
   });
 }
 const english = new Map(sayings(en));

@@ -12,7 +12,7 @@ import { code, L, root, rtl } from './lang';
 import { mapped } from './mapped';
 import { RAD } from './scene';
 import { goodTowns } from './good';
-import { Aim, Back, Close, Down, Glass, PLACES } from './icons';
+import { Aim, Back, Close, Down, Glass, Play, PLACES } from './icons';
 import { centreLine, opening, outline, shadow, type Step } from './path';
 import { fold, type Atlas, type Place } from './places';
 import { loadSkies, type Skies } from './skies';
@@ -151,8 +151,11 @@ type Props = {
   onGo(at: At): void;
   onTown(town: Place | null): void;
   onDates(): void;
+  onIntro(): void;
   /** The map is there, or somebody is about to search. */
   onSettled(): void;
+  /** The map is there, all of it. */
+  onMap(): void;
 };
 
 /** The place someone starts from, by the clock of their device. */
@@ -169,7 +172,20 @@ const around = (all: { lat: number; lon: number }[]): LngLatBoundsLike => [
   [Math.max(...all.map((p) => p.lon)), Math.max(...all.map((p) => p.lat))],
 ];
 
-export function Where({ away, atlas, eclipse, at, town, calm, onGo, onTown, onDates, onSettled }: Props) {
+export function Where({
+  away,
+  atlas,
+  eclipse,
+  at,
+  town,
+  calm,
+  onGo,
+  onTown,
+  onDates,
+  onIntro,
+  onSettled,
+  onMap,
+}: Props) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<Atlasmap | null>(null);
   const field = useRef<HTMLInputElement>(null);
@@ -384,6 +400,7 @@ export function Where({ away, atlas, eclipse, at, town, calm, onGo, onTown, onDa
         box.current?.setAttribute('data-ready', '');
         setReady(true);
         m.once('idle', onSettled);
+        m.once('idle', onMap);
         if (!at && !town) m.once('idle', () => sweep(m, eclipse, line));
       });
     })().catch(() => setNote(L.noMap));
@@ -591,6 +608,12 @@ export function Where({ away, atlas, eclipse, at, town, calm, onGo, onTown, onDa
             {shortDay(eclipse.date)}
             <Down />
           </button>
+          {!town && !near && (
+            <button class="how" onClick={onIntro}>
+              <Play />
+              {L.intro.name}
+            </button>
+          )}
         </header>
         <form
           onSubmit={(e) => {

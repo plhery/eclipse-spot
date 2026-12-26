@@ -438,6 +438,22 @@ bdi {
 .date svg {
   width: 18px;
 }
+/* The film once more, for whoever closed it. */
+.how {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 44px;
+  margin-block: -3px;
+  padding-inline: 4px;
+  color: var(--soft);
+  font-size: 16px;
+  font-weight: 600;
+}
+.how svg {
+  width: 17px;
+  fill: currentColor;
+}
 .date i,
 .dates i {
   flex: none;
@@ -878,6 +894,121 @@ dialog .tongues {
   text-align: end;
 }
 
+/* A short film of what this does. */
+.intro {
+  padding: 0 0 max(18px, env(safe-area-inset-bottom));
+}
+.film {
+  position: relative;
+  width: 100%;
+  max-height: calc(92dvh - 168px);
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--ink);
+}
+.film video {
+  display: block;
+  width: 100%;
+  height: calc(100% + 1px);
+  object-fit: cover;
+  object-position: 50% 80%;
+}
+.intro .close,
+.play {
+  border-radius: 50%;
+  background: #221a3aa8;
+  color: var(--paper);
+}
+.play {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 64px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.play svg {
+  width: 22px;
+  fill: currentColor;
+}
+/* Which place, and how long it goes dark there: above the line of hours. */
+.film p {
+  position: absolute;
+  bottom: 13%;
+  inset-inline-start: 12px;
+  max-width: calc(100% - 24px);
+  padding: 7px 13px 8px;
+  border-radius: 16px;
+  background: #221a3ad9;
+  color: var(--paper);
+  font-weight: 700;
+  line-height: 1.15;
+  opacity: 0;
+  translate: 0 8px;
+  transition:
+    opacity 0.25s,
+    translate 0.25s;
+}
+/* On the side where nothing happens. */
+.film .ring {
+  left: auto;
+  right: 12px;
+}
+.film .chosen {
+  opacity: 1;
+  translate: none;
+}
+.film p small {
+  color: #ffe2a9;
+  font-weight: 600;
+}
+.steps {
+  display: flex;
+  gap: 6px;
+  padding: 14px 18px 0;
+}
+.steps i {
+  flex: var(--long);
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #221a3a26;
+}
+.steps i::before {
+  content: '';
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transform: scaleX(clamp(0, (var(--at, 0) - var(--from)) / var(--long), 1));
+  transform-origin: 0;
+}
+[dir='rtl'] .steps i::before {
+  transform-origin: 100%;
+}
+.intro ol {
+  display: grid;
+  padding: 12px 18px 0;
+}
+.intro li {
+  display: block;
+  grid-area: 1 / 1;
+  opacity: 0;
+  /* One line, on every phone and in every language. */
+  font-size: clamp(21px, 6.6vw, 27px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  transition: opacity 0.2s;
+}
+.intro li.on {
+  opacity: 1;
+}
+.intro .main {
+  display: block;
+  width: calc(100% - 36px);
+  margin: 14px 18px 0;
+}
 @media (min-width: 760px) {
   .spot {
     grid-template-rows: minmax(0, 52%) auto minmax(0, 1fr);
@@ -954,6 +1085,69 @@ dialog .tongues {
     padding: 28px;
     border-radius: 24px;
   }
+  .intro {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    max-width: min(720px, 140dvh - 155px);
+    padding: 0 0 20px;
+  }
+  .intro[open] {
+    display: grid;
+  }
+  .film {
+    max-height: none;
+    aspect-ratio: 8 / 5;
+  }
+  .film,
+  .steps {
+    grid-column: 1 / -1;
+  }
+  .intro ol {
+    padding: 14px 20px 0;
+  }
+  .intro .main {
+    width: auto;
+    margin: 14px 20px 0 0;
+    padding-inline: 26px;
+  }
+}
+/* A phone on its side: the film, and the words beside it. */
+@media (min-width: 560px) and (max-height: 500px) {
+  .intro {
+    inset: 0;
+    grid-template: 1fr auto auto 1fr / auto minmax(210px, 1fr);
+    align-items: center;
+    width: fit-content;
+    max-width: 100%;
+    height: fit-content;
+    margin: auto;
+    padding: 0;
+    border-radius: 24px;
+  }
+  .intro[open] {
+    display: grid;
+  }
+  .film {
+    grid-area: 1 / 1 / -1 / 2;
+    width: min(100dvw - 230px, 140dvh);
+    max-height: none;
+    aspect-ratio: 8 / 5;
+  }
+  .play {
+    inset-inline-end: 12px;
+  }
+  .steps {
+    grid-area: 1 / 2;
+    align-self: end;
+  }
+  .intro ol {
+    grid-area: 2 / 2;
+  }
+  .intro .main {
+    grid-area: 3 / 2;
+    width: auto;
+    margin: 14px 18px 0;
+  }
 }
 @media (max-width: 350px) {
   .top {
@@ -981,6 +1175,15 @@ dialog .tongues {
     gap: 3px;
     padding-inline: 9px 6px;
     font-size: 15px;
+  }
+  .how {
+    gap: 3px;
+    padding: 0;
+    font-size: 15px;
+    letter-spacing: -0.02em;
+  }
+  .how svg {
+    width: 14px;
   }
   .ask input {
     font-size: 18px;

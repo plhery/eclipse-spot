@@ -4,6 +4,7 @@ import { count } from './count';
 import { ECLIPSES, eclipseFor, isAhead, localEclipse, type Coming } from './eclipse';
 import { km } from './geo';
 import { Close } from './icons';
+import { first, Intro, saw } from './intro';
 import { housesAt } from './mapped';
 import { code, L } from './lang';
 import { loadAtlas, loadFew, type Atlas, type Place } from './places';
@@ -89,8 +90,27 @@ export function App() {
   /** Counts the times someone asked for the map itself: what they searched for is over. */
   const [calm, setCalm] = useState(0);
   const dates = useRef<HTMLDialogElement>(null);
+  const [intro, setIntro] = useState(false);
+  /** Somebody new, who has not touched anything yet. */
+  const fresh = useRef(false);
   /** Where whoever goes by keyboard or by ear goes on from: what was pressed to leave the map, or its title. */
   const back = useRef<Element | string | null>(null);
+  useEffect(() => {
+    fresh.current = first();
+    const busy = () => (fresh.current = false);
+    const signs = ['pointerdown', 'keydown', 'wheel', 'popstate'];
+    for (const sign of signs) addEventListener(sign, busy, { once: true, capture: true });
+    return () => signs.forEach((sign) => removeEventListener(sign, busy, { capture: true }));
+  }, []);
+  /** The map comes first. Then, if nobody has begun to use it, what one can do with it. */
+  const greet = () =>
+    setTimeout(() => {
+      if (!fresh.current || document.hidden) return;
+      fresh.current = false;
+      saw();
+      count('intro');
+      setIntro(true);
+    }, 700);
   const { eclipse, at } = view;
   const here = useRef(view);
   here.current = view;
@@ -178,7 +198,12 @@ export function App() {
         onGo={goSpot}
         onTown={goTown}
         onDates={() => dates.current?.showModal()}
+        onIntro={() => {
+          count('how');
+          setIntro(true);
+        }}
         onSettled={all}
+        onMap={greet}
       />
       {at && (
         <Spot
@@ -210,6 +235,15 @@ export function App() {
               // Some browsers keep nothing.
             }
           }}
+        />
+      )}
+      {intro && (
+        <Intro
+          eclipse={eclipse}
+          atlas={atlas}
+          onTry={(to, spot) => go({ eclipse: to, town: '', at: spot })}
+          onPick={() => document.querySelector<HTMLElement>('.ask input')?.focus()}
+          onClose={() => setIntro(false)}
         />
       )}
       <dialog

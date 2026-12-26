@@ -41,6 +41,18 @@ export const en = {
   noMap: 'The map won’t open here. Type a place instead.',
   which: 'Which eclipse?',
   close: 'Close',
+  /** The film that shows what this does, and what it shows, step by step. */
+  intro: {
+    name: 'How it works',
+    steps: (ring: boolean) => [
+      'Pick a place',
+      'Move to a clear view',
+      ring ? 'Watch the ring form' : 'Watch it go dark',
+    ],
+    go: (town: string) => `Try it in ${town}`,
+    play: 'Play',
+    pause: 'Pause',
+  },
   language: 'Language',
 
   // ---- one spot
@@ -180,8 +192,8 @@ export const en = {
 };
 type Wide<T> = T extends string
   ? string
-  : T extends (...a: infer A) => string
-    ? (...a: A) => string
+  : T extends (...a: infer A) => infer R
+    ? (...a: A) => Wide<R>
     : T extends readonly string[]
       ? string[]
       : { [K in keyof T]: Wide<T[K]> };

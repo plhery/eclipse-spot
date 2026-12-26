@@ -30,6 +30,17 @@ export const spanish = (gafas: string, o: 'a' | 'o'): Lang => ({
   noMap: 'El mapa no se abre aquí. Escribe un lugar.',
   which: '¿Qué eclipse?',
   close: 'Cerrar',
+  intro: {
+    name: 'Cómo funciona',
+    steps: (ring) => [
+      'Elige un lugar',
+      'Busca una vista despejada',
+      ring ? 'Mira cómo se forma el anillo' : 'Mira cómo se hace de noche',
+    ],
+    go: (town) => `Pruébalo en ${town}`,
+    play: 'Reproducir',
+    pause: 'Pausar',
+  },
   language: 'Idioma',
 
   looking: 'Mirando…',

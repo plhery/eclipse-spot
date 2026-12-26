@@ -50,6 +50,17 @@ export const pt: Lang = {
   noMap: 'O mapa não abre aqui. Digite um lugar.',
   which: 'Qual eclipse?',
   close: 'Fechar',
+  intro: {
+    name: 'Como funciona',
+    steps: (ring) => [
+      'Escolha um lugar',
+      'Ache uma vista livre',
+      ring ? 'Veja o anel se formar' : 'Veja o dia virar noite',
+    ],
+    go: (town) => `Experimente ${at(town).toLowerCase().slice(0, 2)}${at(town).slice(2)}`,
+    play: 'Reproduzir',
+    pause: 'Pausar',
+  },
   language: 'Idioma',
 
   looking: 'Conferindo…',
