@@ -10,7 +10,6 @@ enum Bell {
 
   static var allowed: Bool { AlarmManager.shared.authorizationState == .authorized }
   static var forbidden: Bool { AlarmManager.shared.authorizationState == .denied }
-  static var asked: Bool { AlarmManager.shared.authorizationState != .notDetermined }
   /// Asks, if nobody has been asked yet.
   @discardableResult static func ask() async -> Bool {
     (try? await AlarmManager.shared.requestAuthorization()) == .authorized

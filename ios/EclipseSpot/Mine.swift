@@ -90,8 +90,8 @@ import WidgetKit
     if on, await Bell.on(spot) {
       wishes.insert(spot.date)
     } else {
-      await Bell.off(spot)
       wishes.remove(spot.date)
+      await Bell.off(spot)
     }
     allowed = Bell.allowed
   }

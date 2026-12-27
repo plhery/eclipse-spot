@@ -102,14 +102,20 @@ enum Awake {
     if !Clock.sure { await Clock.ask() }
     // So that it can ring when they have to be on again, whatever is open by then. Nobody is asked in the dark, nor two
     // things at once.
+    var guide = Guide(spot)
+    defer { Awake.by.remove("today") }
     let late = spot.start.addingTimeInterval(-120)
     if Glasses.off(spot) != nil, Clock.now < late {
-      Task { await Bell.ask() }
-      while !Bell.asked, Clock.now < late {
+      var answered = false
+      Task {
+        await Bell.ask()
+        answered = true
+      }
+      while !answered, Clock.now < late {
+        stayAwake(guide)
         guard await nap(0.25) else { return }
       }
     }
-    var guide = Guide(spot)
     let (steps, begun) = (Steps(), ContinuousClock.now)
     let clock = Task {
       var answered: ContinuousClock.Instant?
@@ -126,7 +132,6 @@ enum Awake {
       clock.cancel()
       steps.on = false
       (off, ready) = (nil, false)
-      Awake.by.remove("today")
     }
     repeat {
       let now = Clock.now
@@ -141,7 +146,7 @@ enum Awake {
       if off != guide.off { off = guide.off }
       if let off { ring(at: off.end) }
       if ready != (Clock.sure && guide.ready(now)) { ready.toggle() }
-      if guide.awake(now) != Awake.by.contains("today") { Awake.by.formSymmetricDifference(["today"]) }
+      stayAwake(guide)
       switch word {
       case .off: voice.say("off!")
       case .on: back(at: now)
@@ -151,6 +156,9 @@ enum Awake {
       // is hours fast it is over before it has begun.
       if guide.done(now), Clock.sure, guide.placed || ContinuousClock.now - begun > .seconds(600) { return }
     } while await nap(0.25)
+  }
+  private func stayAwake(_ guide: Guide) {
+    if guide.awake(Clock.now) != Awake.by.contains("today") { Awake.by.formSymmetricDifference(["today"]) }
   }
   @discardableResult private func nap(_ seconds: Double) async -> Bool {
     try? await Task.sleep(for: .seconds(seconds), tolerance: .milliseconds(50))
@@ -176,6 +184,8 @@ enum Awake {
     let then = end.addingTimeInterval(-Clock.ahead)
     // A step to the side moves it by a few milliseconds. The clock may be set right in the dark.
     if let rung, abs(rung.timeIntervalSince(then)) < 1 { return }
+    // Somebody may answer that question only now.
+    guard Bell.allowed else { return }
     rung = then
     Bell.back(end)
   }
@@ -217,6 +227,7 @@ extension View {
 }
 private struct Dark: View {
   let until: Date
+  @Environment(\.scenePhase) private var phase
   var body: some View {
     VStack(spacing: 6) {
       Text("off!").font(.site(46, .largeTitle).weight(.bold))
@@ -230,6 +241,8 @@ private struct Dark: View {
     .padding(22)
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .foregroundStyle(Look.paper)
+    // The phone keeps a picture of it for when one goes from app to app, also after the light is back.
+    .opacity(phase == .background ? 0 : 1)
     .background(Color(hex: 0x120D2B))
   }
 }
