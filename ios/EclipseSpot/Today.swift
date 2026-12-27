@@ -8,13 +8,20 @@ enum Clock {
   /// What our server's clock said, and when. Some set their phone five minutes fast, not to miss a train.
   private static var told: (time: Date, at: ContinuousClock.Instant)?
   /// When the phone's own was last found to be right.
-  private static var agreed: Date? {
-    get { UserDefaults.standard.object(forKey: "agreed") as? Date }
-    set { UserDefaults.standard.set(newValue, forKey: "agreed") }
+  private static var agreed: Agreed? {
+    get {
+      guard let kept = UserDefaults.standard.array(forKey: "agreed") as? [Double], kept.count == 2 else { return nil }
+      return Agreed(time: Date(timeIntervalSince1970: kept[0]), running: kept[1])
+    }
+    set {
+      UserDefaults.standard.set(newValue.map { [$0.time.timeIntervalSince1970, $0.running] }, forKey: "agreed")
+    }
   }
+  /// Seconds since the phone was started. Nobody sets them, and they go on while it sleeps.
+  private static var running: Double { Double(clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)) / 1e9 }
   /// Whether it is that time: our server said so, now or in the last weeks. If not, nobody hears that the glasses may
   /// come off.
-  static var sure: Bool { told != nil || agreed.map { abs($0.timeIntervalSinceNow) < 30 * 86400 } ?? false }
+  static var sure: Bool { told != nil || agreed?.holds(.now, running: running) ?? false }
 
   #if DEBUG
     /// To try the day before it comes: launch with -now 2027-08-02T08:44:00Z
@@ -66,7 +73,7 @@ enum Clock {
     let (time, at) = (second.addingTimeInterval(0.5), from + took / 2)
     let right = abs(time.timeIntervalSince(phone) + took / .seconds(2)) < 2
     told = right ? nil : (time, at)
-    agreed = right ? .now : nil
+    agreed = right ? Agreed(time: .now, running: running) : nil
     return true
   }
 }
