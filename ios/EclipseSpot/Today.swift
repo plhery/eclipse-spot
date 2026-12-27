@@ -100,8 +100,15 @@ enum Awake {
     }
     // By a clock that is an hour fast it would be over already.
     if !Clock.sure { await Clock.ask() }
-    // So that it can ring when they have to be on again, whatever is open by then. Nobody is asked in the dark.
-    if Glasses.off(spot) != nil, Clock.now < spot.start.addingTimeInterval(-120) { Task { await Bell.ask() } }
+    // So that it can ring when they have to be on again, whatever is open by then. Nobody is asked in the dark, nor two
+    // things at once.
+    let late = spot.start.addingTimeInterval(-120)
+    if Glasses.off(spot) != nil, Clock.now < late {
+      Task { await Bell.ask() }
+      while !Bell.asked, Clock.now < late {
+        guard await nap(0.25) else { return }
+      }
+    }
     var guide = Guide(spot)
     let (steps, begun) = (Steps(), ContinuousClock.now)
     let clock = Task {
@@ -131,10 +138,8 @@ enum Awake {
           now.addingTimeInterval(min(0, here.timestamp.timeIntervalSinceNow)))
       }
       let word = guide.tick(now)
-      if off != guide.off {
-        off = guide.off
-        if let off { ring(at: off.end) }
-      }
+      if off != guide.off { off = guide.off }
+      if let off { ring(at: off.end) }
       if ready != (Clock.sure && guide.ready(now)) { ready.toggle() }
       if guide.awake(now) != Awake.by.contains("today") { Awake.by.formSymmetricDifference(["today"]) }
       switch word {
@@ -156,18 +161,22 @@ enum Awake {
   private func back(at now: Date) {
     ring(at: now)
     voice.say("on!") {
-      // Behind another app nobody has heard it.
-      guard UIApplication.shared.applicationState != .background else { return }
+      // Behind another app nobody has heard it, nor with the sound turned down, or in somebody's headphones.
+      let sound = AVAudioSession.sharedInstance()
+      guard UIApplication.shared.applicationState != .background, sound.outputVolume > 0.2,
+        sound.currentRoute.outputs.contains(where: { $0.portType == .builtInSpeaker })
+      else { return }
       Bell.back(nil)
       self.rung = nil
     }
   }
-  /// For when the phone was last told to ring, should nobody have heard it.
+  /// For when the phone was last told to ring, by its own clock, should nobody have heard it.
   @ObservationIgnored private var rung: Date?
   private func ring(at end: Date) {
-    // A step to the side moves its end by a few milliseconds.
-    if let rung, abs(rung.timeIntervalSince(end)) < 1 { return }
-    rung = end
+    let then = end.addingTimeInterval(-Clock.ahead)
+    // A step to the side moves it by a few milliseconds. The clock may be set right in the dark.
+    if let rung, abs(rung.timeIntervalSince(then)) < 1 { return }
+    rung = then
     Bell.back(end)
   }
   @ObservationIgnored private lazy var voice = Voice()

@@ -38,14 +38,13 @@ import WidgetKit
   }
   /// - Parameter all: also those that are set already. As long as nobody knows the time they may be right as they are.
   private func ringAgain(all: Bool) async {
-    // Whoever closes the app that very moment still gets them.
-    await Task {
-      for spot in self.all.values where wishes.contains(spot.date) {
-        _ = await Bell.on(spot, all: all)
-        if !wishes.contains(spot.date) { Bell.off(spot) }
-      }
-      allowed = Bell.allowed
-    }.value
+    for date in wishes {
+      guard let spot = self.all[date], wishes.contains(date) else { continue }
+      await Bell.on(spot, all: all)
+      // Turned off in the meantime.
+      if !wishes.contains(date) { await Bell.off(spot) }
+    }
+    allowed = Bell.allowed
   }
   /// What happens there then, wherever in the app one is.
   let today = Today()
@@ -76,7 +75,7 @@ import WidgetKit
     // Somewhere else it starts at another time.
     if wishes.contains(spot.date) {
       Task {
-        _ = await Bell.on(spot)
+        await Bell.on(spot)
         allowed = Bell.allowed
       }
     }
@@ -91,7 +90,7 @@ import WidgetKit
     if on, await Bell.on(spot) {
       wishes.insert(spot.date)
     } else {
-      Bell.off(spot)
+      await Bell.off(spot)
       wishes.remove(spot.date)
     }
     allowed = Bell.allowed

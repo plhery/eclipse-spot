@@ -10,8 +10,23 @@ enum Bell {
 
   static var allowed: Bool { AlarmManager.shared.authorizationState == .authorized }
   static var forbidden: Bool { AlarmManager.shared.authorizationState == .denied }
+  static var asked: Bool { AlarmManager.shared.authorizationState != .notDetermined }
   /// Asks, if nobody has been asked yet.
-  static func ask() async -> Bool { (try? await AlarmManager.shared.requestAuthorization()) == .authorized }
+  @discardableResult static func ask() async -> Bool {
+    (try? await AlarmManager.shared.requestAuthorization()) == .authorized
+  }
+
+  private static var last: Task<Bool, Never>?
+  /// One after the other, and to the end, even if the app is closed that very moment.
+  private static func inTurn(_ work: @escaping () async -> Bool) async -> Bool {
+    let before = last
+    let next = Task {
+      _ = await before?.value
+      return await work()
+    }
+    last = next
+    return await next.value
+  }
 
   /// Still to come.
   static func times(_ local: Local) -> [Date] {
@@ -20,8 +35,17 @@ enum Bell {
 
   /// Whether it will ring.
   /// - Parameter all: also the bells that are set already.
-  static func on(_ spot: Spot, all: Bool = true) async -> Bool {
-    if all { off(spot) }
+  @discardableResult static func on(_ spot: Spot, all: Bool = true) async -> Bool {
+    await inTurn { await set(spot, all) }
+  }
+  static func off(_ spot: Spot) async {
+    _ = await inTurn {
+      cancel(spot)
+      return true
+    }
+  }
+  private static func set(_ spot: Spot, _ all: Bool) async -> Bool {
+    if all { cancel(spot) }
     guard let local = spot.eclipse?.local(spot.at), !times(local).isEmpty, await ask() else { return false }
     let there = all ? [] : Set(((try? AlarmManager.shared.alarms) ?? []).map(\.id))
     var set = 0
@@ -42,7 +66,7 @@ enum Bell {
     await rehearse(spot, local, again: all)
     return set > 0
   }
-  static func off(_ spot: Spot) {
+  private static func cancel(_ spot: Spot) {
     for before in Local.bells { try? AlarmManager.shared.cancel(id: id(spot, before)) }
     UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [spot.date])
   }

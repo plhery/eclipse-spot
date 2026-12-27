@@ -4,6 +4,6 @@
 <dict>
 	<!-- Xcode writes the others itself, but does not know this one yet. Without it no alarm is ever allowed. -->
 	<key>NSAlarmKitUsageDescription</key>
-	<string>To ring 30 and 5 minutes before the best moment, even if your phone is on silent.</string>
+	<string>To ring before the best moment, and when your glasses have to be back on, even if your phone is on silent.</string>
 </dict>
 </plist>
