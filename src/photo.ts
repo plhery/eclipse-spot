@@ -32,7 +32,9 @@ export class Photos {
         // Where there is no photo this close, a small grey square comes instead that says so.
         if (!r.ok || (!spain && z > 16 && file.size < 2600)) throw 0;
         const image = await createImageBitmap(file);
-        if (this.kept.has(key)) this.kept.set(key, image);
+        // Too late: something else has its place.
+        if (!this.kept.has(key)) return image.close();
+        this.kept.set(key, image);
         this.changed();
       })
       .catch(() => {
@@ -41,6 +43,10 @@ export class Photos {
     return 'wait';
   }
 
+  close() {
+    for (const image of this.kept.values()) if (typeof image !== 'string') image.close();
+    this.kept.clear();
+  }
   /** What came in vain is asked for again. */
   again() {
     for (const [key, image] of this.kept) if (image === 'none') this.kept.delete(key);
@@ -50,10 +56,12 @@ export class Photos {
   draw(c: CanvasRenderingContext2D, a: Around, x: number, y: number, reach: number, perMetre: number) {
     const { lat, lon } = a.place(x, y);
     const spain = inSpain(lat, lon);
-    const fine = Math.min(
+    let fine = Math.min(
       FINEST,
       Math.max(COARSE, Math.ceil(17 + Math.log2((perMetre * a.size * 0.75) / 256))),
     );
+    // Never more of them than are kept, or each that comes pushes out one that shows, for ever.
+    while (fine > COARSE && Math.PI * (reach / a.corner(fine, 0, 0).size + 0.75) ** 2 > 200) fine--;
     const size = a.corner(fine, 0, 0).size;
     const zero = a.corner(fine, 0, 0);
     const [i0, i1] = [Math.floor((x - reach - zero.x) / size), Math.floor((x + reach - zero.x) / size)];

@@ -6,7 +6,7 @@ export const de: About = {
   counted:
     'Keine Cookies, kein Konto, keine Werbung. Wir zählen Besuche, ein paar Klicks und wie oft zu viel los war. Welche Orte du dir ansiehst oder was du eintippst, erfassen wir nie.',
   fetched:
-    'Dein Browser holt die Karte von OpenFreeMap und für Spanien das Foto vom Instituto Geográfico Nacional. Beide sehen deine IP-Adresse und den Ausschnitt auf deinem Bildschirm. Alles andere kommt von uns, über Cloudflare. Deine Suche beantworten wir, speichern sie aber nicht. Die Plätze, die du dir ansiehst, und deine Sprache bleiben auf deinem Gerät.',
+    'Dein Browser holt die Karte von OpenFreeMap und für Spanien das Foto vom Instituto Geográfico Nacional. Beide sehen deine IP-Adresse und den Ausschnitt auf deinem Bildschirm. Alles andere kommt von uns, über Cloudflare. Deine Suche beantworten wir, speichern sie aber nicht. „Route“ und Street View öffnen Google, das dann den Platz sieht. Die Plätze, die du dir ansiehst, und deine Sprache bleiben auf deinem Gerät.',
   sure: 'Wie genau ist das?',
   measured:
     'Bäume und Gebäude sind aus dem All gemessen. Das kann um ein paar Meter danebenliegen, und Bäume wachsen. Stell dich also am Tag davor zur selben Uhrzeit dorthin. Die Zeiten stimmen auf ein paar Sekunden genau, der Rand des Streifens auf etwa einen Kilometer.',

@@ -270,6 +270,8 @@ describe('small pieces', () => {
       '1º giugno 2030',
       '25 nov 2030',
     ]);
+    await speak('pt');
+    expect(day('2030-06-01')).toBe('1º jun 2030');
   });
   it('lists where an eclipse goes', async () => {
     const said: Record<string, string> = {};

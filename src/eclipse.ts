@@ -264,6 +264,8 @@ export function localEclipse(eclipse: Eclipse, lat: number, lon: number): Local 
   };
   const bitten = (m: Moment) => m.m < m.l1;
   const covered = (m: Moment) => m.m < Math.abs(m.l2);
+  /** What is under the horizon is not seen: the dark, or the ring, starts at sunrise and ends at sunset. */
+  const dim = (m: Moment) => covered(m) && m.altitude >= HORIZON;
   let first = bitten(o) ? edge(bitten, -2.5) : mid;
   let last = bitten(o) ? edge(bitten, 2.5) : mid;
   let best = mid;
@@ -283,8 +285,8 @@ export function localEclipse(eclipse: Eclipse, lat: number, lon: number): Local 
   const total = central && o.l2 < 0;
   if (cover < 0.0005) cover = 0;
   if (!cover) first = last = mid;
-  const start = central ? edge(covered, -0.15) : best;
-  const end = central ? edge(covered, 0.15) : best;
+  const start = central ? edge(dim, -0.15) : best;
+  const end = central ? edge(dim, 0.15) : best;
   const dark = central ? (end - start) * 3600 : 0;
   const seen = at(best);
   const view = sky(seen, lat);
@@ -310,7 +312,7 @@ export function inShadow(eclipse: Eclipse, lat: number, lon: number, when: numbe
   return o.m < Math.abs(o.l2) && o.altitude > HORIZON;
 }
 
-export const isAhead = (eclipse: Eclipse, now: number) => now < dayStart(eclipse) + 86400e3 * 1.5;
+export const isAhead = (eclipse: Eclipse, now: number) => now < toTime(eclipse, 3.5);
 
 /** Whether nothing is left to see of it from there. Where nothing ever was, the day decides. */
 export const isOver = (eclipse: Eclipse, local: Local, now: number) =>

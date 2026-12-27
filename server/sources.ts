@@ -45,7 +45,7 @@ export async function ask(url: string, init?: RequestInit) {
   for (let i = 0; ; i++) {
     try {
       const r = await fetch(url, { ...init, signal: AbortSignal.timeout(25000) });
-      if (r.ok || r.status === 404 || r.status === 403) return r;
+      if (r.ok || r.status === 404) return r;
       if (i > 2) throw new Error(`${r.status} from ${new URL(url).host}`);
     } catch (e) {
       if (i > 2) throw e;
@@ -58,7 +58,12 @@ export async function ask(url: string, init?: RequestInit) {
 const TREES = 'https://dataforgood-fb-data.s3.amazonaws.com/forests/v2/global/dinov3_global_chm_v2_ml3/chm/';
 const treeSheet = remember(40, async (key) => {
   // Open sea has no sheet.
-  if (!(await ask(`${TREES}${key}.tif`, { headers: { Range: 'bytes=0-15' } })).ok) return null;
+  const first = await ask(`${TREES}${key}.tif`, { headers: { Range: 'bytes=0-15' } });
+  if (!first.ok) {
+    // Not the same as a bucket that is gone: without trees, everything would be in sight.
+    if ((await first.text()).includes('NoSuchKey')) return null;
+    throw new Error('no trees any more');
+  }
   return (await fromUrl(`${TREES}${key}.tif`)).getImage();
 });
 const quadkey = (z: number, x: number, y: number) =>
@@ -206,6 +211,7 @@ const sheets = remember(12, async (cell): Promise<Sheet[]> => {
   const list = await ask(
     `https://storage.googleapis.com/storage/v1/b/open-buildings-temporal-data/o?prefix=v1/geotiffs/${cell}_2023_06_30/tile&fields=items(name)&maxResults=1000`,
   );
+  if (!list.ok) throw new Error(`${list.status} for the list of heights`);
   const { items = [] } = (await list.json()) as { items?: { name: string }[] };
   return Promise.all(
     items.map(async ({ name }) => {
@@ -234,49 +240,48 @@ const block = keep(
  * a building is there. Null where it did not look.
  */
 export async function seen(side: number, corner: Spot, right: Spot, down: Spot) {
-  const mid = { lat: (right.lat + down.lat) / 2, lon: (right.lon + down.lon) / 2 };
-  const cell = cellName(mid.lat, mid.lon);
-  for (const [n, { image, box, zone, south }] of (await sheets(cell)).entries()) {
-    const at = (q: Spot) => utm(q.lat, q.lon, zone, south);
-    const p = at(mid);
-    if (p.x < box[0] || p.x > box[2] || p.y < box[1] || p.y > box[3]) continue;
-    const [step] = image.getResolution();
-    const [o, r, d] = [corner, right, down]
-      .map(at)
-      .map((m) => [(m.x - box[0]) / step, (box[3] - m.y) / step]);
-    const spot = (i: number, j: number) => {
-      const [u, v] = [(i + 0.5) / side, (j + 0.5) / side];
-      return [0, 1].map((k) => Math.floor(o[k] + (r[k] - o[k]) * u + (d[k] - o[k]) * v));
-    };
-    const [w, h] = [image.getWidth(), image.getHeight()];
-    const blocks = new Map<string, Awaited<ReturnType<typeof block>>>();
-    const want = new Set<string>();
-    for (let j = 0; j < side; j += 32)
-      for (let i = 0; i < side; i += 32)
-        for (const [a, b] of [spot(i, j), spot(i + 31, j + 31)])
-          if (a >= 0 && b >= 0 && a < w && b < h) want.add(`${cell}/${n}/${a >> 9}/${b >> 9}`);
-    await Promise.all([...want].map(async (k) => blocks.set(k, await block(k))));
-    const height = new Float32Array(side * side);
-    const there = new Float32Array(side * side);
-    let from: Awaited<ReturnType<typeof block>> | undefined;
-    let [ca, cb] = [NaN, NaN];
-    for (let j = 0, k = 0; j < side; j++)
-      for (let i = 0; i < side; i++, k++) {
+  const height = new Float32Array(side * side);
+  const there = new Float32Array(side * side);
+  const known = new Uint8Array(side * side);
+  // Its sheets lie edge to edge, 12.5 km a side: a square may need two of them, or four, or the next cell's.
+  const last = { lat: down.lat, lon: right.lon };
+  const cells = new Set([corner, right, down, last].map((q) => cellName(q.lat, q.lon)));
+  for (const cell of cells)
+    for (const [n, { image, box, zone, south }] of (await sheets(cell)).entries()) {
+      const [step] = image.getResolution();
+      const [w, h] = [image.getWidth(), image.getHeight()];
+      const [o, r, d, l] = [corner, right, down, last]
+        .map((q) => utm(q.lat, q.lon, zone, south))
+        .map((m) => [(m.x - box[0]) / step, (box[3] - m.y) / step]);
+      const apart = (k: number, size: number) =>
+        Math.max(o[k], r[k], d[k], l[k]) < 0 || Math.min(o[k], r[k], d[k], l[k]) >= size;
+      if (apart(0, w) || apart(1, h)) continue;
+      const blocks = new Map<string, Awaited<ReturnType<typeof block>>>();
+      const spot = (i: number, j: number) => {
         const [u, v] = [(i + 0.5) / side, (j + 0.5) / side];
-        const a = Math.floor(o[0] + (r[0] - o[0]) * u + (d[0] - o[0]) * v);
-        const b = Math.floor(o[1] + (r[1] - o[1]) * u + (d[1] - o[1]) * v);
-        if (a >> 9 !== ca || b >> 9 !== cb) {
-          [ca, cb] = [a >> 9, b >> 9];
-          from = blocks.get(`${cell}/${n}/${ca}/${cb}`);
+        return [0, 1].map((k) => Math.floor(o[k] + (r[k] - o[k]) * u + (d[k] - o[k]) * v));
+      };
+      const want = new Set<string>();
+      for (let j = 0; j < side; j += 32)
+        for (let i = 0; i < side; i += 32)
+          for (const [a, b] of [spot(i, j), spot(i + 31, j), spot(i, j + 31), spot(i + 31, j + 31)])
+            if (a >= 0 && b >= 0 && a < w && b < h) want.add(`${cell}/${n}/${a >> 9}/${b >> 9}`);
+      await Promise.all([...want].map(async (k) => blocks.set(k, await block(k))));
+      for (let j = 0, k = 0; j < side; j++)
+        for (let i = 0; i < side; i++, k++) {
+          const [a, b] = spot(i, j);
+          if (a < 0 || b < 0 || a >= w || b >= h) continue;
+          const from = blocks.get(`${cell}/${n}/${a >> 9}/${b >> 9}`);
+          if (!from) continue;
+          const m = (b & 511) * from.wide + (a & 511);
+          known[k] = 1;
+          if (from.there[m] < there[k]) continue;
+          height[k] = Math.max(0, from.height[m]);
+          there[k] = Math.max(0, from.there[m]);
         }
-        if (!from) continue;
-        const m = (b & 511) * from.wide + (a & 511);
-        height[k] = Math.max(0, from.height[m]);
-        there[k] = Math.max(0, from.there[m]);
-      }
-    return { height, there };
-  }
-  return null;
+    }
+  // At the edge of what Google covers, the rest would count as ground without a building.
+  return known.reduce((n, v) => n + v, 0) > known.length / 2 ? { height, there } : null;
 }
 type Spot = { lat: number; lon: number };
 

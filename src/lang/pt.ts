@@ -151,7 +151,7 @@ export const pt: Lang = {
   tree: ['Você está embaixo de uma árvore.', 'Saia de baixo dela.'],
   low: ['O Sol está baixo demais aqui.', 'Fica bem no horizonte'],
   sits: 'O Sol fica bem no horizonte',
-  gets: (ring) => (ring ? 'Aqui dá para ver o anel.' : 'Aqui fica escuro.'),
+  gets: (ring) => (ring ? 'Aqui tem anel.' : 'Aqui fica escuro.'),
   hills: 'Ainda não há mapa de casas e árvores aqui.',
   edge: 'Bem no limite.',
   brief: (ring) =>

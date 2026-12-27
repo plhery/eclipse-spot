@@ -489,10 +489,11 @@ export async function makeTile(x: number, y: number, report?: Report) {
     };
     each(3 / cell, (k) => (taken ||= out[k] > 0));
     if (!taken)
-      each(
-        r,
-        (k, d) => !out[k + 1] && (out[k] = Math.max(out[k], packTree(high * (1 - 0.3 * (d / r) ** 2)))),
-      );
+      each(r, (k, d) => {
+        if (out[k + 1]) return;
+        out[k] = Math.max(out[k], packTree(high * (1 - 0.3 * (d / r) ** 2)));
+        if (!tag && out[k + 2] !== USE.blind) out[k + 2] = USE.leafy;
+      });
   }
   // Street trees the map misses, off the photo: small, green, and on their own. Nobody knows how tall.
   const green = photographed(lat, west(x + 0.5, ZOOM))

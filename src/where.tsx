@@ -11,7 +11,7 @@ import { km, turn } from './geo';
 import { code, L, root, rtl } from './lang';
 import { looked, type Sees } from './looked';
 import { mapped } from './mapped';
-import { RAD } from './scene';
+import { RAD, sheet } from './scene';
 import { goodTowns } from './good';
 import { Aim, Back, Close, Down, Glass, Play, PLACES, Star } from './icons';
 import { centreLine, opening, outline, shadow, toTheDark, type Step } from './path';
@@ -57,9 +57,9 @@ const towns = (atlas: Atlas, eclipse: Coming, words: string) =>
   atlas.search(words, 6).map((town) => ofTown(eclipse, town));
 /** Someone who types no more than "beach" wants a good one: those we checked, the longest dark under a clear sky. */
 const KIND: [RegExp, Kind][] = [
-  [/^(the )?(beach(es)?|plages?|playas?|praias?|strand|spiaggia|(ال)?(شاطي|شواطي))$/, 'beach'],
-  [/^(camp(ing|sites?)?|campings|acampar|(ال)?(مخيم|تخييم))$/, 'camp'],
-  [/^(view(s|points?)?|mirador(es)?|mirantes?|points? de vue|مطل)$/, 'view'],
+  [/^(the )?(beach(es)?|plages?|playas?|praias?|strand|spiagg(ia|e)|(ال)?(شاطي|شواطي))$/, 'beach'],
+  [/^(camp(ing|sites?)?|campings|acampar|campegg(io|i)|campingplatz(e)?|(ال)?(مخيم|تخييم))$/, 'camp'],
+  [/^(view(s|points?)?|mirador(es)?|mirantes?|points? de vue|belveder(e|i)|aussichtspunkte?|مطل)$/, 'view'],
 ];
 async function kinds(words: string, atlas: Atlas, eclipse: Coming, skies: Skies | null): Promise<Hit[]> {
   const kind = KIND.find(([test]) => test.test(fold(words)))?.[1];
@@ -94,7 +94,7 @@ async function find(words: string, near: { lat: number; lon: number }, eclipse: 
 const STEPS = 20;
 const sun = (gone: number, ring: boolean) => {
   const size = 56;
-  const c = new OffscreenCanvas(size, size).getContext('2d')!;
+  const c = sheet(size);
   const disc = (x: number, r: number, fill: string) => {
     c.fillStyle = fill;
     c.beginPath();
@@ -120,7 +120,7 @@ const sun = (gone: number, ring: boolean) => {
 const MARKS: Record<Sees, string> = { yes: '#23804f', no: '#8f2f45', maybe: '#6d628c' };
 const mark = (sees: Sees) => {
   const size = 96;
-  const c = new OffscreenCanvas(size, size).getContext('2d')!;
+  const c = sheet(size);
   const disc = (r: number, fill: string) => {
     c.fillStyle = fill;
     c.beginPath();
@@ -666,10 +666,23 @@ export function Where({
   };
   const locate = () => {
     setNote(L.looking);
+    const from = location.hash;
     navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
+      ({ coords: { latitude: lat, longitude: lon, accuracy } }) => {
         setNote('');
-        onGo({ lat: coords.latitude, lon: coords.longitude });
+        // Somewhere else by now.
+        if (location.hash !== from) return;
+        // Only roughly known: closer to it, and the spot is for them to point out.
+        const [up, over] = [accuracy / 111000, accuracy / 111000 / Math.cos(lat * RAD)];
+        const steps = [-1, 0, 1];
+        const dark = (a: number) =>
+          steps.some((b) => localEclipse(eclipse, lat + a * up, lon + b * over).dark);
+        if (accuracy > 200 && steps.some(dark)) {
+          setNote(map.current ? L.tap : L.shy);
+          map.current?.fitBounds([lon - over, lat - up, lon + over, lat + up], { maxZoom: 15 });
+          return;
+        }
+        onGo({ lat, lon });
       },
       () => setNote(L.shy),
       { timeout: 10000, maximumAge: 60000, enableHighAccuracy: true },
@@ -766,7 +779,8 @@ export function Where({
           </ul>
         )}
         {/* The first one found is for the ear alone: the eye has the list. */}
-        <p class={note ? 'note' : 'unseen'} role="status">
+        {/* Close up the title says it already. */}
+        <p class={note && !(near && note === L.tap) ? 'note' : 'unseen'} role="status">
           {note || (hits?.[0] && [hits[0].name, hits[0].more, hits[0].gets].filter(Boolean).join(L.comma))}
         </p>
         {!near && !query && !!cards.length && (

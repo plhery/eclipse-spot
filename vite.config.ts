@@ -148,7 +148,7 @@ export default defineConfig({
   base: './',
   plugins: [preact(), pages],
   build: {
-    target: 'es2022',
+    target: ['es2022', 'safari15.4'],
     chunkSizeWarningLimit: 900,
     rollupOptions: { input: ['index.html', 'about.html'] },
   },

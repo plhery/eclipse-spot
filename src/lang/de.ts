@@ -96,7 +96,7 @@ export const de: Lang = {
 
   main: (ring, during, time) =>
     ring
-      ? `Ab ${time} Uhr siehst du etwa ${during} lang den Ring.`
+      ? `Ab ${time} Uhr gibt es etwa ${during} lang den Ring.`
       : `Ab ${time} Uhr ist es etwa ${during} lang dunkel.`,
   yes: 'Hier siehst du die SoFi.',
   clouds: 'Ja, wenn das Wetter mitspielt.',
@@ -132,7 +132,7 @@ export const de: Lang = {
   tree: ['Du stehst unter einem Baum.', 'Geh ein Stück zur Seite.'],
   low: ['Die Sonne steht hier zu tief.', 'Sie steht genau am Horizont'],
   sits: 'Die Sonne steht genau am Horizont',
-  gets: (ring) => (ring ? 'Hier siehst du den Ring.' : 'Hier wird es dunkel.'),
+  gets: (ring) => (ring ? 'Hier gibt es den Ring.' : 'Hier wird es dunkel.'),
   hills: 'Häuser und Bäume kennen wir hier noch nicht.',
   edge: 'Genau am Rand.',
   brief: (ring) =>
@@ -146,8 +146,7 @@ export const de: Lang = {
   stays: (ring) => (ring ? 'Hier gibt es keinen Ring.' : 'Hier wird es nicht dunkel.'),
   covered: (much) => `Hier sind ${much} der Sonne bedeckt.`,
   coveredAt: (much, time, where) => `Um ${time} Uhr sind ${much} der Sonne bedeckt. Sie steht ${where}.`,
-  other: (ring, town, far) =>
-    `In ${town}, ${far} entfernt, ${ring ? 'siehst du den Ring' : 'wird es dunkel'}.`,
+  other: (ring, town, far) => `In ${town}, ${far} entfernt, ${ring ? 'gibt es den Ring' : 'wird es dunkel'}.`,
   strip: (ring, far) => `${ring ? 'Den Ring gibt es' : 'Dunkel wird es'} erst ${far} von hier.`,
 
   past: {

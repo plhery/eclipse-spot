@@ -1,3 +1,4 @@
+import { ours } from './again';
 import { pixels, slopes } from './ground';
 import { root } from './lang';
 import {
@@ -101,31 +102,29 @@ export function unpack(data: ArrayLike<number>): Omit<Square, 'up'> {
   return s;
 }
 
-const kept = new Map<string, Promise<Square>>();
+const kept = new Map<string, { one: Promise<Square>; asked: Set<() => boolean> }>();
 /** Outside the path only the lie of the land is asked for: there, no house can hide what isn't coming. */
-function load(x: number, y: number, bare: boolean, busy: () => void) {
+function load(x: number, y: number, bare: boolean, busy: () => boolean) {
   const key = `${x}/${y}`;
   if (bare) return slopes(x, y, ZOOM, UPS).then((up) => ({ ...unpack(new Uint8Array(SIDE * SIDE * 4)), up }));
-  let one = kept.get(key);
-  if (!one) {
+  let had = kept.get(key);
+  if (!had) {
+    const asked = new Set<() => boolean>();
+    const waiting = () => [...asked].map((busy) => busy()).some(Boolean);
     const twice = <T>(ask: () => Promise<T>) =>
       ask().catch(() => new Promise((r) => setTimeout(r, 1500)).then(ask));
-    const square = async (turns = 8): Promise<ImageData> => {
-      const r = await fetch(root(`around/${key}.webp`));
-      if (r.status !== 503 || !turns) return pixels(r);
-      // A crowd. Not all of it back at the same moment.
-      busy();
-      await new Promise((r) => setTimeout(r, 4000 + Math.random() * 5000));
-      return square(turns - 1);
-    };
-    one = Promise.all([twice(square), twice(() => slopes(x, y, ZOOM, UPS))]).then(([image, up]) => ({
+    const square = () => ours(root(`around/${key}.webp`), waiting).then(pixels);
+    const one = Promise.all([twice(square), twice(() => slopes(x, y, ZOOM, UPS))]).then(([image, up]) => ({
       ...unpack(image.data),
       up,
     }));
     one.catch(() => kept.delete(key));
-    kept.set(key, one);
+    kept.set(key, (had = { one, asked }));
     if (kept.size > 25) kept.delete(kept.keys().next().value!);
   }
+  const { one, asked } = had;
+  asked.add(busy);
+  one.catch(() => {}).then(() => asked.delete(busy));
   return one;
 }
 
@@ -246,9 +245,10 @@ export class Around {
       const [i, j] = [n % HELD, Math.floor(n / HELD)];
       const still = () => this.ox === ox && this.oy === oy && this.bare === bare;
       const busy = () => {
-        if (!still()) return;
+        if (!still()) return false;
         this.queue = true;
         this.changed();
+        return true;
       };
       load(this.x0 + ox / SIDE + i, this.y0 + oy / SIDE + j, bare, busy).then(
         (s) => {
@@ -259,6 +259,10 @@ export class Around {
         () => still() && this.settle(n, 2),
       );
     }
+  }
+  /** Waits for nothing more. */
+  leave() {
+    this.ox = NaN;
   }
   /** Asks again for what came in vain. */
   again() {

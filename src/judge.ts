@@ -8,6 +8,8 @@ const RAD = Math.PI / 180;
 export const HILL = 3;
 /** How far things on the ground are looked at one by one. Past that, only hills count. */
 export const REACH = 320;
+/** Under a low Sun a house further away can still hide it: as far as there is a map in hand. */
+export const reachAt = (altitude: number) => (altitude < 7 ? 640 : REACH);
 
 /** One eclipse seen from one place: when, and where the Sun is at any moment. */
 export type Day = { eclipse: Eclipse; local: Local; from: number; to: number; sun(when: number): Sky };
@@ -77,6 +79,10 @@ const LEAVES = [1, 0.12];
 /** Nobody knows how high: a house at most, or anything up to a block of flats. */
 const SMALL = 2;
 const HOUSES = 11;
+/** Past that, a plain two-storey house is enough to hide a Sun on the horizon. */
+const PLAIN = Math.atan((HOUSES - EYE) / REACH) / RAD;
+/** Degrees above everything it takes to be clear. */
+const SPARE = 0.3;
 /** The most and the least a thing can stand above the ground. Promising a view that is not there is worse than the other way round: the doubt leans that way. */
 function doubt(kind: number, sure: number, tall: number, flats: number) {
   if (kind === HOUSE && sure >= SMALL)
@@ -143,7 +149,9 @@ export function look(a: Around, x: number, y: number, azimuth: number, reach = R
       if (kind === HOUSE && a.sure[k] >= SMALL) thing.untold = true;
     }
     const [tallest, lowest] = doubt(kind, a.sure[k], tall, a.flats);
-    const up = (z + tallest) / Math.max(0.5, d - 1.5);
+    // On the map, but on no picture from space: nobody knows how tall.
+    const top = kind === TREE && a.use[k] === USE.leafy ? Math.max(tallest, WILD) : tallest;
+    const up = (z + top) / Math.max(0.5, d - 1.5);
     const low = (z + lowest) / (d + 0.7);
     if (up > most) {
       most = up;
@@ -166,7 +174,7 @@ export function look(a: Around, x: number, y: number, azimuth: number, reach = R
 /** What hides the Sun at one moment, as measured: the same for the answer, the view and the map. */
 export function inFront(a: Around, hills: Hills | null, day: Day, x: number, y: number, when: number) {
   const sun = day.sun(when);
-  const l = look(a, x, y, sun.azimuth);
+  const l = look(a, x, y, sun.azimuth, reachAt(sun.altitude));
   const far = hills && { angle: hills.angle(sun.azimuth), far: hills.towards(sun.azimuth).far };
   return {
     sun,
@@ -202,13 +210,15 @@ export function judge(a: Around, hills: Hills | null, day: Day, x: number, y: nu
   for (const when of [start, max, end]) {
     const sun = day.sun(when);
     const wide = Math.min(6, 0.7 / Math.cos(sun.altitude * RAD));
+    const reach = reachAt(sun.altitude);
     const see = (l: Look) => {
       blind ||= l.unseen > sun.altitude;
       meet(sun.altitude - l.most, l.maybe);
     };
-    for (const side of [-wide, 0, wide]) see(look(a, x, y, sun.azimuth + side));
+    for (const side of [-wide, 0, wide]) see(look(a, x, y, sun.azimuth + side, reach));
     const off = ASIDE[+!!a.loose];
-    for (const aside of [-off, off]) see(look(a, x, y, sun.azimuth, REACH, aside));
+    for (const aside of [-off, off]) see(look(a, x, y, sun.azimuth, reach, aside));
+    meet(sun.altitude - PLAIN, { kind: HILL, far: reach, tall: 0 });
     const far = hills?.towards(sun.azimuth);
     if (far) meet(sun.altitude - far.angle - 0.5, { kind: HILL, far: far.far, tall: 0 });
   }
@@ -235,7 +245,7 @@ export function judge(a: Around, hills: Hills | null, day: Day, x: number, y: nu
   // Trees on a wall are often the wall itself: name what could stand highest.
   const doubted = !hidden && front.thing?.kind === TREE && (maybe as Thing | null)?.untold;
   return {
-    sight: hidden ? 'hidden' : worst > 0.3 ? 'clear' : 'close',
+    sight: hidden ? 'hidden' : worst > SPARE ? 'clear' : 'close',
     // What the view shows in front of the Sun comes first, then what could be.
     thing: (doubted ? null : front.thing) ?? hidden ?? front.hill ?? maybe,
     hill: hidden ? hill : null,
@@ -259,7 +269,10 @@ export function nearest(
   only: (x: number, y: number) => boolean = () => true,
 ) {
   const { altitude, azimuth } = day.sun(day.local.max);
-  const reach = Math.min(REACH, (a.top + a.flats) / Math.tan(Math.max(4, altitude) * RAD));
+  // So low that no place is clear: nothing to look for.
+  if (Math.min(day.sun(day.local.start).altitude, day.sun(day.local.end).altitude) - PLAIN <= SPARE)
+    return null;
+  const reach = Math.min(reachAt(altitude), (a.top + a.flats) / Math.tan(Math.max(4, altitude) * RAD));
   // A hill stays in the way for longer than anyone walks.
   if (hills && hills.angle(azimuth) > altitude + 1) return null;
   const good = (px: number, py: number) => {

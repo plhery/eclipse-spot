@@ -146,7 +146,7 @@ export const it: Lang = {
   tree: ['Sei sotto un albero.', 'Spostati un po’.'],
   low: ['Qui il Sole è troppo basso.', 'È proprio sull’orizzonte'],
   sits: 'Il Sole è proprio sull’orizzonte',
-  gets: (ring) => (ring ? 'Qui vedrai l’anello.' : 'Qui farà buio.'),
+  gets: (ring) => (ring ? 'Qui c’è l’anello.' : 'Qui farà buio.'),
   hills: 'Qui non abbiamo ancora la mappa di case e alberi.',
   edge: 'Proprio al limite.',
   brief: (ring) =>
@@ -160,7 +160,7 @@ export const it: Lang = {
   stays: (ring) => (ring ? 'Qui niente anello.' : 'Qui non farà buio.'),
   covered: (much) => `Qui la Luna copre ${the(much)} del Sole.`,
   coveredAt: (much, time, where) => `Alle ${time} la Luna copre ${the(much)} del Sole, ${where}.`,
-  other: (ring, town, far) => `${upper(at(town))}, a ${far}, ${ring ? 'si vede l’anello' : 'fa buio'}.`,
+  other: (ring, town, far) => `${upper(at(town))}, a ${far}, ${ring ? 'c’è l’anello' : 'fa buio'}.`,
   strip: (ring, far) => `${ring ? 'L’anello si vede' : 'Fa buio'} a ${far} da qui.`,
 
   past: {

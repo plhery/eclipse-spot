@@ -4,7 +4,7 @@ import { drawCrown, drawSpark } from './corona';
 import type { Sky } from './eclipse';
 import { inFront, look, type Day, type Look } from './judge';
 import { relief } from './relief';
-import { clamp, cross, fit, mix, PAPER, RAD, type Scene } from './scene';
+import { clamp, cross, fit, mix, PAPER, RAD, sheet, type Scene } from './scene';
 import { shining } from './stars';
 import { wallHeight } from './tiles';
 
@@ -43,8 +43,7 @@ function sun(
   blaze = 0,
 ) {
   const size = Math.ceil(r * 2 + 4);
-  const o = new OffscreenCanvas(size * 2, size * 2);
-  const q = o.getContext('2d')!;
+  const q = sheet(size * 2);
   q.scale(2, 2);
   q.fillStyle = css(tint([255, 190, 79], [255, 240, 200], blaze));
   q.beginPath();
@@ -59,11 +58,11 @@ function sun(
     c.shadowColor = `rgb(255 196 92 / ${blaze})`;
     for (const far of [1.6, 0.5]) {
       c.shadowBlur = r * far * c.getTransform().a;
-      c.drawImage(o, px - size / 2, py - size / 2, size, size);
+      c.drawImage(q.canvas, px - size / 2, py - size / 2, size, size);
     }
     c.shadowBlur = 0;
   }
-  c.drawImage(o, px - size / 2, py - size / 2, size, size);
+  c.drawImage(q.canvas, px - size / 2, py - size / 2, size, size);
   c.globalAlpha = 1;
 }
 

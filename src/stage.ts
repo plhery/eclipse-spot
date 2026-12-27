@@ -5,12 +5,12 @@ import { drawFloor, type Pin } from './floor';
 import { km } from './geo';
 import { wayOut, type Good } from './good';
 import { loadGround } from './ground';
-import { dayAt, Hills, judge, look, nearest, outside, REACH, type Day } from './judge';
+import { dayAt, Hills, judge, look, nearest, outside, reachAt, type Day } from './judge';
 import { sees, type Sees } from './looked';
 import { housesAt } from './mapped';
 import { centreLine, toTheDark, type Step } from './path';
 import { Photos } from './photo';
-import type { Atlas, Place } from './places';
+import { zoneAt, type Atlas, type Place } from './places';
 import { clamp, fit, mix, RAD, type Scene } from './scene';
 import type { Skies } from './skies';
 import { ancient, standNear } from './stands';
@@ -117,7 +117,7 @@ export class Stage {
     this.snap = !!at.snap;
     this.day = dayAt(eclipse, at.lat, at.lon);
     this.bare = !this.day.local.dark || !housesAt(at.lat, at.lon);
-    this.town = atlas.nearest(at.lat, at.lon).place;
+    this.town = this.there(at.lat, at.lon);
     this.when = this.day.local.max;
     this.hands();
     this.draw();
@@ -145,6 +145,9 @@ export class Stage {
     cancelAnimationFrame(this.flight);
     clearTimeout(this.rest);
     clearTimeout(this.think);
+    clearTimeout(this.later);
+    this.photos.close();
+    this.around.leave();
   }
 
   /** The weather arrives a little later than the rest. */
@@ -200,6 +203,18 @@ export class Stage {
     });
   }
 
+  /** Asks for what came in vain once more. */
+  private anew() {
+    clearTimeout(this.later);
+    this.later = 0;
+    this.around.again();
+    this.photos.again();
+    if (this.lost) this.climb(this.wanted!);
+    this.draw();
+  }
+  private later = 0;
+  private pause = 5000;
+
   /** The hills change slowly: once every few kilometres is enough. */
   private climbs() {
     const { lat, lon } = this.around.place(this.x, this.y);
@@ -217,9 +232,15 @@ export class Stage {
     this.day = dayAt(this.eclipse, lat, lon);
     this.bare = !this.day.local.dark || !housesAt(lat, lon);
     this.when = middle ? this.day.local.max : clamp(this.when, this.day.from, this.day.to);
-    this.town = this.atlas.nearest(lat, lon).place;
+    this.town = this.there(lat, lon);
     this.away = this.day.local.dark ? 0 : toTheDark(this.eclipse, this.line, lat, lon).far;
     if (!!this.out === !!this.day.local.dark) this.leave();
+  }
+  /** The nearest town, with the clock on the ground there: another one over the border. */
+  private there(lat: number, lon: number): Place {
+    const { place } = this.atlas.nearest(lat, lon);
+    const zone = zoneAt(lat, lon, place);
+    return zone === place.zone ? place : { ...place, zone };
   }
   /** Fetches the hills around. Until they are here there is no answer. */
   private climb(from: { lat: number; lon: number }, again = 1) {
@@ -267,7 +288,9 @@ export class Stage {
     const { hills, day, x, y, zoom, when } = this;
     const up = this.up();
     const { local } = this.day;
-    const reach = Math.min(REACH, 60 / Math.tan(Math.max(3, local.altitude) * RAD) + 25);
+    // For the lowest Sun of the minutes that matter.
+    const low = Math.min(local.altitude, ...[local.start, local.end].map((then) => day.sun(then).altitude));
+    const reach = Math.min(reachAt(low), 60 / Math.tan(Math.max(3, low) * RAD) + 25);
     const near = around.known(this.x, this.y, local.azimuth, reach);
     // Still in the sea, and the beach has yet to arrive.
     const early = this.snap && around.at(this.x, this.y) === 1;
@@ -279,6 +302,11 @@ export class Stage {
           ? near
           : 'soon';
     const ready = came !== 'soon';
+    // A weak signal never says that it is back.
+    if (came === 'no' && !this.later) {
+      this.later = window.setTimeout(() => this.anew(), this.pause);
+      this.pause = Math.min(this.pause * 2, 60000);
+    }
     this.photos.wanted ||= ready || busy || around.queue;
     const known =
       came === 'soon' && around.queue ? 'queue' : came === 'yes' && local.dark && this.bare ? 'hills' : came;
@@ -373,7 +401,10 @@ export class Stage {
     let first = -1;
     for (let i = 0; i < n; i++) {
       const s = day.sun(mix(day.from, day.to, (i + 0.5) / n));
-      const high = Math.max(look(around, this.x, this.y, s.azimuth).angle, this.hills?.angle(s.azimuth) ?? 0);
+      const high = Math.max(
+        look(around, this.x, this.y, s.azimuth, reachAt(s.altitude)).angle,
+        this.hills?.angle(s.azimuth) ?? 0,
+      );
       if (s.altitude > high) {
         if (first < 0) first = i;
       } else {
@@ -549,15 +580,8 @@ export class Stage {
     );
     addEventListener('resize', () => this.draw(), { signal });
     // The line is back: what it cost comes after all.
-    addEventListener(
-      'online',
-      () => {
-        this.around.again();
-        this.photos.again();
-        if (this.lost) this.climb(this.wanted!);
-        this.draw();
-      },
-      { signal },
-    );
+    addEventListener('online', () => this.anew(), { signal });
+    // Hours later, too: the eclipse may be over by then.
+    document.addEventListener('visibilitychange', () => document.hidden || this.anew(), { signal });
   }
 }

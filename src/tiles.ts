@@ -27,8 +27,9 @@ export const hillHeight = (high: number, low: number, zoom: number) => (high * 2
 
 /**
  * What the ground is where nothing stands on it. Blind: town whose buildings no map knows. Unsure: a gap in such a
- * town, too narrow to say so of. Leafy: dark green on the photo, but no tree on the tree map. Verge: beside a big road,
- * where cars may still be, or a cemetery, a school yard, an airfield: nobody is sent there.
+ * town, too narrow to say so of. Leafy: dark green on the photo or a tree on the map, but none on the tree map: nobody
+ * knows how tall. Verge: beside a big road, where cars may still be, or a cemetery, a school yard, an airfield: nobody
+ * is sent there.
  */
 export const USE = { open: 0, road: 1, water: 2, blind: 3, unsure: 4, leafy: 5, verge: 6 };
 

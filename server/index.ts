@@ -17,7 +17,7 @@ const PORT = Number(process.env.PORT ?? 4180);
 const CACHE = process.env.CACHE_DIR ?? join(import.meta.dirname, '../.cache');
 const SITE = process.env.SITE_DIR ?? join(import.meta.dirname, '../dist');
 /** Squares lined up with a photo are not the same ones. */
-const VERSION = `v10${WORLD ? '-photo' : ''}`;
+const VERSION = `v12${WORLD ? '-photo' : ''}`;
 /** Where the site lives, for the picture under a shared link and the other languages: only a whole address will do there. */
 const HOME = process.env.SITE_URL?.replace(/\/$/, '');
 /** Its other names, www and the one it had before, lead there for good, whatever the page. */
@@ -66,9 +66,14 @@ function stored(name: string, make: () => Promise<Made>) {
       } catch {
         const { made, whole } = await make();
         if (!whole) return { made, whole };
-        await mkdir(join(file, '..'), { recursive: true });
-        await writeFile(`${file}.part`, made);
-        await rename(`${file}.part`, file);
+        try {
+          await mkdir(join(file, '..'), { recursive: true });
+          await writeFile(`${file}.part`, made);
+          await rename(`${file}.part`, file);
+        } catch (e) {
+          // A full disk keeps nothing, and still hands it out.
+          console.error(e);
+        }
         return { made, whole };
       }
     })();
@@ -109,7 +114,7 @@ const TYPES: Record<string, string> = {
   '.webmanifest': 'application/manifest+json',
 };
 /** The site itself, squeezed once and kept: it is small. */
-const site = remember(80, async (path) => {
+const site = remember(300, async (path) => {
   const full = join(SITE, normalize(path.replace(/\/$/, '/index.html')));
   const found = full.startsWith(SITE) && (await stat(full).catch(() => null));
   if (!found || !found.isFile()) return null;
@@ -152,7 +157,8 @@ function piece(range: string, size: number) {
 }
 async function file(path: string, { headers }: IncomingMessage, res: ServerResponse) {
   const found = await site(path);
-  if (!found) return void res.writeHead(404).end();
+  // Robots ask for thousands of pages that are not there: they push nothing out.
+  if (!found) return (site.forget(path), void res.writeHead(404).end());
   const accept = String(headers['accept-encoding'] ?? '');
   const film = found.type === TYPES['.mp4'];
   const size = found.plain.length;
@@ -201,11 +207,12 @@ createServer(async (req, res) => {
       const near = { lat: Number(query.get('lat')) || 0, lon: Number(query.get('lon')) || 0 };
       const copy = copies.find((c) => c.eclipse.date === query.get('on'));
       if (!copy) return void res.writeHead(404).end();
+      const found = JSON.stringify(copy.names.find(words.slice(0, 120), near, lang));
       res.writeHead(200, { 'content-type': TYPES['.json'], 'cache-control': 'private, max-age=86400' });
-      return void res.end(JSON.stringify(copy.names.find(words.slice(0, 120), near, lang)));
+      return void res.end(found);
     }
     const folder = LANGS.find((l) => l.path && path === `/${l.path.slice(0, -1)}`);
-    if (folder) return void res.writeHead(301, { location: folder.path }).end();
+    if (folder) return void res.writeHead(301, { location: folder.path + search }).end();
     // Whole tiles (.png) are for pages opened before 26 December 2026: they can go in February.
     const whole = path.endsWith('.png');
     const [, hz, hx, hy] = (/^\/hills\/(\d+)\/(\d+)\/(\d+)\.(?:webp|png)$/.exec(path) ?? []).map(Number);

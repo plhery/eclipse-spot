@@ -14,9 +14,11 @@ async function keep(name, request, response) {
   await Promise.all(all.slice(0, Math.max(0, all.length - MOST[name])).map((old) => cache.delete(old)));
 }
 /** Only what is ours and complete. */
-const good = (r) =>
+const good = (r, land) =>
   r.status === 200 &&
   r.type === 'basic' &&
+  // A page in place of a square is an excuse.
+  (!land || /^image/.test(r.headers.get('content-type') ?? '')) &&
   !r.redirected &&
   !/no-store/.test(r.headers.get('cache-control') ?? '');
 
@@ -37,20 +39,23 @@ addEventListener('fetch', (e) => {
   const key = page ? root.href + path : request;
   e.respondWith(
     (async () => {
-      const kept = () => caches.match(key, { cacheName: name });
-      if (!page) {
-        const had = await kept();
-        if (had) return had;
-      }
-      try {
-        const fresh = await fetch(request);
-        if (good(fresh)) e.waitUntil(keep(name, key, fresh.clone()).catch(() => {}));
+      const had = await caches.match(key, { cacheName: name });
+      if (had && !page) return had;
+      const keeping = (fresh) => {
+        if (good(fresh, land)) e.waitUntil(keep(name, key, fresh.clone()).catch(() => {}));
         return fresh;
-      } catch (error) {
-        const had = await kept();
-        if (had) return had;
-        throw error;
+      };
+      if (!had) {
+        const fresh = await fetch(request);
+        // Gone for good: the page that is kept is an old one, and would ask for it for ever.
+        if (fresh.status === 404 && !page && !land) e.waitUntil(caches.delete(SITE));
+        return keeping(fresh);
       }
+      // Nobody waits long for news of a page they have, or gets a gateway's excuse in its place. News that is
+      // late is not kept: nobody fetched its parts, and without a line it would open empty.
+      const late = new Promise((r) => setTimeout(r, 4000, had));
+      const first = await Promise.race([fetch(request).catch(() => had), late]);
+      return first === had || first.status >= 500 ? had : keeping(first);
     })(),
   );
 });

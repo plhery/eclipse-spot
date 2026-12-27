@@ -39,6 +39,12 @@ export const RAD = Math.PI / 180;
 export const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 export const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 
+/** Somewhere to draw what is not shown itself. An OffscreenCanvas needs iOS 16.4. */
+export function sheet(side: number) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = side;
+  return canvas.getContext('2d')!;
+}
 export function fit(canvas: HTMLCanvasElement) {
   const r = Math.min(devicePixelRatio || 1, 2.5);
   const w = canvas.clientWidth;

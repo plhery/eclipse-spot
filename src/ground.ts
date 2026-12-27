@@ -1,3 +1,4 @@
+import { ours } from './again';
 import { turn } from './geo';
 import { root } from './lang';
 import { hillHeight, PIECE, squareAt } from './tiles';
@@ -23,7 +24,7 @@ function heights(zoom: number, x: number, y: number) {
   return tile;
 }
 async function read(url: URL, zoom: number) {
-  const { data } = await pixels(await fetch(url));
+  const { data } = await pixels(await ours(url));
   return Float32Array.from({ length: PIECE * PIECE }, (_, k) =>
     hillHeight(data[k * 4], data[k * 4 + 1], zoom),
   );

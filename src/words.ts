@@ -33,9 +33,9 @@ const dates = once(() => {
     new Intl.DateTimeFormat(locale, { day: 'numeric', month, year: 'numeric', timeZone: 'UTC' });
   return { long: as('long'), short: as('short') };
 });
-/** Some count the first of a month: "1er juin", "1º giugno". */
-const FIRST: Record<string, string> = { fr: '1er ', it: '1º ' };
-const first = (date: string) => date.replace(/^1 /, FIRST[code] ?? '1 ');
+/** Some count the first of a month: "1er juin", "1º giugno", in Brazil "1º de junho". */
+const FIRST: Record<string, string> = { fr: '1er ', it: '1º ', pt: '1º ' };
+const first = (date: string) => (locale === 'pt-PT' ? date : date.replace(/^1 /, FIRST[code] ?? '1 '));
 const full = (date: string) => first(dates().long.format(Date.parse(date)));
 /** What the browser's tab, a bookmark and the list of pages one has seen say. */
 export const titled = (date: string, place?: string, over = false) =>
@@ -126,14 +126,14 @@ const tenth = once(() => new Intl.NumberFormat(locale, { maximumFractionDigits: 
 const round = (n: number) => whole().format(n < 2000 ? Math.round(n) : Math.round(n / 100) * 100);
 /** Keeps a number and what it counts on one line. */
 export const tight = (s: string) =>
-  s.replace(
-    /(\d) (?=(?:km|m|mi|ft|min|s|كم|م|د|ث|دقيقة|دقائق|ثانية|ثوانٍ)(?![\p{L}\p{M}]))|(?<=min) (?=\d)/gu,
-    '$1\u00a0',
-  );
+  // Looking back, (?<=min), is an error before iOS 16.4: the whole page stays empty.
+  s
+    .replace(/(\d) (?=(?:km|m|mi|ft|min|s|كم|م|د|ث|دقيقة|دقائق|ثانية|ثوانٍ)(?![\p{L}\p{M}]))/gu, '$1\u00a0')
+    .replace(/min (?=\d)/g, 'min\u00a0');
 export const metres = (m: number) =>
-  american()
+  american() && m < 300
     ? `${round(Math.max(3, m * 3.2808))} ft`
-    : m < 950
+    : !american() && m < 950
       ? `${Math.max(1, Math.round(m))} ${L.units.m}`
       : distance(m / 1000);
 export const distance = (km: number) => {
@@ -153,7 +153,7 @@ export const where = ({ altitude, azimuth }: Pick<Local, 'altitude' | 'azimuth'>
   L.where(Math.round(azimuth / 45) % 8, plain ? '' : altitude < 12 ? 'low' : altitude > 65 ? 'high' : '');
 
 /** The Sun comes up or goes down just then: in flat country that is no hill in the way. */
-const FLAT = 2;
+const FLAT = 3;
 
 /** More clouds than Sun. */
 const SUNNY = 11;
@@ -163,8 +163,9 @@ const upper = (s: string) => s.replace(/^./u, (c) => c.toUpperCase());
 /** For a card, where the sky is not usually clear: "Often cloudy". */
 export const outlook = (clear: number | null) => (clear === null || clear >= 16 ? '' : upper(skies(clear)));
 
-/** Seconds left on each side of the dark, for whoever is slow. */
+/** Seconds left after the dark begins, and before it ends. Our end is up to six seconds late: the Moon has valleys. */
 const EARLY = 5;
+const LATE = 12;
 /** Where the glasses never come off: at a ring, outside the path, and at its edge, where nobody is sure of the dark. */
 export const always = ({ kind, edge }: Pick<Local, 'kind' | 'edge'>) => kind !== 'total' || edge;
 /** What to wear at that minute. Off in full darkness only, and not where nobody is sure of it. */
@@ -174,7 +175,7 @@ export function wear(
 ) {
   if (kind === 'none') return null;
   if (always({ kind, edge })) return { off: false, text: L.wear.always };
-  const off = when > start + EARLY * 1000 && when < start + (dark - EARLY) * 1000;
+  const off = when > start + EARLY * 1000 && when < start + (dark - LATE) * 1000;
   return { off, text: off ? L.wear.off : L.wear.on };
 }
 
