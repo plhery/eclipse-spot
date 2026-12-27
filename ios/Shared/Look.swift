@@ -42,6 +42,7 @@ struct Pill: ButtonStyle {
       .foregroundStyle(Look.ink)
       .multilineTextAlignment(.center)
       .padding(.horizontal, 10)
+      .padding(.vertical, 8)
       .frame(maxWidth: .infinity, minHeight: 54, maxHeight: .infinity)
       .background(main ? Look.sun : Look.sand, in: .rect(cornerRadius: 18))
       .opacity(configuration.isPressed ? 0.7 : 1)

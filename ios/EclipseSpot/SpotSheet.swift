@@ -142,6 +142,7 @@ struct SpotSheet: View {
     }
     .tint(Look.sun)
     .padding(.horizontal, 16)
+    .padding(.vertical, 8)
     .frame(minHeight: 54)
     .background(Look.sand, in: .rect(cornerRadius: 18))
     .padding(.top, 4)
