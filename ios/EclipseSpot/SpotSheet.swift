@@ -86,12 +86,10 @@ struct SpotSheet: View {
         if local.kind != .none {
           Button("look") { looking = true }.buttonStyle(Pill(main: true))
         }
-        HStack(spacing: 10) {
-          Button("way") { openURL(directions) }
-          Button("around") {
-            mine.shown = nil
-            mine.wanted = spot.page
-          }
+        // Large letters need all the room there is.
+        ViewThatFits(in: .horizontal) {
+          HStack(spacing: 10) { both }
+          VStack(spacing: 10) { both }
         }
         .buttonStyle(Pill())
         .fixedSize(horizontal: false, vertical: true)
@@ -110,6 +108,13 @@ struct SpotSheet: View {
     .padding(.vertical, 24)
   }
 
+  @ViewBuilder private var both: some View {
+    Button("way") { openURL(directions) }
+    Button("around") {
+      mine.shown = nil
+      mine.wanted = spot.page
+    }
+  }
   private func title(_ local: Local) -> some View {
     VStack(alignment: .leading, spacing: 1) {
       Text(spot.name).font(.site(22, .title2).weight(.bold))
