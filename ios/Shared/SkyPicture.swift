@@ -8,6 +8,9 @@ struct SkyPicture: View, Animatable {
   let local: Local
   /// Seconds from the middle.
   var second: Double
+  /// Where the Sun stands in the picture, and its radius in parts of the shorter side.
+  var middle = UnitPoint(x: 0.5, y: 0.46)
+  var size = 0.16
 
   var animatableData: Double {
     get { second }
@@ -15,7 +18,7 @@ struct SkyPicture: View, Animatable {
   }
 
   private static let crown = Image(
-    uiImage: UIImage(contentsOfFile: Bundle.main.bundleURL.appending(path: "site/crown.png").path) ?? UIImage())
+    uiImage: UIImage(contentsOfFile: Bundle.main.path(forResource: "crown", ofType: "png") ?? "") ?? UIImage())
   private static let black = Color(hex: 0x120D2B)
   private static let day = (top: Color(hex: 0x4FA9D6), low: Color(hex: 0xCFE9EA))
   private static let night = (top: Color(hex: 0x1D1747), middle: Color(hex: 0x49306F), low: Color(hex: 0xF0935A))
@@ -29,9 +32,9 @@ struct SkyPicture: View, Animatable {
     let fall = pow(max(0, 1 - gap / 24), 2)
     let dim = min(max((sky.cover - 0.86) * 3, 0), total ? 0.42 : 0.2)
     let night = dim + (1 - dim) * fall
-    Canvas { c, size in
-      let r = min(size.width, size.height) * 0.16
-      let middle = CGPoint(x: size.width / 2, y: size.height * 0.46)
+    Canvas { c, all in
+      let r = min(all.width, all.height) * size
+      let middle = CGPoint(x: all.width * middle.x, y: all.height * middle.y)
       func disc(_ x: Double, _ y: Double, _ r: Double) -> Path {
         Path(ellipseIn: CGRect(x: x - r, y: y - r, width: 2 * r, height: 2 * r))
       }

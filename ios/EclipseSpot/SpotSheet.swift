@@ -22,12 +22,14 @@ struct SpotSheet: View {
           .overlay(alignment: .topLeading) { title(local) }
         VStack(alignment: .leading, spacing: 22) {
           VStack(alignment: .leading, spacing: 2) {
-            Countdown(to: local)
+            Countdown(to: local, clocks: spot.clocks)
             Text(spot.says).font(.site(19).weight(.semibold))
           }
           VStack(spacing: 14) {
-            ForEach(moments(local), id: \.what) { row($0) }
+            ForEach(moments(local), id: \.when) { row($0) }
+            if !Bell.times(local).isEmpty { bell }
           }
+          .animation(still ? nil : .snappy, value: rings)
           Text(LocalizedStringKey(keep(local)))
             .font(.site(17))
             .fixedSize(horizontal: false, vertical: true)
@@ -89,12 +91,32 @@ struct SpotSheet: View {
     .padding(14)
   }
 
+  private var rings: Bool { mine.rings.contains(spot.date) }
+  /// Whoever said no to it once has to change that in the phone's settings.
+  private var bell: some View {
+    Toggle(
+      isOn: Binding(
+        get: { rings },
+        set: { on in
+          if on, Bell.forbidden { return openURL(URL(string: UIApplication.openSettingsURLString)!) }
+          Task { await mine.ring(spot, on) }
+        })
+    ) {
+      Text("bell").font(.site(19).weight(.bold))
+    }
+    .tint(Look.sun)
+    .padding(.horizontal, 16)
+    .frame(minHeight: 54)
+    .background(Look.sand, in: .rect(cornerRadius: 18))
+    .padding(.top, 4)
+  }
+
   /// One thing that happens, and what to wear from then on.
   private struct Moment {
-    let what: String
+    enum Sign { case on, off, bell }
     let when: Date
     let text: Text
-    var bare = false
+    var sign = Sign.on
   }
   private func moments(_ local: Local) -> [Moment] {
     guard local.kind != .none else { return [] }
@@ -108,27 +130,31 @@ struct SpotSheet: View {
       // At its edge nobody is sure of any.
       case .total where !local.edge:
         [
-          Moment(what: "dark", when: local.start, text: Text("dark \(long)"), bare: Glasses.off(local) != nil),
-          Moment(what: "light", when: local.end, text: Text("light")),
+          Moment(when: local.start, text: Text("dark \(long)"), sign: Glasses.off(local) == nil ? .on : .off),
+          Moment(when: local.end, text: Text("light")),
         ]
-      case .ring where !local.edge: [Moment(what: "ring", when: local.start, text: Text("ring \(long)"))]
-      default: [Moment(what: "most", when: local.middle, text: Text("most"))]
+      case .ring where !local.edge: [Moment(when: local.start, text: Text("ring \(long)"))]
+      default: [Moment(when: local.middle, text: Text("most"))]
       }
-    return [Moment(what: "first", when: local.first, text: Text("first"))] + most
-      + [Moment(what: "last", when: local.last, text: Text("last"))]
+    let bells = rings ? Bell.times(local).map { Moment(when: $0, text: Text("bell"), sign: .bell) } : []
+    let ends = [Moment(when: local.first, text: Text("first")), Moment(when: local.last, text: Text("last"))]
+    return (ends + most + bells).sorted { $0.when < $1.when }
   }
   private func row(_ m: Moment) -> some View {
     HStack(spacing: 14) {
       Text(m.when, format: Date.FormatStyle(date: .omitted, time: .shortened, timeZone: spot.clocks))
         .font(.site(19).weight(.bold).monospacedDigit())
         .frame(minWidth: 62, alignment: .leading)
-      m.text.font(.site(19).weight(m.bare ? .bold : .medium))
+      m.text.font(.site(19).weight(m.sign == .off ? .bold : .medium))
       Spacer(minLength: 0)
-      Image(systemName: m.bare ? "eye" : "eyeglasses")
-        .font(.system(size: 18, weight: .semibold))
-        .foregroundStyle(m.bare ? Look.ink : Look.soft)
-        .accessibilityLabel(Text(LocalizedStringKey(m.bare ? "wear.off" : "wear.on")))
+      switch m.sign {
+      case .on: Image(systemName: "eyeglasses").accessibilityLabel(Text("wear.on")).foregroundStyle(Look.soft)
+      case .off: Image(systemName: "eye").accessibilityLabel(Text("wear.off"))
+      case .bell: Image(systemName: "bell.fill").accessibilityHidden(true).foregroundStyle(Look.soft)
+      }
     }
+    .font(.system(size: 18, weight: .semibold))
+    .foregroundStyle(m.sign == .bell ? Look.soft : Look.ink)
     .accessibilityElement(children: .combine)
   }
   private func keep(_ local: Local) -> String {
@@ -146,24 +172,15 @@ struct SpotSheet: View {
 /// Days until then, and on the last one the hours.
 private struct Countdown: View {
   let to: Local
-  private static let days: DateComponentsFormatter = {
-    let f = DateComponentsFormatter()
-    f.unitsStyle = .full
-    f.allowedUnits = [.day]
-    return f
-  }()
-
-  init(to: Local) { self.to = to }
+  let clocks: TimeZone
 
   var body: some View {
-    let start = to.kind == .none ? to.middle : to.start
     TimelineView(.everyMinute) { now in
-      let left = start.timeIntervalSince(now.date)
       Group {
-        if left > 86400 {
-          Text(Self.days.string(from: left) ?? "")
-        } else if left > 0 {
-          Text(timerInterval: now.date...start).monospacedDigit()
+        switch to.left(now.date, clocks) {
+        case .days(let n): Text(said(days: n))
+        case .hours(let then): Text(timerInterval: now.date...then).monospacedDigit()
+        case .ending, .over: EmptyView()
         }
       }
       .font(.site(46, .largeTitle).weight(.bold))

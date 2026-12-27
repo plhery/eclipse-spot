@@ -34,7 +34,7 @@ execFileSync('find', [
 const { size, data } = streamers(90);
 await sharp(data, { raw: { width: size, height: size, channels: 4 } })
   .png()
-  .toFile(`${here}site/crown.png`);
+  .toFile(`${here}Shared/crown.png`);
 
 /** Apple's name of a language, its words, and those of the app itself. Latin America has its own word for the glasses. */
 const PACKS: [string, Lang, Code][] = [
@@ -48,22 +48,30 @@ const PACKS: [string, Lang, Code][] = [
   ['it', it, 'it'],
   ['ar', ar, 'ar'],
 ];
-const words = (l: Lang, code: Code): Record<string, string> => ({
-  ...APP[code],
-  // With a time in it, SwiftUI looks for it under this name.
-  'dark %@': APP[code].dark,
-  'ring %@': APP[code].ring,
-  mine: l.mine,
-  way: l.way,
-  close: l.close,
-  'wear.always': l.wear.always,
-  'wear.on': l.wear.on,
-  'wear.off': l.wear.off,
-  'keep.total': l.keep.total,
-  'keep.ring': l.keep.ring,
-  'keep.none': l.keep.none,
-  'keep.edge': l.keep.edge,
-});
+const words = (l: Lang, code: Code): Record<string, string> => {
+  const { dark, ring, soon, soonRing, soonMost, where: _, wake: __, ...plain } = APP[code];
+  return {
+    ...plain,
+    // With something in it, SwiftUI looks for it under this name.
+    'dark %@': dark,
+    'ring %@': ring,
+    'soon.dark %@': soon,
+    'soon.ring %@': soonRing,
+    'soon.most %@': soonMost,
+    'before %@': `${l.before[1]}%@${l.before[2]}`,
+    pick: l.intro.steps(false)[0],
+    mine: l.mine,
+    way: l.way,
+    close: l.close,
+    'wear.always': l.wear.always,
+    'wear.on': l.wear.on,
+    'wear.off': l.wear.off,
+    'keep.total': l.keep.total,
+    'keep.ring': l.keep.ring,
+    'keep.none': l.keep.none,
+    'keep.edge': l.keep.edge,
+  };
+};
 const catalog = (pick: (l: Lang, code: Code) => Record<string, string>) => {
   const all = PACKS.map(([tag, l, code]) => [tag, pick(l, code)] as const);
   const strings = Object.fromEntries(
@@ -81,8 +89,11 @@ const catalog = (pick: (l: Lang, code: Code) => Record<string, string>) => {
   );
   return `${JSON.stringify({ sourceLanguage: 'en', strings, version: '1.0' }, null, 1)}\n`;
 };
-writeFileSync(`${here}EclipseSpot/Localizable.xcstrings`, catalog(words));
+writeFileSync(`${here}Shared/Localizable.xcstrings`, catalog(words));
 writeFileSync(
   `${here}EclipseSpot/InfoPlist.xcstrings`,
-  catalog((_, code) => ({ NSLocationWhenInUseUsageDescription: APP[code].where })),
+  catalog((_, code) => ({
+    NSLocationWhenInUseUsageDescription: APP[code].where,
+    NSAlarmKitUsageDescription: APP[code].wake,
+  })),
 );

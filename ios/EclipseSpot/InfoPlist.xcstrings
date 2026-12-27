@@ -1,6 +1,65 @@
 {
  "sourceLanguage": "en",
  "strings": {
+  "NSAlarmKitUsageDescription": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "To ring 30 and 5 minutes before the eclipse, on a silent phone too."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Para sonar 30 y 5 minutos antes del eclipse, aunque el teléfono esté en silencio."
+     }
+    },
+    "es-419": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Para sonar 30 y 5 minutos antes del eclipse, aunque el teléfono esté en silencio."
+     }
+    },
+    "es-AR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Para sonar 30 y 5 minutos antes del eclipse, aunque el teléfono esté en silencio."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Para tocar 30 e 5 minutos antes do eclipse, mesmo com o celular no silencioso."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pour sonner 30 et 5 minutes avant l’éclipse, même en silencieux."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Um 30 und 5 Minuten vor der Finsternis zu klingeln, auch wenn das iPhone stumm ist."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Per suonare 30 e 5 minuti prima dell’eclissi, anche in modalità silenziosa."
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ليرنّ قبل الكسوف بـ 30 دقيقة و5 دقائق، حتى لو كان الهاتف صامتًا."
+     }
+    }
+   }
+  },
   "NSLocationWhenInUseUsageDescription": {
    "extractionState": "manual",
    "localizations": {

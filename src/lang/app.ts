@@ -13,8 +13,15 @@ const en = {
   remove: 'Remove',
   /** This spot opens without one. */
   offline: 'Works without a signal',
+  /** Rings half an hour and five minutes before. */
+  bell: 'Alarm',
+  soon: 'Dark in %@',
+  soonRing: 'Ring in %@',
+  soonMost: 'At its most in %@',
   /** Why the phone is asked where it is. */
   where: 'To show what the Sun does where you stand.',
+  /** Why it wants to ring. */
+  wake: 'To ring 30 and 5 minutes before the eclipse, on a silent phone too.',
 };
 type Words = typeof en;
 
@@ -31,7 +38,12 @@ export const APP: Record<Code, Words> = {
     around: 'Mirar alrededor',
     remove: 'Quitar',
     offline: 'Funciona sin cobertura',
+    bell: 'Alarma',
+    soon: 'Oscuro en %@',
+    soonRing: 'Anillo en %@',
+    soonMost: 'Máximo en %@',
     where: 'Para mostrar qué hace el Sol donde estás.',
+    wake: 'Para sonar 30 y 5 minutos antes del eclipse, aunque el teléfono esté en silencio.',
   },
   pt: {
     first: 'Primeira mordida',
@@ -43,7 +55,12 @@ export const APP: Record<Code, Words> = {
     around: 'Olhar em volta',
     remove: 'Remover',
     offline: 'Funciona sem sinal',
+    bell: 'Alarme',
+    soon: 'Escuro em %@',
+    soonRing: 'Anel em %@',
+    soonMost: 'Máximo em %@',
     where: 'Para mostrar o que o Sol faz onde você está.',
+    wake: 'Para tocar 30 e 5 minutos antes do eclipse, mesmo com o celular no silencioso.',
   },
   fr: {
     first: 'Première bouchée',
@@ -55,7 +72,12 @@ export const APP: Record<Code, Words> = {
     around: 'Regarder autour',
     remove: 'Retirer',
     offline: 'Marche sans réseau',
+    bell: 'Alarme',
+    soon: 'Nuit dans %@',
+    soonRing: 'Anneau dans %@',
+    soonMost: 'Maximum dans %@',
     where: 'Pour montrer ce que fait le Soleil là où vous êtes.',
+    wake: 'Pour sonner 30 et 5 minutes avant l’éclipse, même en silencieux.',
   },
   de: {
     first: 'Erster Biss',
@@ -67,7 +89,12 @@ export const APP: Record<Code, Words> = {
     around: 'Umsehen',
     remove: 'Entfernen',
     offline: 'Geht auch ohne Netz',
+    bell: 'Wecker',
+    soon: 'Dunkel in %@',
+    soonRing: 'Ring in %@',
+    soonMost: 'Höhepunkt in %@',
     where: 'Um zu zeigen, was die Sonne an deinem Standort macht.',
+    wake: 'Um 30 und 5 Minuten vor der Finsternis zu klingeln, auch wenn das iPhone stumm ist.',
   },
   it: {
     first: 'Primo morso',
@@ -79,7 +106,12 @@ export const APP: Record<Code, Words> = {
     around: 'Guardati intorno',
     remove: 'Rimuovi',
     offline: 'Funziona anche senza rete',
+    bell: 'Sveglia',
+    soon: 'Buio tra %@',
+    soonRing: 'Anello tra %@',
+    soonMost: 'Massimo tra %@',
     where: 'Per mostrare cosa fa il Sole nel punto in cui ti trovi.',
+    wake: 'Per suonare 30 e 5 minuti prima dell’eclissi, anche in modalità silenziosa.',
   },
   ar: {
     first: 'أول قضمة',
@@ -91,6 +123,11 @@ export const APP: Record<Code, Words> = {
     around: 'انظر حولك',
     remove: 'إزالة',
     offline: 'يعمل بلا إشارة',
+    bell: 'المنبّه',
+    soon: 'الظلام بعد %@',
+    soonRing: 'الحلقة بعد %@',
+    soonMost: 'الذروة بعد %@',
     where: 'لإظهار ما تفعله الشمس حيث تقف.',
+    wake: 'ليرنّ قبل الكسوف بـ 30 دقيقة و5 دقائق، حتى لو كان الهاتف صامتًا.',
   },
 };

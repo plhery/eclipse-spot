@@ -60,6 +60,124 @@
     }
    }
   },
+  "before %@": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Stand here at %@. Sun on your face? You’ll see it."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ponte aquí a las %@. ¿Te da el sol en la cara? Entonces lo verás."
+     }
+    },
+    "es-419": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ponte aquí a las %@. ¿Te da el sol en la cara? Entonces lo verás."
+     }
+    },
+    "es-AR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ponte aquí a las %@. ¿Te da el sol en la cara? Entonces lo verás."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Fique aqui às %@. Bateu sol no rosto? Então você vai ver o eclipse."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mettez-⁠vous ici à %@. Vous êtes au soleil ? Alors vous verrez l’éclipse."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Stell dich um %@ Uhr hierher. Scheint dir die Sonne ins Gesicht? Dann siehst du hier auch die SoFi."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mettiti qui alle %@. Hai il sole in faccia? Allora vedrai l’eclissi."
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "قف هنا في الساعة %@. هل تصل الشمس إلى وجهك؟ إذن سترى الكسوف."
+     }
+    }
+   }
+  },
+  "bell": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Alarm"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Alarma"
+     }
+    },
+    "es-419": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Alarma"
+     }
+    },
+    "es-AR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Alarma"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Alarme"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Alarme"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Wecker"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sveglia"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "المنبّه"
+     }
+    }
+   }
+  },
   "close": {
    "extractionState": "manual",
    "localizations": {
@@ -115,65 +233,6 @@
      "stringUnit": {
       "state": "translated",
       "value": "إغلاق"
-     }
-    }
-   }
-  },
-  "dark": {
-   "extractionState": "manual",
-   "localizations": {
-    "en": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Dark for %@"
-     }
-    },
-    "es": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Oscuro durante %@"
-     }
-    },
-    "es-419": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Oscuro durante %@"
-     }
-    },
-    "es-AR": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Oscuro durante %@"
-     }
-    },
-    "pt-BR": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Escuro por %@"
-     }
-    },
-    "fr": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Nuit pendant %@"
-     }
-    },
-    "de": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "%@ dunkel"
-     }
-    },
-    "it": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Buio per %@"
-     }
-    },
-    "ar": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "ظلام لمدة %@"
      }
     }
    }
@@ -827,6 +886,65 @@
     }
    }
   },
+  "pick": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pick a place"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Elige un lugar"
+     }
+    },
+    "es-419": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Elige un lugar"
+     }
+    },
+    "es-AR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Elige un lugar"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Escolha um lugar"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Choisissez un lieu"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Such dir einen Ort aus"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Scegli un posto"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "اختر مكانًا"
+     }
+    }
+   }
+  },
   "remove": {
    "extractionState": "manual",
    "localizations": {
@@ -886,7 +1004,7 @@
     }
    }
   },
-  "ring": {
+  "ring %@": {
    "extractionState": "manual",
    "localizations": {
     "en": {
@@ -945,61 +1063,179 @@
     }
    }
   },
-  "ring %@": {
+  "soon.dark %@": {
    "extractionState": "manual",
    "localizations": {
     "en": {
      "stringUnit": {
       "state": "translated",
-      "value": "Ring for %@"
+      "value": "Dark in %@"
      }
     },
     "es": {
      "stringUnit": {
       "state": "translated",
-      "value": "Anillo durante %@"
+      "value": "Oscuro en %@"
      }
     },
     "es-419": {
      "stringUnit": {
       "state": "translated",
-      "value": "Anillo durante %@"
+      "value": "Oscuro en %@"
      }
     },
     "es-AR": {
      "stringUnit": {
       "state": "translated",
-      "value": "Anillo durante %@"
+      "value": "Oscuro en %@"
      }
     },
     "pt-BR": {
      "stringUnit": {
       "state": "translated",
-      "value": "Anel por %@"
+      "value": "Escuro em %@"
      }
     },
     "fr": {
      "stringUnit": {
       "state": "translated",
-      "value": "Anneau pendant %@"
+      "value": "Nuit dans %@"
      }
     },
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "%@ Ring"
+      "value": "Dunkel in %@"
      }
     },
     "it": {
      "stringUnit": {
       "state": "translated",
-      "value": "Anello per %@"
+      "value": "Buio tra %@"
      }
     },
     "ar": {
      "stringUnit": {
       "state": "translated",
-      "value": "حلقة لمدة %@"
+      "value": "الظلام بعد %@"
+     }
+    }
+   }
+  },
+  "soon.most %@": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "At its most in %@"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Máximo en %@"
+     }
+    },
+    "es-419": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Máximo en %@"
+     }
+    },
+    "es-AR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Máximo en %@"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Máximo em %@"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Maximum dans %@"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Höhepunkt in %@"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Massimo tra %@"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الذروة بعد %@"
+     }
+    }
+   }
+  },
+  "soon.ring %@": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ring in %@"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Anillo en %@"
+     }
+    },
+    "es-419": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Anillo en %@"
+     }
+    },
+    "es-AR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Anillo en %@"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Anel em %@"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Anneau dans %@"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ring in %@"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Anello tra %@"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "الحلقة بعد %@"
      }
     }
    }
@@ -1236,65 +1472,6 @@
      "stringUnit": {
       "state": "translated",
       "value": "ارتدِ نظارات الكسوف"
-     }
-    }
-   }
-  },
-  "where": {
-   "extractionState": "manual",
-   "localizations": {
-    "en": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "To show what the Sun does where you stand."
-     }
-    },
-    "es": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Para mostrar qué hace el Sol donde estás."
-     }
-    },
-    "es-419": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Para mostrar qué hace el Sol donde estás."
-     }
-    },
-    "es-AR": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Para mostrar qué hace el Sol donde estás."
-     }
-    },
-    "pt-BR": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Para mostrar o que o Sol faz onde você está."
-     }
-    },
-    "fr": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Pour montrer ce que fait le Soleil là où vous êtes."
-     }
-    },
-    "de": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Um zu zeigen, was die Sonne an deinem Standort macht."
-     }
-    },
-    "it": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Per mostrare cosa fa il Sole nel punto in cui ti trovi."
-     }
-    },
-    "ar": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "لإظهار ما تفعله الشمس حيث تقف."
      }
     }
    }

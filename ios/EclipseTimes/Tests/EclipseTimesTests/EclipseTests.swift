@@ -8,8 +8,8 @@ private let root = (0..<5).reduce(URL(filePath: #filePath)) { url, _ in url.dele
 private func read<T: Decodable>(_ type: T.Type, _ path: String) throws -> T {
   try JSONDecoder().decode(type, from: Data(contentsOf: root.appending(path: path)))
 }
-private let eclipses = try! Eclipse.all(in: Data(contentsOf: root.appending(path: "src/data/coming.json")))
-private func on(_ date: String) -> Eclipse { eclipses.first { $0.date == date }! }
+let eclipses = try! Eclipse.all(in: Data(contentsOf: root.appending(path: "src/data/coming.json")))
+func on(_ date: String) -> Eclipse { eclipses.first { $0.date == date }! }
 private func apart(_ a: Double, _ b: Double) -> Double {
   abs((a - b + 540).truncatingRemainder(dividingBy: 360) - 180)
 }
