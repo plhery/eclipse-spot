@@ -5,6 +5,7 @@ import { ECLIPSES, isAhead, localEclipse, type Coming } from './eclipse';
 import { Close, Pause, Play } from './icons';
 import { L } from './lang';
 import type { Atlas } from './places';
+import { show } from './show';
 import type { At } from './where';
 import { lasting } from './words';
 
@@ -66,10 +67,13 @@ export function Intro({ eclipse, atlas, onTry, onPick, onClose }: Props) {
     FILES[`./film/${kind}-${innerWidth >= 760 || innerWidth > innerHeight ? 'wide' : 'tall'}.${type}`];
 
   useEffect(() => {
-    box.current!.showModal();
-    // The window itself, not a button in it: nobody asked for it, and the next key may be meant for the page.
-    box.current!.focus();
-    if (!still()) film.current!.play().catch(() => {});
+    show(box.current);
+    // A phone that saves its battery plays nothing by itself: the picture says what it shows.
+    if (!still())
+      film.current!.play().catch(() => {
+        setStep(2);
+        setChosen(true);
+      });
     let next = 0;
     const tick = () => {
       next = requestAnimationFrame(tick);

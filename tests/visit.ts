@@ -1,10 +1,13 @@
 // A visitor with a keyboard and a screen reader, then one with a phone, in a real browser: node tests/visit.ts [address]
-// Not part of `npm test`: it needs Chrome and a running site. Keep it off the public address, it would be counted.
+// and once more as an iPhone sees it: node tests/visit.ts [address] safari (npx playwright install webkit).
+// Not part of `npm test`: it needs a browser and a running site. Keep it off the public address, it would be counted.
 import assert from 'node:assert/strict';
-import { chromium, type BrowserContextOptions, type Page } from 'playwright';
+import { chromium, webkit, type BrowserContextOptions, type Page } from 'playwright';
 
 const home = process.argv[2] ?? 'http://localhost:4180/';
-const browser = await chromium.launch({ channel: 'chrome' });
+const browser = await (process.argv[3] === 'safari'
+  ? webkit.launch()
+  : chromium.launch({ channel: 'chrome' }));
 let failed = 0;
 async function visit(
   what: string,
@@ -207,7 +210,7 @@ await visit(
     await p.locator('.main').tap();
     const day = p.locator('dialog[open] a[download]');
     await day.waitFor();
-    const ics = decodeURIComponent((await day.getAttribute('href'))!);
+    const ics = await day.evaluate(async (a: HTMLAnchorElement) => (await fetch(a.href)).text());
     assert.match(ics, /DTSTART:20270802T074\d{3}Z/);
     assert.match(ics, /LOCATION:Playa de La Malagueta/);
   },

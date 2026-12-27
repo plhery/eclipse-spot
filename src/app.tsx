@@ -8,6 +8,7 @@ import { first, Intro, saw } from './intro';
 import { housesAt } from './mapped';
 import { code, L } from './lang';
 import { loadAtlas, loadFew, type Atlas, type Place } from './places';
+import { show } from './show';
 import { Spot } from './spot';
 import { Where, type At } from './where';
 import { day, dayIn, lands, lasting, titled } from './words';
@@ -204,7 +205,7 @@ export function App() {
         calm={calm}
         onGo={goSpot}
         onTown={goTown}
-        onDates={() => dates.current?.showModal()}
+        onDates={() => show(dates.current)}
         onIntro={() => {
           count('how');
           setIntro(true);
@@ -265,6 +266,7 @@ export function App() {
         ref={dates}
         class="dates"
         aria-label={L.which}
+        tabIndex={-1}
         onClick={(e) => e.target === dates.current && dates.current?.close()}
       >
         <button class="close" aria-label={L.close} onClick={() => dates.current?.close()}>

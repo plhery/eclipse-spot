@@ -62,8 +62,20 @@ export const file = ({ title, from, to, where, text, link }: Entry, now: number)
 const google = (agent: string) =>
   /Android/.test(agent) || (/iP(hone|ad|od)/.test(agent) && !/ Version\/[\d.]+ .*Safari\//.test(agent));
 
+let kept = { text: '', href: '' };
+/** Safari on an iPhone opens the calendar with a file handed over like this, and does nothing with one in the address. */
+const handed = (text: string) => {
+  if (text !== kept.text) {
+    URL.revokeObjectURL(kept.href);
+    kept = { text, href: URL.createObjectURL(new Blob([text], { type: 'text/calendar;charset=utf-8' })) };
+  }
+  return kept.href;
+};
+/** The same all along, so that the file stays the same one until the spot changes. */
+const OPENED = Date.now();
+
 /** Where "Add to calendar" leads. */
-export const entry = (e: Entry, agent = navigator.userAgent, now = Date.now()) =>
+export const entry = (e: Entry, agent = navigator.userAgent, now = OPENED) =>
   google(agent)
     ? {
         href: `https://calendar.google.com/calendar/render?${new URLSearchParams({
@@ -76,7 +88,4 @@ export const entry = (e: Entry, agent = navigator.userAgent, now = Date.now()) =
         target: '_blank',
         rel: 'noopener',
       }
-    : {
-        href: `data:text/calendar;charset=utf-8,${encodeURIComponent(file(e, now))}`,
-        download: 'eclipse.ics',
-      };
+    : { href: handed(file(e, now)), download: 'eclipse.ics' };

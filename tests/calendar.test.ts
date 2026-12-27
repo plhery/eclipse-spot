@@ -57,7 +57,7 @@ describe('the calendar', () => {
         expect(event(l, 'Europe/Madrid'), code).toMatch(/\d\d:\d\d/);
     }
   });
-  it('goes to a file, or to Google where a phone opens no file', () => {
+  it('goes to a file, or to Google where a phone opens no file', async () => {
     const [mac, iphone, chrome, android, inside] = [
       'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Safari/605.1.15',
       'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1',
@@ -67,7 +67,10 @@ describe('the calendar', () => {
     ].map((agent) => entry(beach, agent, NOW));
     for (const e of [mac, iphone]) {
       expect(e.download).toBe('eclipse.ics');
-      expect(decodeURIComponent(e.href.split(',').slice(1).join(','))).toBe(file(beach, NOW));
+      expect(e.href).toMatch(/^blob:/);
+      const given = await fetch(e.href);
+      expect(given.headers.get('content-type')).toBe('text/calendar;charset=utf-8');
+      expect(await given.text()).toBe(file(beach, NOW));
     }
     for (const e of [chrome, android, inside]) {
       const q = new URL(e.href).searchParams;

@@ -9,6 +9,7 @@ import { visit } from './looked';
 import { housesAt } from './mapped';
 import type { Atlas, Place } from './places';
 import { app, link, tell, useMine } from './shell';
+import { show } from './show';
 import { loadSkies } from './skies';
 import { Stage, type Told } from './stage';
 import { inSpain, WORLD } from './tiles';
@@ -169,7 +170,7 @@ export function Spot({
   };
   /** An app has its own page for it, and keeps the spot. */
   const ready = () => {
-    if (!app) return sure.current?.showModal();
+    if (!app) return show(sure.current);
     const { lat, lon } = here.current!;
     const { big: says, whole } = told!;
     const spot = { date: eclipse.date, lat, lon, name, place: place(), zone: clocks(zone) };
@@ -274,7 +275,7 @@ export function Spot({
       {!told && <i class={`dark-sun ${eclipse.kind} soon`} />}
       <div class="time">
         {now && (
-          <button class={now.off ? 'wear off' : 'wear'} onClick={() => sure.current?.showModal()}>
+          <button class={now.off ? 'wear off' : 'wear'} onClick={() => show(sure.current)}>
             <Glasses />
             {now.text}
           </button>
@@ -340,6 +341,7 @@ export function Spot({
       <dialog
         ref={sure}
         aria-label={L.ready}
+        tabIndex={-1}
         onClick={(e) => e.target === sure.current && sure.current?.close()}
       >
         <button class="close" aria-label={L.close} onClick={() => sure.current?.close()}>
