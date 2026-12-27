@@ -206,7 +206,12 @@ export function hours(canvas: HTMLCanvasElement, { day, around, x, y, hills }: S
 export { drawFloor, drawSky };
 
 /** How the machine that takes the pictures gets them. */
-export type Film = { seconds: number; frame(t: number): Promise<void> | void };
+export type Film = {
+  seconds: number;
+  frame(t: number): Promise<void> | void;
+  /** Of how many moments one picture is made, where things move too fast for one. */
+  many?(t: number): number;
+};
 export const FPS = 30;
 export function show(make: () => Promise<Film>) {
   make().then(

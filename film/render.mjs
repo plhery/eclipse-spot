@@ -20,9 +20,31 @@ if (await tab.evaluate(() => window.broken)) process.exit(1);
 const FPS = 30;
 const all = Math.min(await tab.evaluate(() => Math.round(film.seconds * 30)), Math.round(+to * FPS));
 const first = Math.round(+from * FPS);
-const shoot = async (i) => {
-  await tab.evaluate((t) => film.frame(t), i / FPS);
+const one = async (t) => {
+  await tab.evaluate((t) => film.frame(t), t);
   return tab.screenshot({ type: 'png' });
+};
+/** Half of the time between two pictures the eye is open: what moves fast is blurred along its way. */
+const shoot = async (i) => {
+  const many = process.env.SHARP ? 1 : await tab.evaluate((t) => film.many?.(t) ?? 1, i / FPS);
+  if (many === 1) return one(i / FPS);
+  const open = await tab.evaluate(() => film.open ?? 0.55);
+  let sum;
+  let info;
+  for (let k = 0; k < many; k++) {
+    const shot = await sharp(await one((i + (open * k) / many) / FPS))
+      .removeAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    ({ info } = shot);
+    sum ??= new Uint16Array(shot.data.length);
+    for (let n = 0; n < sum.length; n++) sum[n] += shot.data[n];
+  }
+  const mean = Buffer.alloc(sum.length);
+  for (let n = 0; n < sum.length; n++) mean[n] = (sum[n] / many + 0.5) | 0;
+  return sharp(mean, { raw: { width: info.width, height: info.height, channels: info.channels } })
+    .png({ compressionLevel: 1 })
+    .toBuffer();
 };
 const t0 = Date.now();
 if (out.endsWith('.png')) {

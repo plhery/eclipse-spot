@@ -9,8 +9,10 @@ type Words = {
   wrong: string;
   right: string;
   check: string;
-  line: string;
-  glasses: string;
+  /** The quick ones: a beach, a roof, an old town. */
+  stops: [string, string, string];
+  /** The last one stands on its own, and its letter o is the Sun. */
+  line: string[];
 };
 export const WORDS: Partial<Record<Code, Words>> & { en: Words } = {
   en: {
@@ -18,7 +20,7 @@ export const WORDS: Partial<Record<Code, Words>> & { en: Words } = {
     wrong: 'Wrong spot.',
     right: 'Right spot.',
     check: 'Check your spot.',
-    line: 'Find your best eclipse spot',
-    glasses: 'Eclipse glasses on, except while it’s fully dark.',
+    stops: ['Beach.', 'Rooftop.', 'Old town.'],
+    line: ['Find your', 'best eclipse', 'spot'],
   },
 };
