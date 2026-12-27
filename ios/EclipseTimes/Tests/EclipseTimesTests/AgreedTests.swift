@@ -7,10 +7,10 @@ import Testing
   private let day = 86400.0
   private let then = Date(timeIntervalSince1970: 1_816_000_000)
 
-  @Test func aRightClockIsBelievedForAMonth() {
+  @Test func aRightClockIsBelievedForAWeek() {
     let agreed = Agreed(time: then, running: 72_000)
-    #expect(agreed.holds(then + 29 * day, running: 72_000 + 29 * day))
-    #expect(!agreed.holds(then + 31 * day, running: 72_000 + 31 * day))
+    #expect(agreed.holds(then + 6 * day, running: 72_000 + 6 * day))
+    #expect(!agreed.holds(then + 8 * day, running: 72_000 + 8 * day))
     // Every phone's clock is moved a little now and then, by the network.
     #expect(agreed.holds(then + 2 * day + 3, running: 72_000 + 2 * day))
   }

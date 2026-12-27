@@ -19,7 +19,7 @@ enum Clock {
   }
   /// Seconds since the phone was started. Nobody sets them, and they go on while it sleeps.
   private static var running: Double { Double(clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)) / 1e9 }
-  /// Whether it is that time: our server said so, now or in the last weeks. If not, nobody hears that the glasses may
+  /// Whether it is that time: our server said so, now or in the last days. If not, nobody hears that the glasses may
   /// come off.
   static var sure: Bool { told != nil || agreed?.holds(.now, running: running) ?? false }
 
@@ -100,20 +100,22 @@ enum Awake {
     }
     // By a clock that is an hour fast it would be over already.
     if !Clock.sure { await Clock.ask() }
+    // So that it can ring when they have to be on again, whatever is open by then. Nobody is asked in the dark.
+    if Glasses.off(spot) != nil, Clock.now < spot.start.addingTimeInterval(-120) { Task { await Bell.ask() } }
     var guide = Guide(spot)
     let (steps, begun) = (Steps(), ContinuousClock.now)
     let clock = Task {
+      var answered: ContinuousClock.Instant?
       while !Task.isCancelled {
-        await Clock.ask()
-        await nap(Clock.sure ? 600 : 30)
+        // An answer is good for ten minutes, unless somebody sets the phone's clock.
+        let old = answered.map { ContinuousClock.now - $0 > .seconds(600) } ?? true
+        if !Clock.sure || old, await Clock.ask() { answered = .now }
+        await nap(30)
       }
     }
     defer {
       // Whatever ends this, nobody is left without a word.
-      if guide.off != nil {
-        say("on!")
-        Bell.back(nil)
-      }
+      if guide.off != nil { back(at: Clock.now) }
       clock.cancel()
       steps.on = false
       (off, ready) = (nil, false)
@@ -130,17 +132,19 @@ enum Awake {
       }
       let word = guide.tick(now)
       if off != guide.off {
-        // A step to the side moves its end by a few milliseconds.
-        if abs((off?.end ?? .distantPast).timeIntervalSince(guide.off?.end ?? .distantPast)) > 1 {
-          Bell.back(guide.off?.end)
-        }
         off = guide.off
+        if let off { ring(at: off.end) }
       }
       if ready != (Clock.sure && guide.ready(now)) { ready.toggle() }
       if guide.awake(now) != Awake.by.contains("today") { Awake.by.formSymmetricDifference(["today"]) }
-      if let word { say(word == .off ? "off!" : "on!") }
-      // Opened late, and perhaps further along the path: only once one knows where, or cannot find out.
-      if guide.done(now), guide.placed || ContinuousClock.now - begun > .seconds(600) { return }
+      switch word {
+      case .off: voice.say("off!")
+      case .on: back(at: now)
+      case nil: break
+      }
+      // Opened late, and perhaps further along the path: only once one knows where, or cannot find out. By a clock that
+      // is hours fast it is over before it has begun.
+      if guide.done(now), Clock.sure, guide.placed || ContinuousClock.now - begun > .seconds(600) { return }
     } while await nap(0.25)
   }
   @discardableResult private func nap(_ seconds: Double) async -> Bool {
@@ -148,14 +152,49 @@ enum Awake {
     return !Task.isCancelled
   }
 
-  @ObservationIgnored private lazy var voice = AVSpeechSynthesizer()
-  /// On a silent phone too: nobody looks at a screen then.
-  private func say(_ words: String.LocalizationValue) {
+  /// They have to be on again.
+  private func back(at now: Date) {
+    ring(at: now)
+    voice.say("on!") {
+      // Behind another app nobody has heard it.
+      guard UIApplication.shared.applicationState != .background else { return }
+      Bell.back(nil)
+      self.rung = nil
+    }
+  }
+  /// For when the phone was last told to ring, should nobody have heard it.
+  @ObservationIgnored private var rung: Date?
+  private func ring(at end: Date) {
+    // A step to the side moves its end by a few milliseconds.
+    if let rung, abs(rung.timeIntervalSince(end)) < 1 { return }
+    rung = end
+    Bell.back(end)
+  }
+  @ObservationIgnored private lazy var voice = Voice()
+}
+
+/// Says it aloud, on a silent phone too: nobody looks at a screen then.
+@MainActor private final class Voice: NSObject, AVSpeechSynthesizerDelegate {
+  private let speaker = AVSpeechSynthesizer()
+  private var heard: (() -> Void)?
+
+  override init() {
+    super.init()
+    speaker.delegate = self
+  }
+  /// - Parameter heard: once it has been said.
+  func say(_ words: String.LocalizationValue, heard: (() -> Void)? = nil) {
     AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
     try? AVAudioSession.sharedInstance().setCategory(.playback, options: .duckOthers)
+    // What it was still saying no longer counts.
+    speaker.stopSpeaking(at: .immediate)
+    self.heard = heard
     let said = AVSpeechUtterance(string: String(localized: words))
     said.voice = AVSpeechSynthesisVoice(language: Bundle.main.preferredLocalizations.first ?? "en")
-    voice.speak(said)
+    speaker.speak(said)
+  }
+  nonisolated func speechSynthesizer(_: AVSpeechSynthesizer, didFinish _: AVSpeechUtterance) {
+    Task { @MainActor in heard?() }
   }
 }
 

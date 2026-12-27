@@ -4,7 +4,7 @@ import sharp from 'sharp';
 import { APP } from '../src/lang/app.ts';
 import type { Lang } from '../src/lang/en.ts';
 import type { Code } from '../src/lang/list.ts';
-import { crown, PACKS, site, words } from './packing.ts';
+import { crown, own, PACKS, site, words } from './packing.ts';
 
 const here = new URL('./', import.meta.url).pathname;
 site(`${here}site`);
@@ -48,9 +48,9 @@ const catalog = (pick: (l: Lang, code: Code) => Record<string, string>) => {
 writeFileSync(`${here}Shared/Localizable.xcstrings`, catalog(words));
 writeFileSync(
   `${here}EclipseSpot/InfoPlist.xcstrings`,
-  catalog((_, code) => ({
+  catalog((l, code) => ({
     NSLocationWhenInUseUsageDescription: APP[code].where,
-    NSAlarmKitUsageDescription: APP[code].wake,
+    NSAlarmKitUsageDescription: own(APP[code].wake, l),
     NSCameraUsageDescription: APP[code].see,
   })),
 );

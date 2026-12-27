@@ -8,7 +8,10 @@ import UserNotifications
 enum Bell {
   private nonisolated struct Nothing: AlarmMetadata {}
 
+  static var allowed: Bool { AlarmManager.shared.authorizationState == .authorized }
   static var forbidden: Bool { AlarmManager.shared.authorizationState == .denied }
+  /// Asks, if nobody has been asked yet.
+  static func ask() async -> Bool { (try? await AlarmManager.shared.requestAuthorization()) == .authorized }
 
   /// Still to come.
   static func times(_ local: Local) -> [Date] {
@@ -16,15 +19,19 @@ enum Bell {
   }
 
   /// Whether it will ring.
-  static func on(_ spot: Spot) async -> Bool {
-    guard let local = spot.eclipse?.local(spot.at), !times(local).isEmpty,
-      (try? await AlarmManager.shared.requestAuthorization()) == .authorized
-    else { return false }
-    off(spot)
+  /// - Parameter all: also the bells that are set already.
+  static func on(_ spot: Spot, all: Bool = true) async -> Bool {
+    if all { off(spot) }
+    guard let local = spot.eclipse?.local(spot.at), !times(local).isEmpty, await ask() else { return false }
+    let there = all ? [] : Set(((try? AlarmManager.shared.alarms) ?? []).map(\.id))
     var set = 0
     for before in Local.bells {
       let when = local.start.addingTimeInterval(-before)
       guard when > Clock.now else { continue }
+      if there.contains(id(spot, before)) {
+        set += 1
+        continue
+      }
       let looks = AlarmAttributes<Nothing>(
         presentation: AlarmPresentation(alert: alert(title(local, before))), tintColor: Look.sun)
       let alarm = try? await AlarmManager.shared.schedule(
@@ -32,7 +39,7 @@ enum Bell {
         configuration: .alarm(schedule: .fixed(when.addingTimeInterval(-Clock.ahead)), attributes: looks))
       if alarm != nil { set += 1 }
     }
-    await rehearse(spot, local)
+    await rehearse(spot, local, again: all)
     return set > 0
   }
   static func off(_ spot: Spot) {
@@ -43,20 +50,20 @@ enum Bell {
   /// Always the same one.
   private static let over = UUID(uuidString: "0B5E55ED-5CA1-4AB1-8E0F-20270802A000")!
   private static var setting: Task<Void, Never>?
-  /// Whatever becomes of the app while the glasses are off, as when somebody opens the camera: a second after it should
-  /// have said that they have to be on again, the phone itself does. Only one that lets it ring: nobody is asked in the
-  /// dark. Nothing once it has been said.
+  /// Whatever becomes of the app while the glasses are off, as when somebody opens the camera: the phone itself says
+  /// that they have to be on again, eight seconds before the light. Only one that lets it ring: nobody is asked in the
+  /// dark. Nothing once it has been heard.
   static func back(_ until: Date?) {
     let before = setting
     setting = Task {
       // One after the other: this phone sets them when it likes.
       await before?.value
       try? AlarmManager.shared.cancel(id: over)
-      guard let until, AlarmManager.shared.authorizationState == .authorized else { return }
+      guard let until, allowed else { return }
       let looks = AlarmAttributes<Nothing>(presentation: AlarmPresentation(alert: alert("on!")), tintColor: Look.sun)
       _ = try? await AlarmManager.shared.schedule(
         id: over,
-        configuration: .alarm(schedule: .fixed(until.addingTimeInterval(1 - Clock.ahead)), attributes: looks))
+        configuration: .alarm(schedule: .fixed(until.addingTimeInterval(4 - Clock.ahead)), attributes: looks))
     }
   }
 
@@ -74,12 +81,13 @@ enum Bell {
   }
 
   /// The Sun stands almost where it will: whoever has it on the face then sees the eclipse.
-  private static func rehearse(_ spot: Spot, _ local: Local) async {
+  private static func rehearse(_ spot: Spot, _ local: Local, again: Bool) async {
     let when = local.start.addingTimeInterval(-86400)
     // In time to go there.
     let told = when.addingTimeInterval(-2 * 3600)
     guard told > Clock.now else { return }
     let center = UNUserNotificationCenter.current()
+    if !again, await center.pendingNotificationRequests().contains(where: { $0.identifier == spot.date }) { return }
     // Quietly, so nobody is asked twice.
     guard (try? await center.requestAuthorization(options: [.alert, .provisional])) == true else { return }
     let time = when.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: .site, timeZone: spot.clocks))

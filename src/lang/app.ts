@@ -41,7 +41,7 @@ const en = {
   /** Why the phone is asked where it is. */
   where: 'To show what the Sun does where you stand.',
   /** Why it wants to ring. */
-  wake: 'To ring 30 and 5 minutes before the best moment, even if your phone is on silent.',
+  wake: 'To ring before the best moment, and when your glasses have to be back on, even if your phone is on silent.',
 };
 type Words = typeof en;
 
@@ -74,7 +74,7 @@ export const APP: Record<Code, Words> = {
     camera: 'Permitir la cámara',
     see: 'Para dibujar el recorrido del Sol sobre lo que ves.',
     where: 'Para mostrar qué hace el Sol donde estás.',
-    wake: 'Para sonar 30 minutos antes del mejor momento y otra vez 5 minutos antes, aunque el teléfono esté en silencio.',
+    wake: 'Para sonar antes del mejor momento, y cuando haya que llevar gafas otra vez, aunque el teléfono esté en silencio.',
   },
   pt: {
     first: 'Primeira mordida',
@@ -102,7 +102,7 @@ export const APP: Record<Code, Words> = {
     camera: 'Permitir a câmera',
     see: 'Para desenhar o caminho do Sol sobre o que você vê.',
     where: 'Para mostrar o que o Sol faz onde você está.',
-    wake: 'Para tocar 30 minutos antes do melhor momento e de novo 5 minutos antes, mesmo com o celular no silencioso.',
+    wake: 'Para tocar antes do melhor momento, e quando for hora de colocar os óculos de novo, mesmo com o celular no silencioso.',
   },
   fr: {
     first: 'Première bouchée',
@@ -130,7 +130,7 @@ export const APP: Record<Code, Words> = {
     camera: 'Autoriser la caméra',
     see: 'Pour dessiner le trajet du Soleil sur ce que vous voyez.',
     where: 'Pour montrer ce que fait le Soleil là où vous êtes.',
-    wake: 'Pour sonner 30 et 5 minutes avant le meilleur moment, même en silencieux.',
+    wake: 'Pour sonner avant le meilleur moment, et quand il faut remettre les lunettes, même en silencieux.',
   },
   de: {
     first: 'Erster Biss',
@@ -158,7 +158,7 @@ export const APP: Record<Code, Words> = {
     camera: 'Kamera erlauben',
     see: 'Um den Weg der Sonne ins Kamerabild zu zeichnen.',
     where: 'Um zu zeigen, was die Sonne an deinem Standort macht.',
-    wake: 'Damit es 30 und 5 Minuten vor dem Höhepunkt klingelt, auch wenn das Handy stumm ist.',
+    wake: 'Damit es vor dem Höhepunkt klingelt, und wenn die Brille wieder auf muss, auch wenn das Handy stumm ist.',
   },
   it: {
     first: 'Primo morso',
@@ -186,7 +186,7 @@ export const APP: Record<Code, Words> = {
     camera: 'Consenti la fotocamera',
     see: 'Per disegnare il percorso del Sole su ciò che vedi.',
     where: 'Per mostrare cosa fa il Sole nel punto in cui ti trovi.',
-    wake: 'Per suonare 30 e 5 minuti prima del momento migliore, anche in modalità silenziosa.',
+    wake: 'Per suonare prima del momento migliore, e quando devi rimettere gli occhiali, anche in modalità silenziosa.',
   },
   ar: {
     first: 'أول قضمة',
@@ -214,6 +214,6 @@ export const APP: Record<Code, Words> = {
     camera: 'السماح باستخدام الكاميرا',
     see: 'لرسم مسار الشمس فوق ما تراه.',
     where: 'لإظهار ما تفعله الشمس حيث تقف.',
-    wake: 'ليرنّ مرّتين، قبل الذروة بـ30 دقيقة ثم بـ5 دقائق، حتى لو كان الهاتف على الوضع الصامت.',
+    wake: 'ليرنّ قبل الذروة، وعندما يحين وقت ارتداء النظارات من جديد، حتى لو كان الهاتف على الوضع الصامت.',
   },
 };

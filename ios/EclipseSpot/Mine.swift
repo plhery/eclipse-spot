@@ -11,10 +11,13 @@ import WidgetKit
       WidgetCenter.shared.reloadAllTimelines()
     }
   }
-  /// The eclipses to ring for.
-  private(set) var rings = Set(Spot.shelf.stringArray(forKey: "rings") ?? []) {
-    didSet { Spot.shelf.set(Array(rings), forKey: "rings") }
+  /// The eclipses somebody wants to be woken for. Only they change that: not the last bell, nor the phone.
+  private var wishes = Set(Spot.shelf.stringArray(forKey: "rings") ?? []) {
+    didSet { Spot.shelf.set(Array(wishes), forKey: "rings") }
   }
+  private var allowed = Bell.allowed
+  /// The eclipses it will ring for: as long as the phone lets it.
+  var rings: Set<String> { allowed ? wishes : [] }
   /// The one whose day comes first. Until it is over everywhere: the phone may be further along the path than the spot.
   var next: Spot? {
     _ = asked
@@ -22,8 +25,27 @@ import WidgetKit
   }
   /// How often it has learned what time it is: another eclipse may be the next one then.
   private var asked = 0
+  /// While there is a line: on the day there may be none. The alarms go by it, and a new phone has none of them.
   func ask() async {
-    if await Clock.ask() { asked += 1 }
+    await ringAgain(all: false)
+    while !Task.isCancelled {
+      if await Clock.ask() {
+        asked += 1
+        return await ringAgain(all: true)
+      }
+      try? await Task.sleep(for: .seconds(30))
+    }
+  }
+  /// - Parameter all: also those that are set already. As long as nobody knows the time they may be right as they are.
+  private func ringAgain(all: Bool) async {
+    // Whoever closes the app that very moment still gets them.
+    await Task {
+      for spot in self.all.values where wishes.contains(spot.date) {
+        _ = await Bell.on(spot, all: all)
+        if !wishes.contains(spot.date) { Bell.off(spot) }
+      }
+      allowed = Bell.allowed
+    }.value
   }
   /// What happens there then, wherever in the app one is.
   let today = Today()
@@ -46,30 +68,32 @@ import WidgetKit
       guard let local = $0.eclipse?.local($0.at) else { return false }
       return Clock.now > local.first.addingTimeInterval(-43200) && Clock.now < local.until
     }
-    // A new phone has the spots, not the alarms.
-    for spot in all.values where rings.contains(spot.date) { Task { await ring(spot, true) } }
   }
 
   func choose(_ spot: Spot) {
     all[spot.date] = spot
     shown = spot
     // Somewhere else it starts at another time.
-    if rings.contains(spot.date) { Task { await ring(spot, true) } }
+    if wishes.contains(spot.date) {
+      Task {
+        _ = await Bell.on(spot)
+        allowed = Bell.allowed
+      }
+    }
   }
   func remove(_ spot: Spot) {
     all[spot.date] = nil
     shown = nil
     Task { await ring(spot, false) }
   }
-  /// Whether it will.
-  @discardableResult func ring(_ spot: Spot, _ on: Bool) async -> Bool {
-    guard on else {
+  /// Somebody turns it on or off.
+  func ring(_ spot: Spot, _ on: Bool) async {
+    if on, await Bell.on(spot) {
+      wishes.insert(spot.date)
+    } else {
       Bell.off(spot)
-      rings.remove(spot.date)
-      return false
+      wishes.remove(spot.date)
     }
-    let will = await Bell.on(spot)
-    if will { rings.insert(spot.date) } else { rings.remove(spot.date) }
-    return will
+    allowed = Bell.allowed
   }
 }

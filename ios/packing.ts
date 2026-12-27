@@ -45,7 +45,7 @@ export const PACKS: [string, Lang, Code][] = [
   ['ar', ar, 'ar'],
 ];
 /** The same short order with that country's word for them. */
-const own = (said: string, l: Lang) => {
+export const own = (said: string, l: Lang) => {
   const theirs = /lentes|anteojos/.exec(l.wear.on)?.[0];
   if (!theirs) return said;
   return said
