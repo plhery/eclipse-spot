@@ -44,6 +44,7 @@
 		EC0000000000000000000011 /* site */ = {isa = PBXFileReference; lastKnownFileType = folder; path = site; sourceTree = "<group>"; };
 		EC0000000000000000000012 /* coming.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = coming.json; path = ../src/data/coming.json; sourceTree = "<group>"; };
 		EC0000000000000000000013 /* Widget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = Widget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		EC0000000000000000000014 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -80,6 +81,7 @@
 				EC0000000000000000000024 /* Widget */,
 				EC0000000000000000000011 /* site */,
 				EC0000000000000000000012 /* coming.json */,
+				EC0000000000000000000014 /* Signing.xcconfig */,
 				EC0000000000000000000022 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -233,6 +235,7 @@
 /* Begin XCBuildConfiguration section */
 		EC0000000000000000000070 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = EC0000000000000000000014 /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ENABLE_MODULES = YES;
@@ -250,6 +253,7 @@
 		};
 		EC0000000000000000000071 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = EC0000000000000000000014 /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ENABLE_MODULES = YES;
