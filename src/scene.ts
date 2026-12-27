@@ -19,6 +19,8 @@ export type Scene = {
   old: boolean;
   /** Whether everything towards the Sun has arrived. */
   ready: boolean;
+  /** How far down the buttons reach that lie over the sky, in pixels. */
+  roof?: number;
   /** Only passing by, in a film: no room for doubt about how tall things are. */
   sure?: true;
   /** And its own way to frame the sky: degrees below the horizon and in all, how big the Sun is, how much of its way shows, turned to it or to the dark. */

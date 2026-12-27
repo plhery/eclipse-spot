@@ -72,6 +72,7 @@ export function Spot({
   const floor = useRef<HTMLCanvasElement>(null);
   const track = useRef<HTMLCanvasElement>(null);
   const sheet = useRef<HTMLElement>(null);
+  const top = useRef<HTMLElement>(null);
   const chart = useRef<HTMLDivElement>(null);
   const compass = useRef<HTMLButtonElement>(null);
   const sure = useRef<HTMLDialogElement>(null);
@@ -103,6 +104,7 @@ export function Spot({
         floor: floor.current!,
         track: track.current!,
         sheet: sheet.current!,
+        top: top.current!,
         chart: chart.current!,
         compass: compass.current!,
       },
@@ -244,7 +246,7 @@ export function Spot({
 
   return (
     <main class={`spot${bare ? ' light' : ''}${told ? '' : ' wait'}`} tabIndex={-1} aria-label={name}>
-      <header class="top">
+      <header ref={top} class="top">
         <button class="leave" onClick={onBack}>
           <Back />
           {L.map}

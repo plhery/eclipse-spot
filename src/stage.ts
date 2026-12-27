@@ -23,6 +23,8 @@ export type Parts = {
   floor: HTMLCanvasElement;
   track: HTMLCanvasElement;
   sheet: HTMLElement;
+  /** The buttons over the sky. */
+  top: HTMLElement;
   /** Holds the map for when one looks further out. */
   chart: HTMLElement;
   /** Turns with the map. */
@@ -310,7 +312,8 @@ export class Stage {
     this.photos.wanted ||= ready || busy || around.queue;
     const known =
       came === 'soon' && around.queue ? 'queue' : came === 'yes' && local.dark && this.bare ? 'hills' : came;
-    const scene: Scene = { around, hills, day, x, y, zoom, up, when, busy, old: this.old, ready };
+    const roof = parts.top.offsetTop + parts.top.offsetHeight;
+    const scene: Scene = { around, hills, day, x, y, zoom, up, when, busy, old: this.old, ready, roof };
     const answer = judge(around, this.hills, this.day, this.x, this.y);
     const until = this.track(ready);
     // Where it stays light, one spot is as good as the next: start where there is a Sun to look at.

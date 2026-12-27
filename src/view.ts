@@ -258,12 +258,12 @@ function sketch(
 }
 
 /** How many degrees fit below the horizon and above it: the Sun near the top, but under the buttons. Behind a wall, all of the wall. */
-function frame({ local }: Day, h: number, { angle, thing }: Look) {
+function frame({ local }: Day, h: number, roof: number, { angle, thing }: Look) {
   const wall = thing?.kind === HOUSE ? clamp((angle - local.altitude + 4) / 8, 0, 1) : 0;
   const below = thing ? mix(7, clamp(Math.atan(EYE / thing.far) / RAD + 2, 7, 15), wall) : 7;
   const above = Math.max(
     clamp(local.altitude + 22, 46, 104) - 7,
-    (local.altitude + below) / (1 - 78 / Math.max(h, 200)) - below,
+    (local.altitude + below) / (1 - (roof + 30) / Math.max(h, 200)) - below,
   );
   return { below, span: below + (wall ? clamp(angle + 12, above, 97) : above) };
 }
@@ -273,7 +273,8 @@ export function drawSky(canvas: HTMLCanvasElement, scene: Scene) {
   const { day, when, hills, around } = scene;
   const now = day.sun(when);
   const { lens } = scene;
-  const { below, span } = lens ?? frame(day, h, look(around, scene.x, scene.y, day.local.azimuth));
+  const { below, span } =
+    lens ?? frame(day, h, scene.roof ?? 56, look(around, scene.x, scene.y, day.local.azimuth));
   const deg = h / span;
   const flat = h - below * deg;
   // Turned to the dark; it only follows the Sun when it would leave the picture.
