@@ -291,6 +291,40 @@ await visit(
   },
   '#2027-08-02/36.71711,-4.40964/Playa%20de%20La%20Malagueta',
 );
+for (const [where, path] of [
+  ['where it stays light', '#2027-08-02/48.85837,2.29448/Tour%20Eiffel'],
+  ['on a path without a copy', '#2028-07-22/-33.86880,151.20930/Sydney'],
+])
+  await visit(
+    `${where}: the map with its houses below, to move about on, and nothing asked of our own`,
+    phone,
+    async (p) => {
+      const asked: string[] = [];
+      p.on('request', (r) => r.url().includes('/around/') && asked.push(r.url()));
+      await answered(p);
+      assert.match(await p.locator('.by').innerText(), /OpenMapTiles/);
+      /** How much of the lower half has the colour of a house, in thousandths: a little darker under the path. */
+      const houses = async () => {
+        const { data } = await sharp(await p.locator('.floor').screenshot())
+          .removeAlpha()
+          .raw()
+          .toBuffer({ resolveWithObject: true });
+        let n = 0;
+        for (let i = 0; i < data.length; i += 3)
+          if (Math.abs(data[i] - 226) + Math.abs(data[i + 1] - 207) + Math.abs(data[i + 2] - 174) < 36) n++;
+        return Math.round((n / data.length) * 3000);
+      };
+      for (let i = 0; i < 40 && (await houses()) < 30; i++) await p.waitForTimeout(250);
+      assert.ok((await houses()) >= 30, `only ${await houses()} thousandths of houses`);
+      const was = p.url();
+      const { x, y } = (await p.locator('.floor').boundingBox())!;
+      await p.touchscreen.tap(x + 90, y + 120);
+      await p.waitForFunction((was) => location.href !== was, was);
+      await answered(p);
+      assert.deepEqual(asked, []);
+    },
+    path,
+  );
 /** Which of these lie on top of each other. */
 const crossed = (p: Page, ...parts: string[]) =>
   p.evaluate((parts) => {

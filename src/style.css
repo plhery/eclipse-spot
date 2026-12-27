@@ -82,7 +82,7 @@ small {
   align-self: stretch;
 }
 @media (max-height: 700px) and (max-width: 640px) {
-  .spot:not(.light) {
+  .spot {
     grid-template-rows: minmax(0, 40%) auto minmax(0, 1fr);
   }
 }
@@ -92,26 +92,6 @@ small {
 }
 .floor {
   cursor: grab;
-}
-/* Where it doesn't go dark there is only the Sun to look at. */
-.light {
-  grid-template-rows: minmax(0, 1fr) auto auto;
-}
-.light :is(.floor, .chart, .tools) {
-  display: none;
-}
-.light .sheet {
-  position: relative;
-}
-/* On the picture, above the time. */
-.light .by {
-  bottom: calc(100% + 58px);
-}
-/* No room beside the glasses: above them. */
-@media (max-width: 350px) {
-  .light .by {
-    bottom: calc(100% + 102px);
-  }
 }
 .floor:focus-visible {
   outline-offset: -4px;
@@ -266,6 +246,8 @@ bdi {
 }
 .chart {
   min-height: 0;
+  /* The land of the map, until that comes. */
+  background: #f6ecd6;
 }
 .floor {
   z-index: 0;
@@ -1040,22 +1022,9 @@ dialog .tongues {
     padding: 20px;
     border-radius: 22px;
   }
-  .light {
-    grid-template-rows: minmax(0, 1fr) auto;
-  }
-  .light .sheet {
-    position: absolute;
-    bottom: 72px;
-  }
-  .light .wear {
-    inset-inline-start: 428px;
-  }
   .by {
     position: fixed;
     bottom: 10px;
-  }
-  .light .by {
-    bottom: 58px;
   }
   .soon {
     inset-inline: calc(50% + 230px) auto;
@@ -1156,22 +1125,12 @@ dialog .tongues {
   .sheet h1 {
     font-size: 26px;
   }
-  .light .sheet {
-    bottom: 60px;
-  }
   .time {
     padding-inline: var(--beside) max(18px, env(safe-area-inset-right));
   }
-  .wear,
-  .light .wear {
+  .wear {
     inset-inline-start: var(--beside);
     max-width: calc(100% - var(--beside) - 12px);
-  }
-  .light .wear {
-    max-width: calc(100% - var(--beside) - 84px);
-  }
-  .light .time {
-    padding-inline-start: max(18px, env(safe-area-inset-left));
   }
   .tools {
     margin-inline-end: max(12px, env(safe-area-inset-right));

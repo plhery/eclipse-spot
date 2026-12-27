@@ -131,7 +131,7 @@ export const spanish = (gafas: string, o: 'a' | 'o'): Lang => ({
   low: ['El Sol está demasiado bajo aquí.', 'Queda justo en el horizonte'],
   sits: 'El Sol queda justo en el horizonte',
   gets: (ring) => (ring ? 'Aquí hay anillo.' : 'Aquí se hace de noche.'),
-  hills: 'Aún no hay mapa de casas y árboles aquí.',
+  hills: 'Aún no sabemos la altura de casas y árboles aquí.',
   edge: 'Justo en el borde.',
   brief: (ring) => `Aquí ${ring ? 'el anillo' : 'la oscuridad'} dura menos de un minuto, si es que llega.`,
   busy: 'Hay mucha gente conectada. Un momento…',

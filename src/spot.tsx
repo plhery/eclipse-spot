@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { entry, event } from './calendar';
 import { count } from './count';
-import { localEclipse, nextAt, type Coming } from './eclipse';
+import { nextAt, type Coming } from './eclipse';
 import { km } from './geo';
 import { Back, Close, Glasses, Home, Minus, Plus, Share, Star, Sun, Way } from './icons';
 import { L, rtl } from './lang';
 import { visit } from './looked';
-import { housesAt } from './mapped';
 import type { Atlas, Place } from './places';
 import { app, link, tell, useMine } from './shell';
 import { show } from './show';
@@ -118,7 +117,6 @@ export function Spot({
           words.line,
           words.act,
           words.step,
-          words.bare,
           words.far,
           words.north,
           called(t.strayed),
@@ -229,9 +227,6 @@ export function Spot({
   const by = from?.called ?? (told ? (off > 8 ? country(told.town.country) : told.town.called) : '');
   const town = !told || name.includes(by) ? [] : [by];
   const local = told?.day.local;
-  // Where every spot is as good as the next there is no ground to look around on, only the Sun.
-  const plain = useMemo(() => !localEclipse(eclipse, at.lat, at.lon).dark || !housesAt(at.lat, at.lon), []);
-  const bare = told ? told.bare : plain;
   /** Dark from then on, or as little Sun as it gets. */
   const then = local && (local.dark ? local.start : local.max);
   const way = () =>
@@ -245,7 +240,7 @@ export function Spot({
   };
 
   return (
-    <main class={`spot${bare ? ' light' : ''}${told ? '' : ' wait'}`} tabIndex={-1} aria-label={name}>
+    <main class={`spot${told ? '' : ' wait'}`} tabIndex={-1} aria-label={name}>
       <header ref={top} class="top">
         <button class="leave" onClick={onBack}>
           <Back />
@@ -323,11 +318,9 @@ export function Spot({
         <h1>{told ? tight(told.big) : L.looking}</h1>
         <p>{told && tight(told.line)}</p>
         <a class="by" href="about.html" target="_blank">
-          {bare
-            ? L.sources
-            : told?.far
-              ? '© OpenMapTiles, OpenStreetMap'
-              : `${told ? photoBy(told.lat, told.lon) : ''}© OpenStreetMap, Overture`}
+          {told?.far
+            ? '© OpenMapTiles, OpenStreetMap'
+            : `${told ? photoBy(told.lat, told.lon) : ''}© OpenStreetMap, Overture`}
         </a>
         <div class="do">
           <button class="main" onClick={act} disabled={!told || told.act === 'wait'}>

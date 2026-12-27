@@ -23,7 +23,7 @@ What a visitor's browser contacts: our server, OpenFreeMap, and IGN for the phot
 
 ## Eclipses without a copy
 
-The site has a map of its own for the eclipses in `src/mapped.ts`. For the others it asks nobody: it shows the times, the hills and the towns, says that it has no map of houses and trees there yet, and offers no search beyond the towns. A copy (`data/COPY.md`) and one line in `src/mapped.ts` add an eclipse.
+The site has a map of its own for the eclipses in `src/mapped.ts`. For the others, and wherever it doesn't go dark, it asks nobody for more: it shows the times, the hills and the towns, and OpenFreeMap's map with the streets and houses from above. On a path it says that it has no heights for houses and trees there yet. It offers no search beyond the towns. A copy (`data/COPY.md`) and one line in `src/mapped.ts` add an eclipse.
 
 ## Our own copy
 

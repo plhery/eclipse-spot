@@ -1,4 +1,5 @@
 // The streets and towns further out, below the ground you stand on, for whoever wants to look past it.
+// Where we cannot draw that ground, it is all there is to see from above, houses included.
 import type { GeoJSONSource, Map as Atlasmap, VectorTileSource } from 'maplibre-gl';
 import { style } from './atlas-style';
 import type { Coming } from './eclipse';
@@ -90,7 +91,8 @@ export class Chart {
           style: style(this.eclipse.kind === 'ring', true),
           attributionControl: false,
           interactive: false,
-          maxZoom: 18,
+          // As close as one gets to the ground.
+          maxZoom: 21,
         }));
         patient(map);
         map.once('style.load', () => {

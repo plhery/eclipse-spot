@@ -42,8 +42,6 @@ export type Told = Said & {
   day: Day;
   out: Good | null;
   stand: Awaited<ReturnType<typeof standNear>>;
-  /** Whether there is nothing here to move around for: no dark, or no map of what may hide it. */
-  bare: boolean;
   /** Whether it is the map that shows, not the ground. */
   far: boolean;
   /** Whether north is up, and not the Sun. */
@@ -60,6 +58,10 @@ export type Told = Said & {
 
 /** Who wants north up on one spot wants it on the next. */
 let north = false;
+/** Pixels to a metre where there is only the map to look at: the streets around, with their houses. */
+const STREETS = 1.1;
+/** Where that is: no dark that something could hide, or no heights of what may hide it. */
+const plain = (day: Day, lat: number, lon: number) => !day.local.dark || !housesAt(lat, lon);
 
 /** One spot on Earth: what stands around it, the Sun that day, and hands to move about. */
 export class Stage {
@@ -119,7 +121,8 @@ export class Stage {
     this.from = { x: this.x, y: this.y };
     this.snap = !!at.snap;
     this.day = dayAt(eclipse, at.lat, at.lon);
-    this.bare = !this.day.local.dark || !housesAt(at.lat, at.lon);
+    this.bare = plain(this.day, at.lat, at.lon);
+    if (this.bare) this.zoom = STREETS;
     this.town = this.there(at.lat, at.lon);
     this.when = this.day.local.max;
     this.hands();
@@ -182,7 +185,8 @@ export class Stage {
     // Far enough out to see where one came from.
     const { x: middle, y: top } = this.pin();
     const far = Math.hypot(x - this.from.x, y - this.from.y);
-    this.fly(x, y, 650, clamp((Math.min(middle, top) - 24) / far, this.brim(), this.zoom));
+    const least = this.bare ? this.least() : this.brim();
+    this.fly(x, y, 650, clamp((Math.min(middle, top) - 24) / far, least, this.zoom));
   }
   private look() {
     this.lookedAt = this.around.version;
@@ -233,7 +237,7 @@ export class Stage {
     const { lat, lon } = this.around.place(x, y);
     const middle = this.when === this.day.local.max;
     this.day = dayAt(this.eclipse, lat, lon);
-    this.bare = !this.day.local.dark || !housesAt(lat, lon);
+    this.bare = plain(this.day, lat, lon);
     this.when = middle ? this.day.local.max : clamp(this.when, this.day.from, this.day.to);
     this.town = this.there(lat, lon);
     this.away = this.day.local.dark ? 0 : toTheDark(this.eclipse, this.line, lat, lon).far;
@@ -323,12 +327,13 @@ export class Stage {
       const seen = answer.sight === 'clear' && answer.on === 'ground';
       const to = seen ? null : nearest(around, hills, day, x, y);
       if (to) {
-        [this.x, this.y] = [this.from.x, this.from.y] = [to.x, to.y];
+        [this.x, this.y] = [to.x, to.y];
         return this.draw();
       }
     }
-    if (zoom < brim * 1.5) this.chart.fetch();
-    const ground = this.chart.ready ? clamp((zoom / brim - 0.35) / 0.5, 0, 1) : 1;
+    // The map can wait for the answer, but where it stays light the hills change nothing about that.
+    if (this.bare ? ready || !local.dark : zoom < brim * 1.5) this.chart.fetch();
+    const ground = this.bare ? 0 : this.chart.ready ? clamp((zoom / brim - 0.35) / 0.5, 0, 1) : 1;
     const over = isOver(this.eclipse, local, Date.now());
     const told = over
       ? was(local, this.eclipse, answer, known, this.town.zone, this.away)
@@ -373,7 +378,6 @@ export class Stage {
         day: this.day,
         out: this.out ?? null,
         stand: this.stand,
-        bare: this.bare,
         far: ground < 0.5,
         north,
         busy: known === 'queue' && told.act === 'wait',
@@ -386,10 +390,8 @@ export class Stage {
     if (!roaming) drawSky(parts.sky, scene);
     parts.compass.style.setProperty('--north', `${-up}deg`);
     parts.compass.style.setProperty('--ray', `${local.azimuth - up}deg`);
-    if (!this.bare) {
-      if (zoom < brim) this.chart.show(lat, lon, zoom, up, pin);
-      drawFloor(parts.floor, scene, this.photos, pin, this.from, ground);
-    }
+    if (this.bare || zoom < brim) this.chart.show(lat, lon, zoom, up, pin);
+    drawFloor(parts.floor, scene, this.photos, pin, this.from, ground);
     clearTimeout(this.rest);
     if (busy) this.rest = window.setTimeout(() => this.draw(), 160);
   }
@@ -558,14 +560,12 @@ export class Stage {
         const pin = this.pin();
         const box = el.getBoundingClientRect();
         const by = this.ground(e.clientX - box.left - pin.x, e.clientY - box.top - pin.y);
+        const [x, y] = [this.x + by.x, this.y + by.y];
+        const { lat, lon } = this.around.place(x, y);
         // Pointed out from afar: down to it, to see where that is.
-        const afar = this.zoom < this.brim();
-        this.fly(
-          this.x + by.x,
-          this.y + by.y,
-          afar ? 900 : 350,
-          afar ? Math.max(1.6, this.brim()) : this.zoom,
-        );
+        const close = plain(dayAt(this.eclipse, lat, lon), lat, lon) ? STREETS : Math.max(1.6, this.brim());
+        const afar = this.zoom < Math.min(this.brim(), close);
+        this.fly(x, y, afar ? 900 : 350, afar ? close : this.zoom);
       },
       { signal },
     );

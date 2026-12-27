@@ -1,6 +1,6 @@
 # Our own copy of the map
 
-Buildings, roads, water and the search of one eclipse's path, in four files on our own disk. The site asks nobody else for them. An eclipse without a copy shows its times, hills and towns, without houses, trees or search.
+Buildings, roads, water and the search of one eclipse's path, in four files on our own disk. The site asks nobody else for them. An eclipse without a copy shows its times, hills and towns, and houses only from above, on OpenFreeMap's map: it can't tell what they or the trees hide, and has no search.
 
 ## Make one
 

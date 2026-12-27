@@ -125,6 +125,24 @@ export const style = (ring: boolean, alone = false) => {
         filter: ['!=', ['get', 'brunnel'], 'tunnel'],
         paint: { 'fill-color': SEA },
       },
+      // Out in the country they are all there is to find one's way by. Under the houses, not to blur them.
+      ...(alone
+        ? [
+            {
+              id: 'track',
+              type: 'line',
+              source: 'map',
+              'source-layer': 'transportation',
+              minzoom: 14,
+              filter: ['in', ['get', 'class'], ['literal', ['service', 'track', 'path']]],
+              layout: { 'line-cap': 'round', 'line-join': 'round' },
+              paint: {
+                'line-color': '#fffaf0',
+                'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 14, 1.5, 18, 7],
+              },
+            },
+          ]
+        : []),
       {
         id: 'houses',
         type: 'fill',

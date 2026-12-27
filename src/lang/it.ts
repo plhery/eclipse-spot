@@ -147,7 +147,7 @@ export const it: Lang = {
   low: ['Qui il Sole è troppo basso.', 'È proprio sull’orizzonte'],
   sits: 'Il Sole è proprio sull’orizzonte',
   gets: (ring) => (ring ? 'Qui c’è l’anello.' : 'Qui farà buio.'),
-  hills: 'Qui non abbiamo ancora la mappa di case e alberi.',
+  hills: 'Qui non conosciamo ancora l’altezza di case e alberi.',
   edge: 'Proprio al limite.',
   brief: (ring) =>
     ring
