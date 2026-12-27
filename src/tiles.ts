@@ -1,5 +1,7 @@
 // What the server and the page agree on: the squares, and what their colours mean.
 export const ZOOM = 17;
+/** One more whenever a square comes out different: everybody keeps the ones they have for a month. */
+export const SQUARES = 12;
 /** Cells along one side of a square. */
 export const SIDE = 512;
 const RAD = Math.PI / 180;

@@ -108,6 +108,18 @@ it('looks for no better place where none can be clear', async () => {
   const { a, day, x, y } = await there('2028-01-26', 39.466, -0.323, () => null);
   const known = vi.spyOn(a, 'known');
   expect(nearest(a, null, day, x, y)).toBe(null);
+  // And as long in Nueva-Carteya, with a ridge half a degree under the Sun.
+  const inland = await there('2027-08-02', 36.7, -4.5, () => null);
+  const ridge = (under: number) =>
+    ({
+      towards: (azimuth: number) => ({ angle: inland.day.local.altitude - under, far: 9000, azimuth }),
+      angle: () => inland.day.local.altitude - under,
+    }) as never;
+  const found = (under: number) => nearest(inland.a, ridge(under), inland.day, inland.x, inland.y);
+  expect(found(20)).not.toBe(null);
+  const seen = vi.spyOn(inland.a, 'known');
+  expect(found(0.5)).toBe(null);
+  expect(seen).not.toHaveBeenCalled();
   expect(known).not.toHaveBeenCalled();
 });
 it('does not count a tree nobody measured as a small one', async () => {

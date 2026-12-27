@@ -7,6 +7,7 @@ import {
   photographed,
   placeOf,
   SIDE,
+  SQUARES,
   squareAt,
   treeHeight,
   wallHeight,
@@ -113,7 +114,7 @@ function load(x: number, y: number, bare: boolean, busy: () => boolean) {
     const waiting = () => [...asked].map((busy) => busy()).some(Boolean);
     const twice = <T>(ask: () => Promise<T>) =>
       ask().catch(() => new Promise((r) => setTimeout(r, 1500)).then(ask));
-    const square = () => ours(root(`around/${key}.webp`), waiting).then(pixels);
+    const square = () => ours(root(`around/${key}.webp?${SQUARES}`), waiting).then(pixels);
     const one = Promise.all([twice(square), twice(() => slopes(x, y, ZOOM, UPS))]).then(([image, up]) => ({
       ...unpack(image.data),
       up,

@@ -81,6 +81,8 @@ const SMALL = 2;
 const HOUSES = 11;
 /** Past that, a plain two-storey house is enough to hide a Sun on the horizon. */
 const PLAIN = Math.atan((HOUSES - EYE) / REACH) / RAD;
+/** A ridge can stand this much higher than the map of heights says, in degrees. */
+const HILLS = 0.5;
 /** Degrees above everything it takes to be clear. */
 const SPARE = 0.3;
 /** The most and the least a thing can stand above the ground. Promising a view that is not there is worse than the other way round: the doubt leans that way. */
@@ -220,7 +222,7 @@ export function judge(a: Around, hills: Hills | null, day: Day, x: number, y: nu
     for (const aside of [-off, off]) see(look(a, x, y, sun.azimuth, reach, aside));
     meet(sun.altitude - PLAIN, { kind: HILL, far: reach, tall: 0 });
     const far = hills?.towards(sun.azimuth);
-    if (far) meet(sun.altitude - far.angle - 0.5, { kind: HILL, far: far.far, tall: 0 });
+    if (far) meet(sun.altitude - far.angle - HILLS, { kind: HILL, far: far.far, tall: 0 });
   }
   // Hidden means hidden at the middle of it, even if everything is a little lower than measured.
   const front = inFront(a, hills, day, x, y, max);
@@ -268,13 +270,15 @@ export function nearest(
   room?: number,
   only: (x: number, y: number) => boolean = () => true,
 ) {
-  const { altitude, azimuth } = day.sun(day.local.max);
-  // So low that no place is clear: nothing to look for.
-  if (Math.min(day.sun(day.local.start).altitude, day.sun(day.local.end).altitude) - PLAIN <= SPARE)
-    return null;
+  const { start, max, end } = day.local;
+  // So low, or so close over a hill, that no place on foot is clear: nothing to look for, and that takes long.
+  for (const when of [start, max, end]) {
+    const sun = day.sun(when);
+    const hill = hills ? hills.towards(sun.azimuth).angle + HILLS : -90;
+    if (sun.altitude - Math.max(PLAIN, hill) <= SPARE) return null;
+  }
+  const { altitude, azimuth } = day.sun(max);
   const reach = Math.min(reachAt(altitude), (a.top + a.flats) / Math.tan(Math.max(4, altitude) * RAD));
-  // A hill stays in the way for longer than anyone walks.
-  if (hills && hills.angle(azimuth) > altitude + 1) return null;
   const good = (px: number, py: number) => {
     const k = a.cell(px, py);
     // Never somewhere that has not arrived yet: it looks empty.

@@ -1,6 +1,8 @@
 // The beach may have no signal that day: whatever was opened once opens again without one.
 const SITE = 'site';
 const LAND = 'land';
+/** Kept beside a page that asked for a part that is gone: it is an old one. */
+const OLD = new URL('./old', location.href).href;
 /** The oldest go first. A spot takes about ten squares and twenty to forty pieces of hill. */
 const MOST = { [SITE]: 60, [LAND]: 1500 };
 
@@ -46,16 +48,25 @@ addEventListener('fetch', (e) => {
         return fresh;
       };
       if (!had) {
-        const fresh = await fetch(request);
-        // Gone for good: the page that is kept is an old one, and would ask for it for ever.
-        if (fresh.status === 404 && !page && !land) e.waitUntil(caches.delete(SITE));
+        const fresh = await fetch(request).catch((e) => e);
+        // A square as it was before is better than none.
+        const before =
+          land && !good(fresh, land) && (await caches.match(key, { cacheName: name, ignoreSearch: true }));
+        if (before) return before;
+        if (fresh instanceof Error) throw fresh;
+        if (fresh.status === 404 && !page && !land)
+          e.waitUntil(caches.open(SITE).then((site) => site.put(OLD, new Response())));
         return keeping(fresh);
       }
       // Nobody waits long for news of a page they have, or gets a gateway's excuse in its place. News that is
-      // late is not kept: nobody fetched its parts, and without a line it would open empty.
-      const late = new Promise((r) => setTimeout(r, 4000, had));
+      // late is not kept: nobody fetched its parts, and without a line it would open empty. An old page that
+      // misses a part is worth a longer wait.
+      const old = await caches.match(OLD, { cacheName: SITE });
+      const late = new Promise((r) => setTimeout(r, old ? 20000 : 4000, had));
       const first = await Promise.race([fetch(request).catch(() => had), late]);
-      return first === had || first.status >= 500 ? had : keeping(first);
+      if (first === had || first.status >= 500) return had;
+      if (old && good(first)) e.waitUntil(caches.open(SITE).then((site) => site.delete(OLD)));
+      return keeping(first);
     })(),
   );
 });

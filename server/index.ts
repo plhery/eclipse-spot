@@ -5,7 +5,7 @@ import { extname, join, normalize } from 'node:path';
 import { promisify } from 'node:util';
 import { brotliCompress, constants, gzip as gzipped } from 'node:zlib';
 import { LANGS } from '../src/lang/list.ts';
-import { WORLD, ZOOM } from '../src/tiles.ts';
+import { SQUARES, WORLD, ZOOM } from '../src/tiles.ts';
 import { copies, matters } from './copy.ts';
 import { hands } from './hands.ts';
 import { allowance, Busy, line, trim, visitor } from './limits.ts';
@@ -17,7 +17,7 @@ const PORT = Number(process.env.PORT ?? 4180);
 const CACHE = process.env.CACHE_DIR ?? join(import.meta.dirname, '../.cache');
 const SITE = process.env.SITE_DIR ?? join(import.meta.dirname, '../dist');
 /** Squares lined up with a photo are not the same ones. */
-const VERSION = `v12${WORLD ? '-photo' : ''}`;
+const VERSION = `v${SQUARES}${WORLD ? '-photo' : ''}`;
 /** Where the site lives, for the picture under a shared link and the other languages: only a whole address will do there. */
 const HOME = process.env.SITE_URL?.replace(/\/$/, '');
 /** Its other names, www and the one it had before, lead there for good, whatever the page. */
