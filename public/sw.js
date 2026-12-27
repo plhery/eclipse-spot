@@ -1,17 +1,30 @@
 // The beach may have no signal that day: whatever was opened once opens again without one.
 const SITE = 'site';
 const LAND = 'land';
-/** Kept beside a page that asked for a part that is gone: it is an old one. */
-const OLD = new URL('./old', location.href).href;
 /** The oldest go first. A spot takes about ten squares and twenty to forty pieces of hill. */
 const MOST = { [SITE]: 60, [LAND]: 1500 };
 
 addEventListener('install', () => skipWaiting());
 addEventListener('activate', (e) => e.waitUntil(clients.claim()));
 
-async function keep(name, request, response) {
+/** What is on its way into a cache, by address. */
+const coming = new Map();
+async function keep(name, key, response, page) {
   const cache = await caches.open(name);
-  await cache.put(request, response);
+  if (page) {
+    // Together with its parts, or not at all: without a line it would open empty.
+    // The page asks for them itself, unless an older one was shown.
+    await new Promise((r) => setTimeout(r, 1000));
+    const parts = (await response.clone().text()).match(/[^"]*assets\/[^"]+\.(js|css)(?=")/g) ?? [];
+    await Promise.all(
+      parts.map(async (part) => {
+        const { href } = new URL(part, key);
+        await coming.get(href);
+        if (!(await cache.match(href))) await cache.add(href);
+      }),
+    );
+  }
+  await cache.put(key, response);
   const all = await cache.keys();
   await Promise.all(all.slice(0, Math.max(0, all.length - MOST[name])).map((old) => cache.delete(old)));
 }
@@ -41,32 +54,21 @@ addEventListener('fetch', (e) => {
   const key = page ? root.href + path : request;
   e.respondWith(
     (async () => {
-      const had = await caches.match(key, { cacheName: name });
+      const cache = await caches.open(name);
+      const had = await cache.match(key);
       if (had && !page) return had;
-      const keeping = (fresh) => {
-        if (good(fresh, land)) e.waitUntil(keep(name, key, fresh.clone()).catch(() => {}));
-        return fresh;
-      };
-      if (!had) {
-        const fresh = await fetch(request).catch((e) => e);
-        // A square as it was before is better than none.
-        const before =
-          land && !good(fresh, land) && (await caches.match(key, { cacheName: name, ignoreSearch: true }));
-        if (before) return before;
-        if (fresh instanceof Error) throw fresh;
-        if (fresh.status === 404 && !page && !land)
-          e.waitUntil(caches.open(SITE).then((site) => site.put(OLD, new Response())));
-        return keeping(fresh);
-      }
-      // Nobody waits long for news of a page they have, or gets a gateway's excuse in its place. News that is
-      // late is not kept: nobody fetched its parts, and without a line it would open empty. An old page that
-      // misses a part is worth a longer wait.
-      const old = await caches.match(OLD, { cacheName: SITE });
-      const late = new Promise((r) => setTimeout(r, old ? 20000 : 4000, had));
-      const first = await Promise.race([fetch(request).catch(() => had), late]);
-      if (first === had || first.status >= 500) return had;
-      if (old && good(first)) e.waitUntil(caches.open(SITE).then((site) => site.delete(OLD)));
-      return keeping(first);
+      const asked = fetch(request);
+      const kept = asked.then((r) => good(r, land) && keep(name, key, r.clone(), page)).catch(() => {});
+      coming.set(request.url, kept);
+      e.waitUntil(kept.then(() => coming.delete(request.url)));
+      // Squares get corrected, and then have another number: one as it was before is better than none.
+      const before = land ? (await cache.matchAll(key, { ignoreSearch: true })).at(-1) : had;
+      if (!before) return asked;
+      // Nobody waits long for news of what they have, or gets an excuse in its place. News that is late is there
+      // the next time.
+      const late = new Promise((r) => setTimeout(r, 4000));
+      const news = await Promise.race([asked.catch(() => null), late]);
+      return news && (land ? good(news, land) : news.status < 500) ? news : before;
     })(),
   );
 });

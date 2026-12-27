@@ -2,97 +2,116 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
+type Key = string | { url: string };
+const at = (key: Key) => (typeof key === 'string' ? key : key.url);
+/** What is kept, by address. */
+class Kept extends Map<string, unknown> {
+  static parts: () => Promise<boolean>;
+  async match(key: Key) {
+    return this.get(at(key));
+  }
+  async matchAll(key: Key) {
+    return [...this].filter(([had]) => had.split('?')[0] === at(key).split('?')[0]).map(([, one]) => one);
+  }
+  async put(key: Key, one: unknown) {
+    this.set(at(key), one);
+  }
+  async add(key: string) {
+    if (!(await Kept.parts())) throw new TypeError('gone');
+    this.set(key, 'part');
+  }
+}
+let kept: { site: Kept; land: Kept };
 beforeEach(() => {
   vi.useFakeTimers();
-  kept = new Map([
-    ['site', new Map<string, unknown>([['https://x/', { kept: true }]])],
-    ['land', new Map()],
-  ]);
+  // The page is there, from the last visit.
+  kept = { site: new Kept([['https://x/', 'old page']]), land: new Kept() };
+  Kept.parts = async () => true;
 });
 afterEach(() => void vi.useRealTimers());
-/** What is kept, by address. The page is, at first. */
-let kept: Map<string, Map<string, unknown>>;
-const caches = {
-  match: async (
-    key: string | { url: string },
-    { cacheName, ignoreSearch }: { cacheName: string; ignoreSearch?: boolean },
-  ) => {
-    const plain = (url: string) => (ignoreSearch ? url.split('?')[0] : url);
-    const url = plain(typeof key === 'string' ? key : key.url);
-    return [...kept.get(cacheName)!].find(([had]) => plain(had) === url)?.[1];
-  },
-  open: async (name: string) => ({
-    put: async (key: string | { url: string }, one: unknown) =>
-      void kept.get(name)!.set(typeof key === 'string' ? key : key.url, one),
-    keys: async () => [],
-    delete: async (key: string) => kept.get(name)!.delete(key),
-  }),
-};
-/** The service worker, and a line that answers as told. */
-async function open(fetch: () => Promise<unknown>, part = '') {
-  let hear: (e: unknown) => void;
-  runInNewContext(readFileSync('public/sw.js', 'utf8'), {
-    addEventListener: (what: string, f: typeof hear) => what === 'fetch' && (hear = f),
-    location: { href: 'https://x/sw.js' },
-    caches,
-    fetch,
-    setTimeout,
-    URL,
-    Error,
-    Response,
-  });
-  const after: Promise<unknown>[] = [];
-  const answer = await new Promise((yes, no) =>
-    hear({
-      request: { url: `https://x/${part}`, method: 'GET', mode: part ? 'no-cors' : 'navigate' },
-      respondWith: (p: Promise<unknown>) => p.then(yes, no),
-      waitUntil: (p: Promise<unknown>) => after.push(p),
-    }),
-  );
-  await Promise.all(after);
-  return answer;
-}
+
 const reply = (status: number, type = 'text/html') => ({
   status,
   type: 'basic',
   headers: new Headers({ 'content-type': type }),
-  clone: () => ({ fresh: true }),
+  text: async () => '<script src="./assets/index-2.js"></script><link href="./assets/index-2.css">',
+  clone: () => reply(status, type),
 });
-/** The page, on a line that takes six seconds. */
-const slowly = async () => {
-  const got = open(() => new Promise((r) => setTimeout(r, 6000, reply(200))));
-  await vi.advanceTimersByTimeAsync(9000);
-  return got;
-};
-const none = async () => {
+type Line = () => Promise<unknown>;
+const none: Line = async () => {
   throw new Error('no line');
 };
+const dead: Line = () => new Promise(() => {});
+const quick =
+  (status = 200, type?: string): Line =>
+  async () =>
+    reply(status, type);
+const slow =
+  (status = 200, type?: string): Line =>
+  () =>
+    new Promise((r) => setTimeout(r, 6000, reply(status, type)));
 
-it('opens the page that is kept when the site is down behind its gateway', async () => {
-  expect(await open(async () => reply(502))).toEqual({ kept: true });
-  expect(await open(none)).toEqual({ kept: true });
+/** What the service worker answers within ten seconds, on a line that does as told. */
+async function open(fetch: Line, part = '') {
+  let hear: (e: unknown) => void;
+  runInNewContext(readFileSync('public/sw.js', 'utf8'), {
+    addEventListener: (what: string, f: typeof hear) => what === 'fetch' && (hear = f),
+    location: { href: 'https://x/sw.js' },
+    caches: { open: async (name: 'site' | 'land') => kept[name] },
+    fetch,
+    setTimeout,
+    URL,
+  });
+  let answer: unknown = 'nothing';
+  hear!({
+    request: { url: `https://x/${part}`, method: 'GET', mode: part ? 'no-cors' : 'navigate' },
+    respondWith: (p: Promise<unknown>) =>
+      p.then(
+        (a) => (answer = a),
+        () => (answer = 'no line'),
+      ),
+    waitUntil: () => {},
+  });
+  await vi.advanceTimersByTimeAsync(5000);
+  const soon = answer;
+  await vi.advanceTimersByTimeAsync(5000);
+  return soon;
+}
+
+it('opens the page that is kept when there is no line, or the site is down behind its gateway', async () => {
+  for (const line of [none, dead, quick(502)]) expect(await open(line)).toBe('old page');
+  expect(kept.site.size).toBe(1);
 });
-it('and when the line says nothing for long, and forgets the page that comes too late', async () => {
-  expect(await slowly()).toEqual({ kept: true });
-  expect(kept.get('site')!.get('https://x/')).toEqual({ kept: true });
+it('but the fresh one when there is one, and keeps it with its parts', async () => {
+  expect(await open(quick())).toMatchObject({ status: 200 });
+  expect([...kept.site.keys()].sort()).toEqual([
+    'https://x/',
+    'https://x/assets/index-2.css',
+    'https://x/assets/index-2.js',
+  ]);
+  expect(await open(none)).toMatchObject({ status: 200 });
 });
-it('but the fresh one when there is one', async () => {
-  expect(await open(async () => reply(200))).toMatchObject({ status: 200 });
-  expect(kept.get('site')!.get('https://x/')).toEqual({ fresh: true });
+it('waits for nobody long, and has the late one the next time', async () => {
+  expect(await open(slow())).toBe('old page');
+  expect(await open(none)).toMatchObject({ status: 200 });
 });
-it('waits longer for news of an old page whose parts are gone, and keeps it until then', async () => {
-  expect(await open(async () => reply(404), 'assets/map-0.js')).toMatchObject({ status: 404 });
-  expect(await open(none)).toEqual({ kept: true });
-  expect(await slowly()).toMatchObject({ status: 200 });
-  // That was the new one: back to nobody waits long.
-  expect(await slowly()).toEqual({ fresh: true });
+it('keeps the old page as long as the new one is not whole', async () => {
+  Kept.parts = async () => false;
+  expect(await open(quick())).toMatchObject({ status: 200 });
+  expect(await open(none)).toBe('old page');
 });
 it('hands out a square as it was before when the new one does not come', async () => {
-  kept.get('land')!.set('https://x/around/1/2.webp?11', { before: true });
+  kept.land.set('https://x/around/1/2.webp', 'first').set('https://x/around/1/2.webp?11', 'before');
   const square = 'around/1/2.webp?12';
-  expect(await open(none, square)).toEqual({ before: true });
-  expect(await open(async () => reply(503), square)).toEqual({ before: true });
-  expect(await open(async () => reply(200, 'image/webp'), square)).toMatchObject({ status: 200 });
-  expect(await open(none, square)).toEqual({ fresh: true });
-  await expect(open(none, 'around/3/4.webp?12')).rejects.toThrow('no line');
+  for (const line of [none, dead, quick(503), quick(200, 'text/html'), slow(200, 'image/webp')]) {
+    expect(await open(line, square)).toBe('before');
+  }
+  // The last one came late, and is there now.
+  expect(await open(none, square)).toMatchObject({ status: 200 });
+  expect(await open(none, 'around/3/4.webp?12')).toBe('no line');
+});
+it('asks for a square it never had, and says so when it is gone', async () => {
+  expect(await open(quick(200, 'image/webp'), 'around/5/6.webp?12')).toMatchObject({ status: 200 });
+  expect(await open(quick(404), 'assets/map-0.js')).toMatchObject({ status: 404 });
+  expect([kept.land.size, kept.site.size]).toEqual([1, 1]);
 });
