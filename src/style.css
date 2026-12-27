@@ -1061,7 +1061,7 @@ dialog .tongues {
     inset-inline: calc(50% + 230px) auto;
   }
   .ask {
-    top: 24px;
+    top: max(24px, env(safe-area-inset-top));
     inset-inline: max(24px, env(safe-area-inset-left)) auto;
     width: 420px;
     padding: 20px;
@@ -1178,12 +1178,12 @@ dialog .tongues {
   }
   /* As tall as the screen, or as what the keyboard leaves of it; the list takes what is left. */
   .ask {
-    top: 12px;
+    top: max(12px, env(safe-area-inset-top));
     inset-inline: var(--edge) auto;
     display: flex;
     flex-direction: column;
     width: var(--ask);
-    max-height: calc(min(100dvh, var(--seen, 100dvh)) - 24px);
+    max-height: calc(min(100dvh, var(--seen, 100dvh)) - 12px - max(12px, env(safe-area-inset-top)));
     padding: 14px 16px;
   }
   .where :is(.maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left) {
@@ -1210,8 +1210,8 @@ dialog .tongues {
   }
   /* While one looks for a name the rest makes room: above a keyboard there are 110 to 170 pixels. */
   .ask:has(.found, input:focus:not(:placeholder-shown)) {
-    top: 4px;
-    max-height: calc(min(100dvh, var(--seen, 100dvh)) - 8px);
+    top: max(4px, env(safe-area-inset-top));
+    max-height: calc(min(100dvh, var(--seen, 100dvh)) - 4px - max(4px, env(safe-area-inset-top)));
     padding-block: 6px 10px;
   }
   /* Not seen, but still there to be read out once something is chosen. */

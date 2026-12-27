@@ -428,7 +428,10 @@ export class Stage {
     // Never moves under a finger, however many lines the answer has meanwhile.
     if (!this.fingers.size) this.low = floor.clientHeight - (wide() ? 0 : sheet.offsetHeight);
     const { low } = this;
-    return { x: floor.clientWidth / 2, y: Math.max(40, low * mix(0.66, 0.55, this.lean)), low };
+    const x = floor.clientWidth / 2;
+    // On a phone on its side the answer lies over the corner of the map: past the way to the Sun then.
+    const over = wide() && sheet.getBoundingClientRect().top < floor.getBoundingClientRect().top + 48;
+    return { x, y: Math.max(40, low * mix(0.66, 0.55, this.lean)), low, edge: over ? x + 18 : 18 };
   }
   private low = 0;
   /** As far out as the ground held around here fills the screen. */

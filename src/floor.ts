@@ -44,8 +44,8 @@ function drawn(c: CanvasRenderingContext2D, a: Around, x: number, y: number) {
   c.drawImage(sheet.canvas, to.x - x, to.y - y, to.size, to.size);
 }
 
-/** Where the spot is on the screen, and where the answer covers the map. */
-export type Pin = { x: number; y: number; low: number };
+/** Where the spot is on the screen, where the answer covers the map, and how far from the edge there is room for the scale. */
+export type Pin = { x: number; y: number; low: number; edge: number };
 
 export function drawFloor(
   canvas: HTMLCanvasElement,
@@ -192,7 +192,8 @@ export function drawFloor(
   c.textBaseline = 'middle';
   const bar = BARS.find((m) => m * z > 44) ?? 50000;
   const says = bar < 1000 ? `${bar} ${L.units.m}` : `${bar / 1000} ${L.units.km}`;
-  const [at, upto] = rtl ? [w - 18, w - 18 - bar * z] : [18, 18 + bar * z];
+  const at = rtl ? w - pin.edge : pin.edge;
+  const upto = at + (rtl ? -bar : bar) * z;
   const [ink, rim] = ground < 0.5 ? [INK, '#fff9eecc'] : [PAPER, '#221a3a99'];
   c.lineJoin = 'round';
   for (const [color, more] of [
