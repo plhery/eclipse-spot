@@ -60,6 +60,65 @@
     }
    }
   },
+  "away %@": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ from here"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A %@ de aquí"
+     }
+    },
+    "es-419": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A %@ de aquí"
+     }
+    },
+    "es-AR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A %@ de aquí"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A %@ daqui"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "À %@ d’ici"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%@ von hier"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A %@ da qui"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "على بُعد %@ من هنا"
+     }
+    }
+   }
+  },
   "before %@": {
    "extractionState": "manual",
    "localizations": {
@@ -174,6 +233,65 @@
      "stringUnit": {
       "state": "translated",
       "value": "المنبّه"
+     }
+    }
+   }
+  },
+  "camera": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Allow the camera"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Permitir la cámara"
+     }
+    },
+    "es-419": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Permitir la cámara"
+     }
+    },
+    "es-AR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Permitir la cámara"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Permitir a câmera"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Autoriser la caméra"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Kamera erlauben"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Consenti la fotocamera"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "السماح باستخدام الكاميرا"
      }
     }
    }
@@ -709,6 +827,65 @@
     }
    }
   },
+  "look": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "See it in the sky"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Verlo en el cielo"
+     }
+    },
+    "es-419": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Verlo en el cielo"
+     }
+    },
+    "es-AR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Verlo en el cielo"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ver no céu"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Voir dans le ciel"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Am Himmel ansehen"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Guardala nel cielo"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "شاهده في السماء"
+     }
+    }
+   }
+  },
   "mine": {
    "extractionState": "manual",
    "localizations": {
@@ -827,6 +1004,124 @@
     }
    }
   },
+  "never": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Don’t look at the Sun, not past the phone either."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No mires al Sol, tampoco por un lado del teléfono."
+     }
+    },
+    "es-419": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No mires al Sol, tampoco por un lado del teléfono."
+     }
+    },
+    "es-AR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No mires al Sol, tampoco por un lado del teléfono."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Não olhe para o Sol, nem por cima do celular."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ne regardez pas le Soleil, même par-dessus le téléphone."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nicht in die Sonne schauen, auch nicht am Handy vorbei."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Non guardare il Sole, nemmeno oltre il bordo del telefono."
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لا تنظر إلى الشمس، ولا حتى من جانب الهاتف."
+     }
+    }
+   }
+  },
+  "off!": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Glasses off!"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "¡Fuera gafas!"
+     }
+    },
+    "es-419": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "¡Fuera lentes!"
+     }
+    },
+    "es-AR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "¡Fuera anteojos!"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tire os óculos!"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Enlevez les lunettes !"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Brille ab!"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Via gli occhiali!"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "انزع النظارة!"
+     }
+    }
+   }
+  },
   "offline": {
    "extractionState": "manual",
    "localizations": {
@@ -882,6 +1177,65 @@
      "stringUnit": {
       "state": "translated",
       "value": "يعمل بلا إشارة"
+     }
+    }
+   }
+  },
+  "on!": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Glasses on!"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "¡Gafas puestas!"
+     }
+    },
+    "es-419": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "¡Lentes puestos!"
+     }
+    },
+    "es-AR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "¡Anteojos puestos!"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Coloque os óculos!"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Remettez les lunettes !"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Brille auf!"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rimetti gli occhiali!"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ضع النظارة!"
      }
     }
    }
@@ -1063,6 +1417,65 @@
     }
    }
   },
+  "rough": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Roughly here"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Más o menos aquí"
+     }
+    },
+    "es-419": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Más o menos aquí"
+     }
+    },
+    "es-AR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Más o menos aquí"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mais ou menos aqui"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "À peu près ici"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ungefähr hier"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Più o meno qui"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "هنا تقريبًا"
+     }
+    }
+   }
+  },
   "soon.dark %@": {
    "extractionState": "manual",
    "localizations": {
@@ -1236,6 +1649,65 @@
      "stringUnit": {
       "state": "translated",
       "value": "الحلقة بعد %@"
+     }
+    }
+   }
+  },
+  "tap": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Is the Sun out? Tap it on the screen."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "¿Se ve el Sol? Tócalo en la pantalla."
+     }
+    },
+    "es-419": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "¿Se ve el Sol? Tócalo en la pantalla."
+     }
+    },
+    "es-AR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "¿Se ve el Sol? Tócalo en la pantalla."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "O Sol está aparecendo? Toque nele na tela."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Le Soleil est visible ? Touchez-le sur l’écran."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Scheint die Sonne? Tippe sie auf dem Bildschirm an."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Si vede il Sole? Toccalo sullo schermo."
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "هل الشمس ظاهرة؟ المسها على الشاشة."
      }
     }
    }
@@ -1472,6 +1944,65 @@
      "stringUnit": {
       "state": "translated",
       "value": "ارتدِ نظارات الكسوف"
+     }
+    }
+   }
+  },
+  "wrong": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "That isn’t the Sun."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Eso no es el Sol."
+     }
+    },
+    "es-419": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Eso no es el Sol."
+     }
+    },
+    "es-AR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Eso no es el Sol."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Isso não é o Sol."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ce n’est pas le Soleil."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Das ist nicht die Sonne."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quello non è il Sole."
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "هذه ليست الشمس."
      }
     }
    }

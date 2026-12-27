@@ -48,8 +48,30 @@ const PACKS: [string, Lang, Code][] = [
   ['it', it, 'it'],
   ['ar', ar, 'ar'],
 ];
+/** The same short order with that country's word for them. */
+const own = (said: string, l: Lang) => {
+  const theirs = /lentes|anteojos/.exec(l.wear.on)?.[0];
+  if (!theirs) return said;
+  return said
+    .replace('gafas', theirs)
+    .replace('Gafas', `${theirs[0].toUpperCase()}${theirs.slice(1)}`)
+    .replace('puestas', 'puestos');
+};
 const words = (l: Lang, code: Code): Record<string, string> => {
-  const { dark, ring, soon, soonRing, soonMost, where: _, wake: __, ...plain } = APP[code];
+  const {
+    dark,
+    ring,
+    soon,
+    soonRing,
+    soonMost,
+    away,
+    where: _,
+    wake: __,
+    see: ___,
+    off,
+    on,
+    ...plain
+  } = APP[code];
   return {
     ...plain,
     // With something in it, SwiftUI looks for it under this name.
@@ -58,6 +80,9 @@ const words = (l: Lang, code: Code): Record<string, string> => {
     'soon.dark %@': soon,
     'soon.ring %@': soonRing,
     'soon.most %@': soonMost,
+    'away %@': away,
+    'off!': own(off, l),
+    'on!': own(on, l),
     'before %@': `${l.before[1]}%@${l.before[2]}`,
     pick: l.intro.steps(false)[0],
     mine: l.mine,
@@ -95,5 +120,6 @@ writeFileSync(
   catalog((_, code) => ({
     NSLocationWhenInUseUsageDescription: APP[code].where,
     NSAlarmKitUsageDescription: APP[code].wake,
+    NSCameraUsageDescription: APP[code].see,
   })),
 );

@@ -60,6 +60,65 @@
     }
    }
   },
+  "NSCameraUsageDescription": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "To draw the Sun’s way over what you see."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Para dibujar el camino del Sol sobre lo que ves."
+     }
+    },
+    "es-419": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Para dibujar el camino del Sol sobre lo que ves."
+     }
+    },
+    "es-AR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Para dibujar el camino del Sol sobre lo que ves."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Para desenhar o caminho do Sol sobre o que você vê."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pour dessiner le trajet du Soleil sur ce que vous voyez."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Um den Weg der Sonne über das zu zeichnen, was du siehst."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Per disegnare il percorso del Sole su ciò che vedi."
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لرسم مسار الشمس فوق ما تراه."
+     }
+    }
+   }
+  },
   "NSLocationWhenInUseUsageDescription": {
    "extractionState": "manual",
    "localizations": {

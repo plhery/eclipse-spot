@@ -71,3 +71,19 @@ private let south = Gaze(
   #expect(!lamp)
   #expect(abs(gaze.off - 9) < 1e-6)
 }
+
+@Test func turnedPhones() throws {
+  let there = Bearing(azimuth: 137, altitude: 41)
+  let upright = Gaze.held(towards: there)
+  // The same phone turned to the right by a quarter looks at the same thing: only right and top have changed places.
+  let own = simd_double3x3(rows: [[0, -1, 0], [1, 0, 0], [0, 0, 1]]) * upright
+  for (own, turned) in [(upright, 0), (own, 1)] {
+    let gaze = Gaze(held: Gaze.held(own, turned: turned), focal: 800, middle: CGPoint(x: 200, y: 400))
+    let middle = try #require(gaze.point(there))
+    #expect(abs(middle.x - 200) < 1e-6 && abs(middle.y - 400) < 1e-6)
+    let above = try #require(gaze.point(Bearing(azimuth: 137, altitude: 46)))
+    #expect(abs(above.x - 200) < 1e-6 && above.y < 340)
+    let right = try #require(gaze.point(Bearing(azimuth: 142, altitude: 41)))
+    #expect(right.x > 240)
+  }
+}

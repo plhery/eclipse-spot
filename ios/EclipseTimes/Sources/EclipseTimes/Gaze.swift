@@ -51,6 +51,20 @@ public struct Gaze: Sendable {
     (self.held, self.focal, self.middle) = (held, focal, middle)
   }
 
+  /// From what the phone says of itself, from the same three to its own right, top and face,
+  /// when it has been turned to the right by so many quarters.
+  public static func held(_ own: simd_double3x3, turned: Int) -> simd_double3x3 {
+    let (x, y, z) = (own.transpose[0], own.transpose[1], own.transpose[2])
+    let (right, up) = [(x, y), (y, -x), (-x, -y), (-y, x)][turned & 3]
+    return simd_double3x3(rows: [right, up, z])
+  }
+  /// Held upright and looking there.
+  public static func held(towards b: Bearing) -> simd_double3x3 {
+    let up = Bearing(azimuth: b.azimuth, altitude: b.altitude + 90).ray
+    let face = -b.ray
+    return simd_double3x3(rows: [simd_cross(up, face), up, face])
+  }
+
   private func seen(_ b: Bearing) -> SIMD3<Double> {
     held * Bearing(azimuth: b.azimuth - off, altitude: b.altitude).ray
   }

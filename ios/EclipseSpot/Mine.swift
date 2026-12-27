@@ -21,6 +21,11 @@ import WidgetKit
   var wanted: String?
 
   init() {
+    // On the day itself there is nothing else to see.
+    shown = all.values.first {
+      guard let local = $0.eclipse?.local($0.at) else { return false }
+      return Clock.now > local.first.addingTimeInterval(-43200) && Clock.now < local.last
+    }
     // A new phone has the spots, not the alarms.
     for spot in all.values where rings.contains(spot.date) { Task { await ring(spot, true) } }
   }

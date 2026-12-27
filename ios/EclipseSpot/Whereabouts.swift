@@ -13,7 +13,10 @@ enum Whereabouts {
         if update.authorizationDenied || update.authorizationDeniedGlobally || update.authorizationRestricted {
           return nil
         }
-        if let place = update.location, place.horizontalAccuracy < best?.horizontalAccuracy ?? .infinity {
+        // Sometimes it begins with where the phone was yesterday.
+        if let place = update.location, place.timestamp.timeIntervalSinceNow > -120,
+          place.horizontalAccuracy < best?.horizontalAccuracy ?? .infinity
+        {
           best = place
         }
         if let best, best.horizontalAccuracy < 20 { return best }

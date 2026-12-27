@@ -275,6 +275,7 @@
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.travel";
 				INFOPLIST_KEY_NSAlarmKitUsageDescription = "To ring 30 and 5 minutes before the eclipse, on a silent phone too.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "To draw the Sun’s way over what you see.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "To show what the Sun does where you stand.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -304,6 +305,7 @@
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.travel";
 				INFOPLIST_KEY_NSAlarmKitUsageDescription = "To ring 30 and 5 minutes before the eclipse, on a silent phone too.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "To draw the Sun’s way over what you see.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "To show what the Sun does where you stand.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
