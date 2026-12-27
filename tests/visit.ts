@@ -314,16 +314,21 @@ await visit(
     assert.deepEqual(await crossed(p, '.ask', '.maplibregl-marker.dark-sun', '.maplibregl-ctrl-attrib'), []);
     await type(p, 'malaga');
     // A keyboard leaves this much.
-    await p.evaluate(() =>
-      document.querySelector<HTMLElement>('.where')!.style.setProperty('--seen', '125px'),
-    );
+    const seen = 125;
+    await p.locator('.where').evaluate((e, seen) => e.style.setProperty('--seen', `${seen}px`), seen);
     const [first, list] = await Promise.all(
       ['.found button >> nth=0', '.found'].map((q) => p.locator(q).boundingBox()),
     );
-    assert.ok(first!.y + first!.height <= list!.y + list!.height + 1 && list!.y + list!.height < 125);
-    // And it goes away once something is chosen.
+    assert.ok(first!.y + first!.height <= list!.y + list!.height + 1 && list!.y + list!.height < seen);
+    await p.locator('.ask input').fill('zzqqxx');
+    await p.locator('.ask .note').waitFor();
+    const none = (await p.locator('.ask .note').boundingBox())!;
+    assert.ok(none.y + none.height < seen, `${none.y}`);
+    // It goes away once something is chosen, and the title is read out.
+    await p.locator('.ask input').fill('');
+    await type(p, 'malaga');
     await p.locator('.found button').first().click();
-    assert.notEqual(await p.evaluate(() => document.activeElement?.tagName), 'INPUT');
+    assert.equal(await p.evaluate(() => document.activeElement?.tagName), 'H1');
   },
 );
 await visit(

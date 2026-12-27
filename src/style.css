@@ -1208,16 +1208,21 @@ dialog .tongues {
   .ask form {
     height: 48px;
   }
-  /* What was found needs the room more: above a keyboard there are 110 to 170 pixels. */
-  .ask:has(.found) {
+  /* While one looks for a name the rest makes room: above a keyboard there are 110 to 170 pixels. */
+  .ask:has(.found, input:focus:not(:placeholder-shown)) {
     top: 4px;
     max-height: calc(min(100dvh, var(--seen, 100dvh)) - 8px);
     padding-block: 6px 10px;
   }
-  .ask:has(.found) header {
+  /* Not seen, but still there to be read out once something is chosen. */
+  .ask:has(.found, input:focus:not(:placeholder-shown)) header {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .ask:has(.found, input:focus:not(:placeholder-shown)) header button {
     display: none;
   }
-  .ask:has(.found) form {
+  .ask:has(.found, input:focus:not(:placeholder-shown)) form {
     height: 44px;
   }
   .ask .strip,
