@@ -10,7 +10,7 @@ import { code, L } from './lang';
 import { loadAtlas, loadFew, type Atlas, type Place } from './places';
 import { Spot } from './spot';
 import { Where, type At } from './where';
-import { day, lands, lasting, titled } from './words';
+import { day, dayIn, lands, lasting, titled } from './words';
 
 /** One eclipse, one town to look around in or none, one spot or none. The town goes by name and country. */
 type View = { eclipse: Coming; town: string; at: At | null };
@@ -154,7 +154,7 @@ export function App() {
 
   // A spot says its own, once it knows what it is called.
   useEffect(() => {
-    if (!at) document.title = titled(eclipse.date, town?.called, !isAhead(eclipse, Date.now()));
+    if (!at) document.title = titled(dayIn(eclipse, town), town?.called, !isAhead(eclipse, Date.now()));
   }, [view, town]);
   useEffect(() => {
     if (!visit) return;
@@ -210,7 +210,7 @@ export function App() {
           setIntro(true);
         }}
         onNext={() => goEclipse(next())}
-        next={next().date}
+        next={next().day}
         onSettled={all}
         onMap={greet}
       />
@@ -284,7 +284,7 @@ export function App() {
               >
                 <i class={e.kind} />
                 <span>
-                  {day(e.date)}
+                  {day(e.day)}
                   <small>{lands(e.where)}</small>
                 </span>
                 {isAhead(e, Date.now()) ? (

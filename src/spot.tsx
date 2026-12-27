@@ -20,6 +20,7 @@ import {
   clock,
   clocks,
   country,
+  dayAt,
   distance,
   glasses,
   metres,
@@ -154,6 +155,8 @@ export function Spot({
   }, [!atlas]);
 
   const zone = told?.town.zone ?? 'UTC';
+  /** In Montana it is still the evening before. */
+  const that = told ? dayAt(told.day.local.max, zone) : eclipse.day;
   const act = () => {
     if (told?.act === 'move' || told?.act === 'stand') count('move');
     if (told?.act === 'next' && next) onEclipse(next, here.current!);
@@ -182,7 +185,7 @@ export function Spot({
     count('share');
     onMove(here.current!);
     const url = link();
-    const text = `${rtl ? '\u200f' : ''}${place()}${L.comma}${shortDay(eclipse.date)}. ${answer()}`;
+    const text = `${rtl ? '\u200f' : ''}${place()}${L.comma}${shortDay(that)}. ${answer()}`;
     if (navigator.share && matchMedia('(pointer: coarse)').matches)
       try {
         return await navigator.share({ text, url });
@@ -200,7 +203,7 @@ export function Spot({
       ? L.ready
       : told.act === 'next'
         ? next
-          ? L.past.next(shortDay(next.date))
+          ? L.past.next(shortDay(next.day))
           : L.back
         : told.act === 'move'
           ? L.move(told.step ? metres(told.step) : '')
@@ -216,8 +219,8 @@ export function Spot({
     (told ? called(told.strayed) : at.name && named(at.name)) ??
     (told ? (off > 0.7 ? near(told.town.called) : told.town.called) : '');
   useEffect(() => {
-    document.title = titled(eclipse.date, name);
-  }, [name]);
+    document.title = titled(that, name);
+  }, [name, that]);
   /** A beach or a hotel says little without its town. Far out the nearest one may well be the wrong one. */
   const by = from?.called ?? (told ? (off > 8 ? country(told.town.country) : told.town.called) : '');
   const town = !told || name.includes(by) ? [] : [by];
@@ -250,7 +253,7 @@ export function Spot({
             {town.map((t) => (
               <bdi>{t}</bdi>
             ))}
-            {(town.length ? L.comma : '') + shortDay(eclipse.date)}
+            {(town.length ? L.comma : '') + shortDay(that)}
           </small>
         </p>
         {app && told && !told.over && told.act !== 'wait' && (

@@ -1,12 +1,27 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { HOUSE, TREE } from '../src/around';
-import { ECLIPSES, localEclipse } from '../src/eclipse';
+import { ECLIPSES, localEclipse, pathMargin } from '../src/eclipse';
 import { HILL, type Answer, type Thing } from '../src/judge';
-import type { Place } from '../src/places';
+import { Atlas, type Place } from '../src/places';
 
 vi.stubGlobal('navigator', { language: 'en-GB' });
-const { always, clock, distance, glasses, lasting, lasts, metres, percent, say, titled, was, wear } =
-  await import('../src/words');
+const {
+  always,
+  clock,
+  dayAt,
+  dayIn,
+  distance,
+  glasses,
+  lasting,
+  lasts,
+  metres,
+  percent,
+  say,
+  titled,
+  was,
+  wear,
+} = await import('../src/words');
 
 type Known = import('../src/words').Known;
 const of = (date: string) => ECLIPSES.find((e) => e.date === date)!;
@@ -329,4 +344,28 @@ it('writes numbers people read', () => {
   expect(clock(Date.parse('2027-08-02T08:45:00Z'), 'Africa/Casablanca')).toBe('08:45');
   expect(clock(Date.parse('2033-03-30T18:00:00Z'), 'America/Vancouver')).toBe('11:00');
   expect(clock(Date.parse('2030-06-01T06:00:00Z'), 'Asia/Almaty')).toBe('11:00');
+});
+
+describe('the day it is there', () => {
+  const atlas = new Atlas(
+    JSON.parse(readFileSync(new URL('../src/data/places.json', import.meta.url), 'utf8')),
+  );
+  it('is the one most towns in the path have', () => {
+    for (const e of ECLIPSES) {
+      const days = new Map<string, number>();
+      for (const t of atlas.places)
+        if (pathMargin(e, t.lat, t.lon) > 0) {
+          const day = dayIn(e, t);
+          days.set(day, (days.get(day) ?? 0) + 1);
+        }
+      const most = [...days].sort((a, b) => b[1] - a[1])[0]?.[0] ?? e.date;
+      expect(e.day, e.date).toBe(most);
+    }
+  });
+  it('is the evening before in Montana, and the morning after in New Zealand', () => {
+    expect(dayIn(of('2044-08-23'), atlas.find('Great Falls', 'US'))).toBe('2044-08-22');
+    expect(dayIn(of('2035-03-09'), atlas.find('Napier', 'NZ'))).toBe('2035-03-10');
+    expect(dayIn(of('2035-03-09'))).toBe('2035-03-10');
+    expect(dayAt(Date.parse('2027-08-02T22:30:00Z'), 'Africa/Casablanca')).toBe('2027-08-02');
+  });
 });

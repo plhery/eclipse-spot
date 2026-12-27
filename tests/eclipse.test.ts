@@ -103,3 +103,11 @@ it('has the shadow on a place exactly while it is dark there', () => {
     false,
   ]);
 });
+
+it('counts from the right midnight: at its best it is on its own day in London, and above the horizon', () => {
+  for (const e of ECLIPSES) {
+    const { max, altitude } = localEclipse(e, e.top[0], e.top[1]);
+    expect(new Date(max).toISOString().slice(0, 10), e.date).toBe(e.date);
+    expect(altitude, e.date).toBeGreaterThan(0);
+  }
+});

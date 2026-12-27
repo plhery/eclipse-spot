@@ -1,8 +1,9 @@
 import { HOUSE, TREE } from './around';
-import type { Eclipse, Local } from './eclipse';
+import { localEclipse, type Coming, type Eclipse, type Local } from './eclipse';
 import type { Good } from './good';
 import { HILL, type Answer, type Thing } from './judge';
 import { CALLED, code, L, locale, NAME, rtl, type What } from './lang';
+import type { Place } from './places';
 
 /** Made once for each language. */
 const once = <T>(make: () => T) => {
@@ -105,6 +106,12 @@ const CLOCKS: Record<string, string> = {
 };
 /** The zone whose clocks are right there that day. */
 export const clocks = (zone: string) => CLOCKS[zone] ?? zone;
+/** The day it is there then, as "2027-08-02". */
+export const dayAt = (when: number, zone: string) =>
+  new Intl.DateTimeFormat('sv', { timeZone: clocks(zone) }).format(when);
+/** The day it comes to a town, or to most of them. */
+export const dayIn = (eclipse: Coming, town?: Place | null) =>
+  town ? dayAt(localEclipse(eclipse, town.lat, town.lon).max, town.zone) : eclipse.day;
 export const clock = (when: number, zone: string) =>
   new Intl.DateTimeFormat('en-GB', {
     hour: '2-digit',

@@ -1,7 +1,6 @@
 /**
- * Writes what the site knows about eclipses:
- *   src/data/coming.json   the ones to travel for, 2026 to 2050: dark or ring, crossing land
- *   src/data/all.json      every solar eclipse from 1900 to 2200, to list what one place gets
+ * Writes src/data/coming.json, what the site knows about eclipses: the ones to travel for, 2026 to 2050,
+ * dark or ring, crossing land.
  *
  * Source: NASA's Five Millennium Canon, as packaged by @astronomy-bundle/solar-eclipse (MIT).
  * Usage: node data/elements.ts
@@ -47,6 +46,13 @@ const WHERE: Record<string, string> = {
   '2049-11-25': 'SA ID',
 };
 
+/** The day it is there. `date` is London's, and the name every list has for it. */
+const DAY: Record<string, string> = {
+  '2035-03-09': '2035-03-10',
+  '2044-08-23': '2044-08-22',
+  '2045-02-16': '2045-02-17',
+};
+
 const digits = (v: number, k: number) => Math.round(v * k) / k;
 const elements = (date: string) => {
   const e = Catalogue.getBesselianElements(date) as unknown as Record<string, number[]> & {
@@ -55,8 +61,10 @@ const elements = (date: string) => {
     tanF2: number;
   };
   const fine = (c: number[], n = c.length) => c.slice(0, n).map((v) => digits(v, 1e8));
+  // NASA counts from the whole hour nearest to the middle. A few minutes before midnight that is 0:00 of the next day.
+  const middle = -(e.x[0] * e.x[1] + e.y[0] * e.y[1]) / (e.x[1] ** 2 + e.y[1] ** 2);
   return [
-    e.t0Hours,
+    e.t0Hours === 0 && middle < 0 ? 24 : e.t0Hours,
     fine(e.x),
     fine(e.y),
     fine(e.d, 3),
@@ -76,6 +84,7 @@ const coming = Object.entries(WHERE).map(([date, where]) => {
   const top = e.getLocationOfGreatestEclipse();
   return {
     date,
+    day: DAY[date] ?? date,
     where,
     kind: e.getType() === 'annular' ? 'ring' : 'total',
     saros: e.getSaros(),
@@ -88,10 +97,4 @@ const coming = Object.entries(WHERE).map(([date, where]) => {
   };
 });
 writeFileSync(new URL('coming.json', out), JSON.stringify(coming));
-const all = Catalogue.getAvailableEclipseDates('1900-01-01', '2200-12-31').map((date: string) => [
-  date,
-  { total: 't', annular: 'r', hybrid: 'h', partial: 'p' }[about(date).getType() as string],
-  elements(date),
-]);
-writeFileSync(new URL('all.json', out), JSON.stringify(all));
-console.log('coming', coming.length, 'all', all.length);
+console.log('coming', coming.length);

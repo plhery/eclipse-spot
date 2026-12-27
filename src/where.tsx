@@ -21,7 +21,7 @@ import { loadSkies, type Skies } from './skies';
 import { standsAround, standsOf, type Kind, type Stand } from './stands';
 import { Strip, type Card } from './strip';
 import { Tongues } from './tongues';
-import { country, distance, lasting, lasts, outlook, shortDay } from './words';
+import { country, dayIn, distance, lasting, lasts, outlook, shortDay } from './words';
 
 export type At = { lat: number; lon: number; name?: string; snap?: boolean };
 type Hit = At & {
@@ -684,7 +684,7 @@ export function Where({
           </h1>
           <button class="date" onClick={onDates}>
             <i class={eclipse.kind} />
-            {shortDay(eclipse.date)}
+            {shortDay(dayIn(eclipse, town))}
             <Down />
           </button>
           {!town && !near && (

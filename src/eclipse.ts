@@ -27,6 +27,8 @@ export type Eclipse = {
 
 /** One of the eclipses worth planning for, with what there is to say about it as a whole. */
 export type Coming = Eclipse & {
+  /** The day it is in the towns it goes to: not always the one of `date`, which is London's. */
+  day: string;
   /** Countries by code, and parts of them by the names in src/lang. */
   where: string;
   saros: number;
