@@ -115,7 +115,7 @@ What they are called in the other languages of the site comes from [Wikidata](ht
 
 ### OpenStreetMap by way of Overpass
 
-Hotel counts, sights and the names of places to stand. The data is ODbL. The public servers are for preparing the site only, never for visitors: `overpass.private.coffee` allows any project "including commercial use"; `overpass-api.de` only one-off questions, so it comes second.
+Hotel counts, sights, the names of places to stand, and the borders of Ceuta and Melilla in `src/places.ts`. The data is ODbL. The public servers are for preparing the site only, never for visitors: `overpass.private.coffee` allows any project "including commercial use"; `overpass-api.de` only one-off questions, so it comes second.
 
 The places to stand of 2 August 2027 and 6 February 2027 were each looked at on a photo from above before they went in. The ones that failed are kept by name in `data/looked.ts`.
 
@@ -133,4 +133,4 @@ Computed here too, from E. M. Standish's [Keplerian elements](https://ssd.jpl.na
 
 ### Letters
 
-Familjen Grotesk, and Readex Pro for Arabic. SIL Open Font License, served by us, and the first one also inside the iPhone app.
+Familjen Grotesk, and Readex Pro for Arabic. SIL Open Font License, served by us, and the first one also inside the iPhone app (`ios/Shared/OFL.txt`).
