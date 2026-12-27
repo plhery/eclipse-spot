@@ -4,12 +4,13 @@ import WebKit
 /// The map and the view from a spot: the site's own pages, from inside the app.
 struct SiteView: UIViewRepresentable {
   let mine: Mine
-  let zoom: Double
+  /// How large the pages are laid out and shown. `pageZoom` makes them larger than the screen.
+  let room: String
 
   func makeCoordinator() -> Pages { Pages(mine) }
   func makeUIView(context: Context) -> WKWebView { context.coordinator.view }
   func updateUIView(_ view: WKWebView, context: Context) {
-    if view.pageZoom != zoom { view.pageZoom = zoom }
+    context.coordinator.room = room
     context.coordinator.say(mine.all)
     if let page = mine.wanted { context.coordinator.go(page) }
   }
@@ -20,6 +21,9 @@ final class Pages: NSObject, WKScriptMessageHandlerWithReply, WKUIDelegate, WKNa
   let view: WKWebView
   private let mine: Mine
   private var said: [String: Spot] = [:]
+  var room = "" {
+    didSet { if room != oldValue { fit() } }
+  }
 
   /// What a page may not do by itself here: ask where the phone is, and hand something on.
   private static let helpers = """
@@ -79,6 +83,9 @@ final class Pages: NSObject, WKScriptMessageHandlerWithReply, WKUIDelegate, WKNa
     guard all != said else { return }
     said = all
     run(Self.tell(all))
+  }
+  private func fit() {
+    run("document.querySelector('meta[name=viewport]').content = room + ', viewport-fit=cover'", ["room": room])
   }
   private func run(_ script: String, _ words: [String: Any] = [:]) {
     Task { _ = try? await view.callAsyncJavaScript(script, arguments: words, contentWorld: .page) }
@@ -151,6 +158,7 @@ final class Pages: NSObject, WKScriptMessageHandlerWithReply, WKUIDelegate, WKNa
     guard webView === view else { return }
     said = mine.all
     run(Self.tell(mine.all))
+    fit()
   }
   /// The phone needed the memory: the page starts again where it was.
   func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { webView.reload() }

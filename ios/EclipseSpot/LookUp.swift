@@ -223,7 +223,7 @@ struct LookUp: View {
       if stop.when == local.first || stop.when == local.last, trail.count > 2 {
         // Past the end of the line.
         let inner = gaze.point(trail[stop.when == local.first ? 2 : trail.count - 3]) ?? p
-        time(c, stop.when, p, 9, towards: CGVector(dx: p.x - inner.x, dy: p.y - inner.y))
+        time(c, stop.when, p, 9, towards: CGVector(dx: p.x - inner.x, dy: p.y - inner.y), within: size)
       }
     }
     if let p = gaze.point(best.bearing), CGRect(origin: .zero, size: size).insetBy(dx: 10, dy: 10).contains(p) {
@@ -238,7 +238,7 @@ struct LookUp: View {
       if ends.count == 2 { beside = CGVector(dx: ends[1].y - ends[0].y, dy: ends[0].x - ends[1].x) }
       if (beside.dx < 0) != (p.x > size.width - 130) { beside = CGVector(dx: -beside.dx, dy: -beside.dy) }
       let when = local.kind == .partial || local.edge ? local.middle : local.start
-      time(c, when, p, 24, towards: beside, big: true)
+      time(c, when, p, 24, towards: beside, within: size, big: true)
     } else {
       arrow(c, gaze.way(best.bearing), size)
     }
@@ -275,20 +275,26 @@ struct LookUp: View {
     }
   }
 
-  private func time(_ c: GraphicsContext, _ when: Date, _ p: CGPoint, _ r: Double, towards: CGVector, big: Bool = false)
-  {
+  private func time(
+    _ c: GraphicsContext, _ when: Date, _ p: CGPoint, _ r: Double, towards: CGVector, within screen: CGSize,
+    big: Bool = false
+  ) {
     let said = Text(when, format: Date.FormatStyle(date: .omitted, time: .shortened, timeZone: spot.clocks))
       .font(.site(big ? 19 : 15).weight(.bold)).foregroundStyle(Look.ink)
     let text = c.resolve(said)
     let size = text.measure(in: CGSize(width: 200, height: 60))
     let (w, h) = (size.width + 18, size.height + 6)
-    let long = max(hypot(towards.dx, towards.dy), 0.001)
-    let (x, y) = (towards.dx / long, towards.dy / long)
-    let far = r + 8 + abs(x) * w / 2 + abs(y) * h / 2
-    let middle = CGPoint(x: p.x + x * far, y: p.y + y * far)
-    let box = CGRect(x: middle.x - w / 2, y: middle.y - h / 2, width: w, height: h)
-    c.fill(Path(roundedRect: box, cornerRadius: box.height / 2), with: .color(big ? Look.sun : Look.paper))
-    c.draw(text, at: middle)
+    func box(_ way: CGVector) -> CGRect {
+      let long = max(hypot(way.dx, way.dy), 0.001)
+      let (x, y) = (way.dx / long, way.dy / long)
+      let far = r + 8 + abs(x) * w / 2 + abs(y) * h / 2
+      return CGRect(x: p.x + x * far - w / 2, y: p.y + y * far - h / 2, width: w, height: h)
+    }
+    var place = box(towards)
+    // At the upper or lower edge of the screen it goes to the side.
+    if place.minY < 4 || place.maxY > screen.height - 4 { place = box(CGVector(dx: towards.dx < 0 ? -1 : 1, dy: 0)) }
+    c.fill(Path(roundedRect: place, cornerRadius: h / 2), with: .color(big ? Look.sun : Look.paper))
+    c.draw(text, at: CGPoint(x: place.midX, y: place.midY))
   }
 
   /// Turn the phone this way.

@@ -4,21 +4,13 @@ import SwiftUI
 @main
 struct EclipseSpotApp: App {
   @State private var mine = Mine()
-  /// The site's letters are 17 high. They grow with the phone's, as long as its pages have their 320 across.
-  @ScaledMetric private var letters = 17.0
-  @State private var width = 320.0
   @Environment(\.scenePhase) private var phase
 
   init() { Look.learn() }
 
   var body: some Scene {
     WindowGroup {
-      SiteView(mine: mine, zoom: max(1, min(letters / 17, width / 320, 1.6)))
-        .onGeometryChange(for: Double.self) {
-          $0.size.width
-        } action: {
-          width = $0
-        }
+      Site(mine: mine)
         .ignoresSafeArea()
         .background(Color("Sky").ignoresSafeArea())
         .dark(mine.today)
@@ -33,5 +25,29 @@ struct EclipseSpotApp: App {
         .onOpenURL { mine.shown = mine.all[$0.absoluteString.split(separator: ":").last.map(String.init) ?? ""] }
         .environment(\.locale, .site)
     }
+  }
+}
+
+/// The site, with letters as large as the phone's.
+private struct Site: View {
+  let mine: Mine
+  /// The site's own are 17 high.
+  @ScaledMetric private var letters = 17.0
+  @State private var size = CGSize(width: 320, height: 568)
+
+  /// With larger ones its pages are laid out as on a smaller phone, but never a smaller one than there is.
+  private var room: String {
+    let scale = min(letters / 17, 1.6, size.width / 320, size.height / 568)
+    guard scale > 1 else { return "width=device-width, initial-scale=1" }
+    let across = (size.width / scale).rounded()
+    return "width=\(Int(across)), initial-scale=\(size.width / across)"
+  }
+  var body: some View {
+    SiteView(mine: mine, room: room)
+      .onGeometryChange(for: CGSize.self) {
+        $0.size
+      } action: {
+        size = $0
+      }
   }
 }

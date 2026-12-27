@@ -62,8 +62,10 @@ struct SpotSheet: View {
         Countdown(to: local, clocks: spot.clocks)
         TimelineView(.everyMinute) { _ in
           if Today.during(local, Clock.now) {
-            Label("wear.on", systemImage: "eyeglasses").font(.site(24).weight(.bold))
-            if mine.today.ready { Text("stay").font(.site(19).weight(.semibold)) }
+            VStack(alignment: .leading, spacing: 6) {
+              Label("wear.on", systemImage: "eyeglasses").font(.site(24).weight(.bold))
+              if mine.today.ready { Text("stay").font(.site(19).weight(.semibold)) }
+            }
           } else if local.left(Clock.now, spot.clocks) == .over {
             Text("over").font(.site(24).weight(.bold))
           } else {

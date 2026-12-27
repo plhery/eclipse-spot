@@ -581,7 +581,10 @@ export class Stage {
       },
       { signal },
     );
-    addEventListener('resize', () => this.draw(), { signal });
+    // Not by the window's `resize`: a phone that is turned says so before these have their new size.
+    const sizes = new ResizeObserver(() => this.draw());
+    for (const part of [this.parts.sky, el]) sizes.observe(part);
+    signal.addEventListener('abort', () => sizes.disconnect());
     // The line is back: what it cost comes after all.
     addEventListener('online', () => this.anew(), { signal });
     // Hours later, too: the eclipse may be over by then.

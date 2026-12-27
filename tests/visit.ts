@@ -270,6 +270,27 @@ await visit(
   },
   '#2027-08-02/36.71711,-4.40964/Playa%20de%20La%20Malagueta',
 );
+await visit(
+  'a phone is turned, and its parts are resized later than its window: nothing is squeezed',
+  phone,
+  async (p) => {
+    await answered(p);
+    // Until the last photo is in: each of them has everything drawn again.
+    await p.waitForTimeout(3000);
+    const squeezed = () =>
+      p.evaluate(
+        () =>
+          [...document.querySelectorAll('canvas')].filter(
+            (c) => c.clientWidth && Math.abs(c.width / c.clientWidth - c.height / c.clientHeight) > 0.02,
+          ).length,
+      );
+    await p.evaluate(() => (document.querySelector<HTMLElement>('main.spot')!.style.maxWidth = '300px'));
+    await p.waitForTimeout(1200);
+    assert.equal(await p.locator('canvas.floor').evaluate((c) => c.clientWidth), 300);
+    assert.equal(await squeezed(), 0);
+  },
+  '#2027-08-02/36.71711,-4.40964/Playa%20de%20La%20Malagueta',
+);
 await visit('a town without checked spots: Enter on the map takes the middle', wide, async (p) => {
   await type(p, 'velez malaga');
   await p.keyboard.press('Enter');

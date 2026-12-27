@@ -1033,7 +1033,7 @@ dialog .tongues {
     grid-template-rows: minmax(0, 52%) auto minmax(0, 1fr);
   }
   .sheet {
-    inset-inline: 24px auto;
+    inset-inline: max(24px, env(safe-area-inset-left)) auto;
     bottom: 24px;
     width: 380px;
     padding: 20px;
@@ -1061,7 +1061,7 @@ dialog .tongues {
   }
   .ask {
     top: 24px;
-    inset-inline: 24px auto;
+    inset-inline: max(24px, env(safe-area-inset-left)) auto;
     width: 420px;
     padding: 20px;
     border-radius: 22px;
@@ -1128,6 +1128,29 @@ dialog .tongues {
     width: auto;
     margin: 14px 20px 0 0;
     padding-inline: 26px;
+  }
+}
+/* A phone on its side: the hour beside the card, and nothing under the camera. */
+@media (min-width: 760px) and (max-height: 500px) {
+  .top {
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+  }
+  .sheet {
+    width: 340px;
+  }
+  .time {
+    padding-inline: calc(max(24px, env(safe-area-inset-left)) + 356px) max(18px, env(safe-area-inset-right));
+  }
+  .wear,
+  .light .wear {
+    inset-inline-start: calc(max(24px, env(safe-area-inset-left)) + 356px);
+  }
+  .light .time {
+    padding-inline-start: max(18px, env(safe-area-inset-left));
+  }
+  .tools {
+    margin-inline-end: max(12px, env(safe-area-inset-right));
   }
 }
 /* A phone on its side: the film, and the words beside it. */
