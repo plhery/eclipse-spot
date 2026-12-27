@@ -133,4 +133,4 @@ Computed here too, from E. M. Standish's [Keplerian elements](https://ssd.jpl.na
 
 ### Letters
 
-Familjen Grotesk, and Readex Pro for Arabic. SIL Open Font License, served by us.
+Familjen Grotesk, and Readex Pro for Arabic. SIL Open Font License, served by us, and the first one also inside the iPhone app.

@@ -52,6 +52,7 @@ export const de: Lang = {
   move: (far) => (far ? `Bring mich ${far} weiter` : 'Besseren Platz suchen'),
   there: 'Bring mich hin',
   away: (town, far) => `Bring mich nach ${town}, ${far}`,
+  mine: 'Mein Platz',
   share: 'Diesen Platz teilen',
   copied: 'Kopiert',
   local: (time) => `${time} Ortszeit`,

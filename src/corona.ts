@@ -1,18 +1,14 @@
 // The Sun when it is gone: its pale crown, and the last spark of light at the rim.
-import { clamp, mix } from './scene';
+import { clamp, mix } from './scene.ts';
 
 /** How far it reaches, in Suns. */
 const REACH = 5;
 let kept: { size: number; canvas: HTMLCanvasElement } | null = null;
 
 /** Soft streamers, longer to the sides than over the poles. Nobody knows before the day what it will look like. */
-function crown(r: number) {
+export function streamers(r: number) {
   const size = Math.ceil(r * REACH * 2);
-  if (kept?.size === size) return kept.canvas;
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = size;
-  const c = canvas.getContext('2d')!;
-  const img = c.createImageData(size, size);
+  const data = new Uint8ClampedArray(size * size * 4);
   const wave = (a: number, n: number, by: number) => Math.cos(a * n + by);
   for (let j = 0, k = 0; j < size; j++)
     for (let i = 0; i < size; i++, k += 4) {
@@ -31,12 +27,19 @@ function crown(r: number) {
       const light = Math.exp(-out * 5.2) + 0.72 * Math.exp((-out * 1.4) / (ray * 1.25));
       const edge = clamp((REACH - d) / 1.6, 0, 1);
       const warm = clamp(out / 1.7, 0, 1);
-      img.data[k] = 255;
-      img.data[k + 1] = mix(252, 224, warm);
-      img.data[k + 2] = mix(240, 184, warm);
-      img.data[k + 3] = 255 * clamp(light, 0, 1) * edge;
+      data[k] = 255;
+      data[k + 1] = mix(252, 224, warm);
+      data[k + 2] = mix(240, 184, warm);
+      data[k + 3] = 255 * clamp(light, 0, 1) * edge;
     }
-  c.putImageData(img, 0, 0);
+  return { size, data };
+}
+function crown(r: number) {
+  const size = Math.ceil(r * REACH * 2);
+  if (kept?.size === size) return kept.canvas;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  canvas.getContext('2d')!.putImageData(new ImageData(streamers(r).data, size), 0, 0);
   kept = { size, canvas };
   return canvas;
 }

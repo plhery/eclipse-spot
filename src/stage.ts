@@ -47,6 +47,8 @@ export type Told = Said & {
   north: boolean;
   /** Whether the answer waits because of a crowd. */
   busy: boolean;
+  /** All the land the answer needs has come. */
+  whole: boolean;
   /** Whether it has been and gone. */
   over: boolean;
   /** For the mark it leaves on the map. */
@@ -343,6 +345,7 @@ export class Stage {
         far: ground < 0.5,
         north,
         busy: known === 'queue' && told.act === 'wait',
+        whole: came === 'yes',
         over,
         sees: over ? null : sees(local, answer, known),
       });

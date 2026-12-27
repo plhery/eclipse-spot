@@ -39,6 +39,7 @@ Outside Spain there is no photo we may show, so the ground is drawn from the sam
 - `src/mapped.ts`: the eclipses we have a map of.
 - `src/lang/`, `src/about/`: every word on the site, one file per language, each at its own address (`/es/`, `/pt-br/`, `/fr/`, `/de/`, `/it/`, `/ar/`). A new language is a line in `src/lang/list.ts`, a file in each folder, its names (`data/said.ts`) and its share picture (`data/share.mjs`). Have somebody who grew up with it read it, the sentences about glasses twice.
 - `ios/EclipseTimes`: the times again in Swift, for what runs without the site: the iPhone's alarm, widget and camera. After a change to `src/eclipse.ts` run `node data/agree.ts`, then `swift test` there.
+- `ios/EclipseSpot`: the iPhone app. It carries the site's pages in it and keeps your spot, with its countdown and times. `node ios/pack.ts` puts the pages and the words of all languages in: run it before Xcode, and again after a change to the site. What the pages ask of the app is in `src/shell.ts`.
 - `src/count.ts`: counts visits, a few taps and busy moments on the public address, never a place.
 
 ## Data

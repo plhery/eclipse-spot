@@ -13,9 +13,10 @@ import { looked, type Sees } from './looked';
 import { mapped } from './mapped';
 import { RAD } from './scene';
 import { goodTowns } from './good';
-import { Aim, Back, Close, Down, Glass, Play, PLACES } from './icons';
+import { Aim, Back, Close, Down, Glass, Play, PLACES, Star } from './icons';
 import { centreLine, opening, outline, shadow, type Step } from './path';
 import { fold, type Atlas, type Place } from './places';
+import { app, tell, useMine } from './shell';
 import { loadSkies, type Skies } from './skies';
 import { standsAround, standsOf, type Kind, type Stand } from './stands';
 import { Strip, type Card } from './strip';
@@ -251,6 +252,7 @@ export function Where({
   const world = useRef<LngLatBoundsLike | null>(null);
   const [near, setNear] = useState(false);
   const [query, setQuery] = useState('');
+  const mine = useMine(eclipse.date);
   const [hits, setHits] = useState<Hit[] | null>(null);
   const [note, setNote] = useState('');
   const title = useRef<HTMLHeadingElement>(null);
@@ -686,9 +688,12 @@ export function Where({
             <Down />
           </button>
           {!town && !near && (
-            <button class="how" onClick={over ? onNext : onIntro}>
-              {!over && <Play />}
-              {over ? L.past.next(shortDay(next)) : L.intro.name}
+            <button
+              class="how"
+              onClick={over ? onNext : mine ? () => tell({ do: 'open', date: eclipse.date }) : onIntro}
+            >
+              {!over && (mine ? <Star /> : <Play />)}
+              {over ? L.past.next(shortDay(next)) : mine ? L.mine : L.intro.name}
             </button>
           )}
         </header>
@@ -751,7 +756,7 @@ export function Where({
         {!near && !query && !!cards.length && (
           <Strip
             title={town ? L.free : over ? L.past.seats : L.seats}
-            aside={!town ? <Tongues /> : skies && !over && outlook(skies.clear(town.lat, town.lon))}
+            aside={!town ? !app && <Tongues /> : skies && !over && outlook(skies.clear(town.lat, town.lon))}
             word={word}
             cards={cards}
             on={on}

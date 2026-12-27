@@ -382,5 +382,46 @@ await visit('no line, then a line again: the answer comes by itself', phone, asy
   await p.context().setOffline(false);
   await p.waitForFunction(() => /You’ll see it/.test(document.querySelector('.sheet h1')?.textContent ?? ''));
 });
+await visit(
+  'inside the iPhone app: the star keeps the spot, the map leads back to it, links are for anybody',
+  phone,
+  async (p) => {
+    // What the app answers with, as far as the pages can tell.
+    await p.addInitScript(() => {
+      const said: { do: string; date: string; lat: number; lon: number }[] = [];
+      const postMessage = async (what: (typeof said)[number]) => {
+        said.push(what);
+        if (what.do !== 'mine') return;
+        window.mine = { [what.date]: { lat: what.lat, lon: what.lon } };
+        dispatchEvent(new Event('mine'));
+      };
+      Object.assign(window, { said, webkit: { messageHandlers: { app: { postMessage } } } });
+      Object.assign(navigator, {
+        share: async (what: object) => said.push({ do: 'share', ...what } as never),
+      });
+    });
+    const said = () => p.evaluate(() => (window as unknown as { said: Record<string, unknown>[] }).said);
+    await p.goto(`${home}#2027-08-02/36.71950,-4.40720/Playa%20de%20La%20Malagueta`);
+    await p.reload();
+    await answered(p);
+    const star = p.getByRole('button', { name: 'My spot' });
+    assert.equal(await star.getAttribute('aria-pressed'), 'false');
+    await star.tap();
+    await p.waitForSelector('.share[aria-pressed="true"]');
+    const [kept] = await said();
+    assert.deepEqual(
+      [kept.do, kept.date, kept.zone, kept.says, kept.whole],
+      ['mine', '2027-08-02', 'Europe/Madrid', 'You’ll see it.', true],
+    );
+    assert.match(`${kept.place}`, /^Playa de La Malagueta, Málaga, /);
+    await p.getByRole('button', { name: 'Share' }).tap();
+    assert.match(`${(await said()).at(-1)!.url}`, /^https:\/\/eclipsespot\.com\/#2027-08-02\/36\.7/);
+    await p.locator('.leave').tap();
+    await p.locator('.back').tap();
+    await p.locator('.how', { hasText: 'My spot' }).tap();
+    assert.deepEqual((await said()).at(-1), { do: 'open', date: '2027-08-02' });
+    assert.equal(await p.locator('.tongues').count(), 0);
+  },
+);
 await browser.close();
 process.exit(failed ? 1 : 0);

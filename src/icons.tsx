@@ -32,6 +32,7 @@ export const Pause = icon('M8.5 5.5v13M15.5 5.5v13');
 export const Back = icon('M14.5 5 7.5 12l7 7');
 export const Way = icon('M20.5 3.5 3.5 10.5l7.2 2.8 2.8 7.2Z');
 export const Share = icon('M12 15V3.5M7.5 8 12 3.5 16.5 8M5 12.5V20h14v-7.5');
+export const Star = icon('m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8Z');
 export const Home = icon('M3 11.5 12 4l9 7.5M6 10v10h12V10M10.5 20v-5h3v5');
 export const Globe = () => (
   <Icon>

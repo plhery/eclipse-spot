@@ -1,0 +1,65 @@
+{
+ "sourceLanguage": "en",
+ "strings": {
+  "NSLocationWhenInUseUsageDescription": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "To show what the Sun does where you stand."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Para mostrar qué hace el Sol donde estás."
+     }
+    },
+    "es-419": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Para mostrar qué hace el Sol donde estás."
+     }
+    },
+    "es-AR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Para mostrar qué hace el Sol donde estás."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Para mostrar o que o Sol faz onde você está."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pour montrer ce que fait le Soleil là où vous êtes."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Um zu zeigen, was die Sonne an deinem Standort macht."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Per mostrare cosa fa il Sole nel punto in cui ti trovi."
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "لإظهار ما تفعله الشمس حيث تقف."
+     }
+    }
+   }
+  }
+ },
+ "version": "1.0"
+}

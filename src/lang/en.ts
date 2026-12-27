@@ -64,6 +64,8 @@ export const en = {
   move: (far: string) => (far ? `Move me ${far}` : 'Move me'),
   there: 'Take me there',
   away: (town: string, far: string) => `Take me to ${town}, ${far}`,
+  /** The one somebody has chosen, in the app. */
+  mine: 'My spot',
   share: 'Share this spot',
   copied: 'Copied',
   /** After the time, for somebody reading it elsewhere. */

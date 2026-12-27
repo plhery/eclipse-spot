@@ -3,11 +3,12 @@ import { entry, event } from './calendar';
 import { count } from './count';
 import { localEclipse, nextAt, type Coming } from './eclipse';
 import { km } from './geo';
-import { Back, Close, Glasses, Home, Minus, Plus, Share, Sun, Way } from './icons';
+import { Back, Close, Glasses, Home, Minus, Plus, Share, Star, Sun, Way } from './icons';
 import { L, rtl } from './lang';
 import { visit } from './looked';
 import { housesAt } from './mapped';
 import type { Atlas, Place } from './places';
+import { app, link, tell, useMine } from './shell';
 import { loadSkies } from './skies';
 import { Stage, type Told } from './stage';
 import { inSpain, WORLD } from './tiles';
@@ -17,6 +18,7 @@ import {
   always,
   apart,
   clock,
+  clocks,
   country,
   distance,
   glasses,
@@ -79,6 +81,7 @@ export function Spot({
     [told?.over, told?.lat, told?.lon],
   );
   const [sent, setSent] = useState(false);
+  const mine = useMine(eclipse.date);
 
   /** A hotel is itself for a few steps, then a place to be near to, then forgotten. */
   const called = (strayed: number) =>
@@ -159,7 +162,15 @@ export function Spot({
     else if (told?.act === 'stand' && told.stand) onSpot(told.stand);
     else if (told?.act === 'map') onBack();
     else if (told?.act === 'away' && told.out) onTown(told.out.place);
-    else sure.current?.showModal();
+    else ready();
+  };
+  /** An app has its own page for it, and keeps the spot. */
+  const ready = () => {
+    if (!app) return sure.current?.showModal();
+    const { lat, lon } = here.current!;
+    const { big: says, whole } = told!;
+    const spot = { date: eclipse.date, lat, lon, name, place: place(), zone: clocks(zone) };
+    tell({ do: 'mine', ...spot, says, whole });
   };
   const place = () => [...new Set([name, ...town, country(told!.town.country)])].map(apart).join(L.comma);
   /** The answer, read somewhere else, by somebody who has never seen this page. */
@@ -170,7 +181,7 @@ export function Spot({
   const share = async () => {
     count('share');
     onMove(here.current!);
-    const url = location.href;
+    const url = link();
     const text = `${rtl ? '\u200f' : ''}${place()}${L.comma}${shortDay(eclipse.date)}. ${answer()}`;
     if (navigator.share && matchMedia('(pointer: coarse)').matches)
       try {
@@ -242,6 +253,16 @@ export function Spot({
             {(town.length ? L.comma : '') + shortDay(eclipse.date)}
           </small>
         </p>
+        {app && told && !told.over && told.act !== 'wait' && (
+          <button
+            class="share"
+            onClick={ready}
+            aria-label={L.mine}
+            aria-pressed={!!mine && km(mine.lat, mine.lon, told.lat, told.lon) < 0.012}
+          >
+            <Star />
+          </button>
+        )}
         <button class="share" onClick={share} disabled={!told} aria-label={L.share}>
           {sent ? L.copied : <Share />}
         </button>
@@ -346,19 +367,21 @@ export function Spot({
                 <a href={way()} target="_blank" rel="noopener" onClick={() => count('directions')}>
                   {L.way}
                 </a>
-                <a
-                  {...entry({
-                    title: event(local, zone),
-                    from: told.day.from,
-                    to: told.day.to,
-                    where: place(),
-                    text: answer(),
-                    link: location.href,
-                  })}
-                  onClick={() => count('calendar')}
-                >
-                  {L.calendar}
-                </a>
+                {!app && (
+                  <a
+                    {...entry({
+                      title: event(local, zone),
+                      from: told.day.from,
+                      to: told.day.to,
+                      where: place(),
+                      text: answer(),
+                      link: link(),
+                    })}
+                    onClick={() => count('calendar')}
+                  >
+                    {L.calendar}
+                  </a>
+                )}
               </div>
             </li>
             <li>
@@ -378,7 +401,7 @@ export function Spot({
             {L.privacy}
           </a>
         </p>
-        <Tongues />
+        {!app && <Tongues />}
       </dialog>
     </main>
   );

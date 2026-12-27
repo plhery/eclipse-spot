@@ -103,11 +103,13 @@ const CLOCKS: Record<string, string> = {
   'Asia/Almaty': 'Etc/GMT-5',
   'Asia/Qostanay': 'Etc/GMT-5',
 };
+/** The zone whose clocks are right there that day. */
+export const clocks = (zone: string) => CLOCKS[zone] ?? zone;
 export const clock = (when: number, zone: string) =>
   new Intl.DateTimeFormat('en-GB', {
     hour: '2-digit',
     minute: '2-digit',
-    timeZone: CLOCKS[zone] ?? zone,
+    timeZone: clocks(zone),
   }).format(when);
 
 const american = () => code === 'en' && /^en-(US|LR)$/.test(navigator.language);
