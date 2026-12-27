@@ -3,6 +3,7 @@
 // Not part of `npm test`: it needs a browser and a running site. Keep it off the public address, it would be counted.
 import assert from 'node:assert/strict';
 import { chromium, webkit, type BrowserContextOptions, type Page } from 'playwright';
+import sharp from 'sharp';
 
 const home = process.argv[2] ?? 'http://localhost:4180/';
 const safari = process.argv[3] === 'safari';
@@ -128,6 +129,25 @@ for (const path of ['#2027-08-02/36.71711,-4.40964/Playa%20de%20La%20Malagueta',
     },
     path,
   );
+await visit('a tap in the desert goes closer, and the path stays in sight', phone, async (p) => {
+  /** How much of the picture has the dark violet of the path, in thousandths. */
+  const violet = async () => {
+    const { data } = await sharp(await p.screenshot())
+      .removeAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    let n = 0;
+    for (let i = 0; i < data.length; i += 3)
+      if (data[i] > 50 && data[i] < 125 && data[i + 1] < data[i] && data[i + 2] > data[i] + 28) n++;
+    return Math.round((n / data.length) * 3000);
+  };
+  await p.waitForTimeout(1500);
+  const was = await p.screenshot();
+  await p.touchscreen.tap(100, 540);
+  await p.waitForTimeout(5000);
+  assert.ok(!was.equals(await p.screenshot()), 'nothing moved');
+  assert.ok((await violet()) > 8, `only ${await violet()} thousandths of the path`);
+});
 await visit('another eclipse: the keyboard stays with the date', wide, async (p) => {
   await p.locator('.date').focus();
   await p.keyboard.press('Enter');

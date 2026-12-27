@@ -14,7 +14,7 @@ import { mapped } from './mapped';
 import { RAD } from './scene';
 import { goodTowns } from './good';
 import { Aim, Back, Close, Down, Glass, Play, PLACES, Star } from './icons';
-import { centreLine, opening, outline, shadow, type Step } from './path';
+import { centreLine, opening, outline, shadow, toTheDark, type Step } from './path';
 import { fold, type Atlas, type Place } from './places';
 import { app, tell, useMine } from './shell';
 import { loadSkies, type Skies } from './skies';
@@ -382,8 +382,24 @@ export function Where({
       setNear(m.getZoom() >= CLOSE);
       // By keyboard the arrows move the map, and Enter is a tap in the middle of it.
       const point = ({ lat, lng }: { lat: number; lng: number }) => {
-        if (m.getZoom() >= CLOSE) act.current.onGo({ lat, lon: turn(lng) });
-        else m.flyTo({ center: [lng, lat], zoom: Math.min(14.5, m.getZoom() + 4) });
+        const now = m.getZoom();
+        if (now >= CLOSE) return act.current.onGo({ lat, lon: turn(lng) });
+        const zoom = Math.min(14.5, now + 4);
+        // In the middle of a desert nobody knows where they are: the path stays in sight, if that is closer at all.
+        const dark =
+          pathMargin(eclipse, lat, turn(lng)) > 0 ? null : toTheDark(eclipse, line, lat, turn(lng));
+        const both =
+          dark &&
+          m.cameraForBounds(
+            around([
+              { lat, lon: lng },
+              { lat: dark.lat, lon: lng + turn(dark.lon - lng) },
+            ]),
+            { padding: room() },
+          );
+        if (both?.zoom && both.zoom > now + 1)
+          m.flyTo({ center: both.center, zoom: Math.min(zoom, both.zoom) });
+        else m.flyTo({ center: [lng, lat], zoom });
       };
       m.getCanvas().addEventListener('keydown', (e) => e.key === 'Enter' && point(m.getCenter()));
       m.on('click', (e: MapMouseEvent) => {
