@@ -17,6 +17,7 @@ npm install
 npm run dev     # the server on 4180, Vite in front of it
 npm test
 node tests/visit.ts # a visitor by keyboard, one by phone, in Chrome, on the site on 4180
+node tests/visit.ts http://localhost:4180/ safari # the same as an iPhone sees it
 npm run build
 npm start       # serves dist/ and the squares on 4180
 ```

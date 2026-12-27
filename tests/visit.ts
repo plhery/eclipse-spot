@@ -5,9 +5,8 @@ import assert from 'node:assert/strict';
 import { chromium, webkit, type BrowserContextOptions, type Page } from 'playwright';
 
 const home = process.argv[2] ?? 'http://localhost:4180/';
-const browser = await (process.argv[3] === 'safari'
-  ? webkit.launch()
-  : chromium.launch({ channel: 'chrome' }));
+const safari = process.argv[3] === 'safari';
+const browser = await (safari ? webkit.launch() : chromium.launch({ channel: 'chrome' }));
 let failed = 0;
 async function visit(
   what: string,
@@ -86,7 +85,9 @@ await visit(
     const gone = () => p.waitForSelector('.intro', { state: 'detached' });
     await p.keyboard.press('Escape');
     await gone();
-    await p.getByRole('button', { name: 'How it works' }).click();
+    // With the keyboard: a click leaves no button chosen in Safari.
+    await p.getByRole('button', { name: 'How it works' }).focus();
+    await p.keyboard.press('Enter');
     await p.locator('.intro .close').click();
     await gone();
     await until(p, /^button\.how/);
@@ -193,10 +194,13 @@ await visit(
       await p.keyboard.press('Tab');
       assert.equal(await p.evaluate(() => !!document.activeElement?.closest('.where')), false);
     }
-    const { nodes } = await (await p.context().newCDPSession(p)).send('Accessibility.getFullAXTree');
-    const heard = nodes.filter((n) => !n.ignored).map((n) => n.role?.value);
-    assert.equal(heard.filter((role) => role === 'main').length, 1);
-    assert.equal(heard.filter((role) => role === 'heading').length, 1);
+    // Only Chrome tells what a screen reader is given.
+    if (!safari) {
+      const { nodes } = await (await p.context().newCDPSession(p)).send('Accessibility.getFullAXTree');
+      const heard = nodes.filter((n) => !n.ignored).map((n) => n.role?.value);
+      assert.equal(heard.filter((role) => role === 'main').length, 1);
+      assert.equal(heard.filter((role) => role === 'heading').length, 1);
+    }
     await p.keyboard.press('Escape');
     await until(p, new RegExp(`^button\\.on ${name}`));
   },
@@ -206,6 +210,11 @@ await visit(
   phone,
   async (p) => {
     await answered(p);
+    // The sky ends where the time begins, and the ground where the page does.
+    const [sky, time, ground] = await Promise.all(
+      ['.spot > canvas', '.time', '.floor'].map(async (c) => (await p.locator(c).first().boundingBox())!),
+    );
+    assert.ok(Math.abs(sky.y + sky.height - time.y) < 1 && Math.abs(ground.y + ground.height - 844) < 1);
     assert.match((await p.locator('.do a').getAttribute('href'))!, /destination=36\.717\d+%2C-4\.409\d+$/);
     await p.locator('.main').tap();
     const day = p.locator('dialog[open] a[download]');
