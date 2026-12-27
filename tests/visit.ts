@@ -394,9 +394,11 @@ await visit(
 await visit('a map that lost its line gets the rest of itself later', phone, async (p) => {
   const tiles: string[] = [];
   p.on('response', (r) => r.ok() && /openfreemap.*\.pbf/.test(r.url()) && tiles.push(r.url()));
+  await p.touchscreen.tap(200, 450);
+  await p.waitForTimeout(2500);
   await p.context().setOffline(true);
-  // Closer, where nothing has been fetched yet.
-  await p.touchscreen.tap(170, 350);
+  // Closer still, where nothing has been fetched yet.
+  await p.touchscreen.tap(200, 450);
   await p.waitForTimeout(3000);
   const before = tiles.length;
   await p.context().setOffline(false);
