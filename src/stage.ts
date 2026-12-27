@@ -44,6 +44,8 @@ export type Told = Said & {
   stand: Awaited<ReturnType<typeof standNear>>;
   /** Whether it is the map that shows, not the ground. */
   far: boolean;
+  /** Whether anything of the ground itself shows. */
+  near: boolean;
   /** Whether north is up, and not the Sun. */
   north: boolean;
   /** Whether the answer waits because of a crowd. */
@@ -379,6 +381,7 @@ export class Stage {
         out: this.out ?? null,
         stand: this.stand,
         far: ground < 0.5,
+        near: ground > 0,
         north,
         busy: known === 'queue' && told.act === 'wait',
         whole: came === 'yes',
@@ -583,7 +586,9 @@ export class Stage {
         const by = { ArrowUp: [0, 1], ArrowDown: [0, -1], ArrowLeft: [1, 0], ArrowRight: [-1, 0] }[e.key];
         if (by) {
           e.preventDefault();
-          this.slide(by[0] * this.zoom, by[1] * this.zoom);
+          // A metre, or as little as one can see.
+          const far = Math.max(8, this.zoom);
+          this.slide(by[0] * far, by[1] * far);
         } else if ('+=-'.includes(e.key)) this.zoomBy(e.key === '-' ? 0.8 : 1.25);
       },
       { signal },

@@ -318,9 +318,8 @@ export function Spot({
         <h1>{told ? tight(told.big) : L.looking}</h1>
         <p>{told && tight(told.line)}</p>
         <a class="by" href="about.html" target="_blank">
-          {told?.far
-            ? '© OpenMapTiles, OpenStreetMap'
-            : `${told ? photoBy(told.lat, told.lon) : ''}© OpenStreetMap, Overture`}
+          {told?.near && photoBy(told.lat, told.lon)}
+          {told?.far ? '© OpenMapTiles, OpenStreetMap' : '© OpenStreetMap, Overture'}
         </a>
         <div class="do">
           <button class="main" onClick={act} disabled={!told || told.act === 'wait'}>

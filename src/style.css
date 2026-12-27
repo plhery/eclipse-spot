@@ -249,6 +249,19 @@ bdi {
   /* The land of the map, until that comes. */
   background: #f6ecd6;
 }
+.chart[data-none]::after {
+  content: attr(data-none);
+  position: absolute;
+  inset-block-start: 50px;
+  inset-inline-start: 17px;
+  max-width: min(200px, calc(50% - 40px));
+  color: var(--soft);
+  font:
+    600 14px/1.2 'Familjen Grotesk Variable',
+    'Readex Pro Variable',
+    sans-serif;
+  text-wrap: balance;
+}
 .floor {
   z-index: 0;
 }

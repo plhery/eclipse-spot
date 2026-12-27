@@ -37,7 +37,7 @@ describe('where we have no map of houses and trees', () => {
     for (const answer of [{}, { thing: hill }]) {
       const { big, line, act } = tell(answer, 'hills');
       expect(big).toBe('It goes dark here.');
-      expect(line).toMatch(/^Dark for about .* No heights for houses and trees here yet\.$/);
+      expect(line).toMatch(/^Dark for about .* We don’t know yet how tall houses and trees are here\.$/);
       expect(act).toBe('sure');
     }
     const { big } = tell({}, 'hills', { ...estepona, kind: 'ring' }, ring);

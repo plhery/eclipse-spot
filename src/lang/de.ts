@@ -133,7 +133,7 @@ export const de: Lang = {
   low: ['Die Sonne steht hier zu tief.', 'Sie steht genau am Horizont'],
   sits: 'Die Sonne steht genau am Horizont',
   gets: (ring) => (ring ? 'Hier gibt es den Ring.' : 'Hier wird es dunkel.'),
-  hills: 'Wie hoch Häuser und Bäume hier sind, wissen wir noch nicht.',
+  hills: 'Die Höhe von Häusern und Bäumen fehlt hier noch.',
   edge: 'Genau am Rand.',
   brief: (ring) =>
     ring

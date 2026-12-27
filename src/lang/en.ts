@@ -156,7 +156,7 @@ export const en = {
   low: ['The Sun is too low here.', 'It’s right on the horizon'],
   sits: 'The Sun is right on the horizon',
   gets: (ring: boolean) => (ring ? 'You get the ring here.' : 'It goes dark here.'),
-  hills: 'No heights for houses and trees here yet.',
+  hills: 'We don’t know yet how tall houses and trees are here.',
   edge: 'Right on the edge.',
   brief: (ring: boolean) => `The ${ring ? 'ring' : 'dark'} lasts under a minute here, if it comes at all.`,
   busy: 'It’s busy. Hold on…',

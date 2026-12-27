@@ -3,6 +3,7 @@
 import type { GeoJSONSource, Map as Atlasmap, VectorTileSource } from 'maplibre-gl';
 import { style } from './atlas-style';
 import type { Coming } from './eclipse';
+import { L } from './lang';
 import { centreLine, outline } from './path';
 import { lengthOf } from './tiles';
 
@@ -29,10 +30,11 @@ type Lost = { sourceId?: string; tile?: { tileID: { canonical: { x: number; y: n
 /** What a hiccup of the line cost a map is asked for again: by itself it never is. */
 export function patient(map: Atlasmap) {
   let lost: Lost[] = [];
-  let [wait, late] = [0, 2000];
+  let [wait, late, asked] = [0, 2000, 0];
   const ask = () => {
     clearTimeout(wait);
     wait = 0;
+    asked = performance.now();
     const all = lost;
     lost = [];
     for (const { sourceId, tile } of all) {
@@ -53,8 +55,10 @@ export function patient(map: Atlasmap) {
     if (!sourceId) return;
     lost.push({ sourceId, tile });
     if (wait || navigator.onLine === false) return;
+    // Good for a minute, and lost again: not the same trouble. Else less and less often, as nobody owes us a map.
+    if (performance.now() - asked > 60e3) late = 2000;
     wait = window.setTimeout(ask, late);
-    late = Math.min(late * 2, 30000);
+    late = Math.min(late * 2, 300e3);
   });
   addEventListener('online', back);
   map.on('remove', () => {
@@ -72,6 +76,9 @@ export class Chart {
   private map: Atlasmap | null = null;
   private asked = false;
   private over = false;
+  private wait = 0;
+  /** Some of it is there. */
+  private came = false;
   ready = false;
   constructor(
     private readonly box: HTMLElement,
@@ -95,6 +102,12 @@ export class Chart {
           maxZoom: 21,
         }));
         patient(map);
+        const came = map.on('sourcedata', (e) => {
+          if (e.sourceId !== 'map' || !e.tile) return;
+          came.unsubscribe();
+          this.came = true;
+          delete this.box.dataset.none;
+        });
         map.once('style.load', () => {
           const shape = outline(this.eclipse, centreLine(this.eclipse));
           (map.getSource('path') as GeoJSONSource).setData({
@@ -112,6 +125,8 @@ export class Chart {
   }
   /** Puts a place under the pin, `up` degrees from north at the top. */
   show(lat: number, lon: number, perMetre: number, up: number, pin: { x: number; y: number }) {
+    // Half a screen of nothing says so.
+    this.wait ||= window.setTimeout(() => this.came || (this.box.dataset.none = L.unmapped), 5000);
     const low = this.box.clientHeight - 2 * pin.y;
     this.map?.jumpTo({
       center: [lon, lat],
@@ -122,6 +137,7 @@ export class Chart {
   }
   destroy() {
     this.over = true;
+    clearTimeout(this.wait);
     this.map?.remove();
   }
 }
