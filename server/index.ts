@@ -227,10 +227,9 @@ createServer(async (req, res) => {
     res.writeHead(200, {
       'content-type': TYPES[extname(path)],
       'content-length': made.length,
-      // Somebody did not answer, or this is another square than the page asked for: good enough for now, and asked
-      // again next time.
-      'cache-control':
-        done && (!x || !search || search === `?${SQUARES}`) ? 'public, max-age=2592000' : 'no-store',
+      // Somebody did not answer, or the page is newer than this server and asked for a corrected square: good enough
+      // for now, and asked again next time.
+      'cache-control': done && !(Number(search.slice(1)) > SQUARES) ? 'public, max-age=2592000' : 'no-store',
     });
     res.end(made);
   } catch (e) {

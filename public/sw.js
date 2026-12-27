@@ -13,7 +13,7 @@ async function keep(name, key, response, page) {
   const cache = await caches.open(name);
   if (page) {
     // Together with its parts, or not at all: without a line it would open empty.
-    // The page asks for them itself, unless an older one was shown.
+    // The page asks for them itself.
     await new Promise((r) => setTimeout(r, 1000));
     const parts = (await response.clone().text()).match(/[^"]*assets\/[^"]+\.(js|css)(?=")/g) ?? [];
     await Promise.all(
@@ -58,15 +58,18 @@ addEventListener('fetch', (e) => {
       const had = await cache.match(key);
       if (had && !page) return had;
       const asked = fetch(request);
-      const kept = asked.then((r) => good(r, land) && keep(name, key, r.clone(), page)).catch(() => {});
+      let over = false;
+      const kept = asked
+        .then((r) => !over && good(r, land) && keep(name, key, r.clone(), page))
+        .catch(() => {});
       coming.set(request.url, kept);
       e.waitUntil(kept.then(() => coming.delete(request.url)));
       // Squares get corrected, and then have another number: one as it was before is better than none.
       const before = land ? (await cache.matchAll(key, { ignoreSearch: true })).at(-1) : had;
       if (!before) return asked;
-      // Nobody waits long for news of what they have, or gets an excuse in its place. News that is late is there
-      // the next time.
-      const late = new Promise((r) => setTimeout(r, 4000));
+      // Nobody waits long for news of what they have, or gets an excuse in its place. A square that is late is there
+      // the next time. A page is not: the towns and the map load later, and nobody would have asked for the new ones.
+      const late = new Promise((r) => setTimeout(r, 4000)).then(() => void (over = page));
       const news = await Promise.race([asked.catch(() => null), late]);
       return news && (land ? good(news, land) : news.status < 500) ? news : before;
     })(),

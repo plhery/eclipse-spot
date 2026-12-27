@@ -91,9 +91,9 @@ it('but the fresh one when there is one, and keeps it with its parts', async () 
   ]);
   expect(await open(none)).toMatchObject({ status: 200 });
 });
-it('waits for nobody long, and has the late one the next time', async () => {
+it('waits for nobody long, and forgets a page that comes too late: nobody asked for its towns and its map', async () => {
   expect(await open(slow())).toBe('old page');
-  expect(await open(none)).toMatchObject({ status: 200 });
+  expect(await open(none)).toBe('old page');
 });
 it('keeps the old page as long as the new one is not whole', async () => {
   Kept.parts = async () => false;
