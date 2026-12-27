@@ -77,8 +77,9 @@ small {
   grid-template-rows: minmax(0, 45%) auto minmax(0, 1fr);
   background: var(--ink);
 }
+/* Safari takes a height of 100% from the whole page, not from the row. */
 .spot > canvas {
-  height: 100%;
+  align-self: stretch;
 }
 @media (max-height: 700px) and (max-width: 640px) {
   .spot:not(.light) {
