@@ -107,7 +107,8 @@ final class Pages: NSObject, WKScriptMessageHandlerWithReply, WKUIDelegate, WKNa
       mine.shown = (what["date"] as? String).flatMap { mine.all[$0] }
     case "where":
       guard let here = await Whereabouts.now() else { return (nil, "No place") }
-      return (["latitude": here.coordinate.latitude, "longitude": here.coordinate.longitude], nil)
+      let (at, accuracy) = (here.coordinate, here.horizontalAccuracy)
+      return (["latitude": at.latitude, "longitude": at.longitude, "accuracy": accuracy], nil)
     case "share":
       let url: Any? = (what["url"] as? String).flatMap(URL.init)
       share([what["text"], url].compactMap(\.self))

@@ -103,11 +103,17 @@ enum Awake {
     var guide = Guide(spot)
     let (steps, begun) = (Steps(), ContinuousClock.now)
     let clock = Task {
-      while !Task.isCancelled { await nap(await Clock.ask() ? 600 : 30) }
+      while !Task.isCancelled {
+        await Clock.ask()
+        await nap(Clock.sure ? 600 : 30)
+      }
     }
     defer {
       // Whatever ends this, nobody is left without a word.
-      if guide.off != nil { say("on!") }
+      if guide.off != nil {
+        say("on!")
+        Bell.back(nil)
+      }
       clock.cancel()
       steps.on = false
       (off, ready) = (nil, false)
@@ -123,8 +129,14 @@ enum Awake {
           now.addingTimeInterval(min(0, here.timestamp.timeIntervalSinceNow)))
       }
       let word = guide.tick(now)
-      if off != guide.off { off = guide.off }
-      if ready != guide.ready(now) { ready.toggle() }
+      if off != guide.off {
+        // A step to the side moves its end by a few milliseconds.
+        if abs((off?.end ?? .distantPast).timeIntervalSince(guide.off?.end ?? .distantPast)) > 1 {
+          Bell.back(guide.off?.end)
+        }
+        off = guide.off
+      }
+      if ready != (Clock.sure && guide.ready(now)) { ready.toggle() }
       if guide.awake(now) != Awake.by.contains("today") { Awake.by.formSymmetricDifference(["today"]) }
       if let word { say(word == .off ? "off!" : "on!") }
       // Opened late, and perhaps further along the path: only once one knows where, or cannot find out.

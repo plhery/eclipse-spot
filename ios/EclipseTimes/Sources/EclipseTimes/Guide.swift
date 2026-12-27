@@ -43,10 +43,14 @@ public struct Guide: Sendable {
   public func looks(_ now: Date) -> Bool {
     now > (local ?? spot).start.addingTimeInterval(-1800) || abs(now.timeIntervalSince(seen)) > 300
   }
-  /// Whether one can count on it: where the phone is they will come off, or are off already, and it stays awake until then.
+  /// Whether one can count on it: where the phone is they will come off, or are off already, it knows where that is, and it
+  /// stays awake until then.
   public func ready(_ now: Date) -> Bool {
     if off != nil { return true }
-    guard awake(now), let next = local.flatMap(Glasses.off) else { return false }
+    guard awake(now), let local, let next = Glasses.off(local) else { return false }
+    // It has a minute to find the phone when it begins to look all the time.
+    let late = now > local.start.addingTimeInterval(-1740)
+    guard abs(now.timeIntervalSince(seen)) < (late ? 60 : 360) else { return false }
     return next.duration >= Self.least && now < next.end.addingTimeInterval(-Self.least)
   }
   /// The screen stays on from ten minutes before the dark: a phone that sleeps says nothing.

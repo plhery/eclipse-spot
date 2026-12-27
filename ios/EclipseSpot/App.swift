@@ -16,7 +16,7 @@ struct EclipseSpotApp: App {
         .dark(mine.today)
         .sheet(item: $mine.shown) { SpotSheet(spot: $0, mine: mine) }
         // While there is a line: on the day there may be none.
-        .task(id: phase) { if phase == .active { await Clock.ask() } }
+        .task(id: phase) { if phase == .active { await mine.ask() } }
         .task(id: mine.next) {
           guard let spot = mine.next, let eclipse = spot.eclipse else { return }
           await mine.today.go(eclipse, eclipse.local(spot.at))

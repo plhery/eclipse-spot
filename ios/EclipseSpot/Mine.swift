@@ -17,7 +17,13 @@ import WidgetKit
   }
   /// The one whose day comes first. Until it is over everywhere: the phone may be further along the path than the spot.
   var next: Spot? {
-    all.values.filter { $0.eclipse?.isAhead(Clock.now) == true }.min { $0.date < $1.date }
+    _ = asked
+    return all.values.filter { $0.eclipse?.isAhead(Clock.now) == true }.min { $0.date < $1.date }
+  }
+  /// How often it has learned what time it is: another eclipse may be the next one then.
+  private var asked = 0
+  func ask() async {
+    if await Clock.ask() { asked += 1 }
   }
   /// What happens there then, wherever in the app one is.
   let today = Today()

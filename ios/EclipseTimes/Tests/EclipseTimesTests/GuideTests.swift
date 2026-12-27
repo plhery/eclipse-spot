@@ -142,8 +142,13 @@ private func between(_ a: Place, _ b: Place, _ share: Double) -> Place {
     }
     #expect(!guide.awake(there.end.addingTimeInterval(20)))
     // It promises to tell only while it is awake for it.
+    guide.saw(own, own.start.addingTimeInterval(-701))
     #expect(!guide.ready(own.start.addingTimeInterval(-700)))
+    guide.saw(own, own.start.addingTimeInterval(-1))
     #expect(guide.ready(own.start) && !guide.ready(own.end))
+    // And only as long as it knows where the phone is.
+    guide.saw(own, own.start.addingTimeInterval(-400))
+    #expect(guide.ready(own.start.addingTimeInterval(-350)) && !guide.ready(own.start.addingTimeInterval(-330)))
   }
   /// In and out of the path, no signal, a clock that jumps ahead: never off in the light, and never left without a word.
   @Test func whateverHappens() {

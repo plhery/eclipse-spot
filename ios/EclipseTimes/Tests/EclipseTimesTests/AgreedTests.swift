@@ -17,9 +17,7 @@ import Testing
   @Test(arguments: [3600.0, -3600, 60, -60]) func oneSetByHandSinceIsNot(by: Double) {
     #expect(!Agreed(time: then, running: 72_000).holds(then + 2 * day + by, running: 72_000 + 2 * day))
   }
-  @Test func aPhoneThatWasOffIsBelieved() {
-    let agreed = Agreed(time: then, running: 50_000)
-    #expect(agreed.holds(then + 2 * day, running: 60))
-    #expect(!agreed.holds(then + 40 * day, running: 60))
+  @Test(arguments: [60.0, 90_000]) func aPhoneThatWasOffHasToAskAgain(running: Double) {
+    #expect(!Agreed(time: then, running: 50_000).holds(then + 2 * day, running: running))
   }
 }

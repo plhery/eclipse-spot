@@ -26,7 +26,7 @@ enum Bell {
       let when = local.start.addingTimeInterval(-before)
       guard when > Clock.now else { continue }
       let looks = AlarmAttributes<Nothing>(
-        presentation: AlarmPresentation(alert: alert(local, before)), tintColor: Look.sun)
+        presentation: AlarmPresentation(alert: alert(title(local, before))), tintColor: Look.sun)
       let alarm = try? await AlarmManager.shared.schedule(
         id: id(spot, before),
         configuration: .alarm(schedule: .fixed(when.addingTimeInterval(-Clock.ahead)), attributes: looks))
@@ -40,14 +40,35 @@ enum Bell {
     UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [spot.date])
   }
 
-  private static func alert(_ local: Local, _ before: TimeInterval) -> AlarmPresentation.Alert {
+  /// Always the same one.
+  private static let over = UUID(uuidString: "0B5E55ED-5CA1-4AB1-8E0F-20270802A000")!
+  private static var setting: Task<Void, Never>?
+  /// Whatever becomes of the app while the glasses are off, as when somebody opens the camera: a second after it should
+  /// have said that they have to be on again, the phone itself does. Only one that lets it ring: nobody is asked in the
+  /// dark. Nothing once it has been said.
+  static func back(_ until: Date?) {
+    let before = setting
+    setting = Task {
+      // One after the other: this phone sets them when it likes.
+      await before?.value
+      try? AlarmManager.shared.cancel(id: over)
+      guard let until, AlarmManager.shared.authorizationState == .authorized else { return }
+      let looks = AlarmAttributes<Nothing>(presentation: AlarmPresentation(alert: alert("on!")), tintColor: Look.sun)
+      _ = try? await AlarmManager.shared.schedule(
+        id: over,
+        configuration: .alarm(schedule: .fixed(until.addingTimeInterval(1 - Clock.ahead)), attributes: looks))
+    }
+  }
+
+  private static func title(_ local: Local, _ before: TimeInterval) -> LocalizedStringResource {
     let time = Duration.seconds(before).formatted(.units(allowed: [.minutes], width: .wide).locale(.site))
-    let title: LocalizedStringResource =
-      switch local.kind {
-      case .total where !local.edge: "soon.dark \(time)"
-      case .ring where !local.edge: "soon.ring \(time)"
-      default: "soon.most \(time)"
-      }
+    return switch local.kind {
+    case .total where !local.edge: "soon.dark \(time)"
+    case .ring where !local.edge: "soon.ring \(time)"
+    default: "soon.most \(time)"
+    }
+  }
+  private static func alert(_ title: LocalizedStringResource) -> AlarmPresentation.Alert {
     if #available(iOS 26.1, *) { return .init(title: title) }
     return .init(title: title, stopButton: AlarmButton(text: "close", textColor: Look.ink, systemImageName: "xmark"))
   }
