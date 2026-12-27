@@ -4,3 +4,7 @@ data/build
 data/raw
 .DS_Store
 .cache
+.build
+.swiftpm
+xcuserdata
+DerivedData
