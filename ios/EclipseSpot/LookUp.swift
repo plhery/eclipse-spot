@@ -15,6 +15,8 @@ struct LookUp: View {
   private let trail: [Bearing]
   private let stops: [Stop]
   private let best: Stop
+  /// Ten minutes before and after it.
+  private let around: [Bearing]
 
   @State private var eyes: Eyes
   /// Somebody has just said that something else is the Sun.
@@ -39,6 +41,7 @@ struct LookUp: View {
     stops = ([local.first] + between + [local.last]).map(stop).filter { $0.sky.altitude > -0.8 }
     let best = stop(local.middle)
     self.best = best
+    around = [-600, 600].map { stop(local.middle.addingTimeInterval($0)).bearing }
     _eyes = State(initialValue: Eyes(towards: best.bearing))
   }
 
@@ -113,7 +116,7 @@ struct LookUp: View {
   private var away: String? {
     guard let metres, metres > 1000 else { return nil }
     return Measurement(value: metres, unit: UnitLength.meters).formatted(
-      .measurement(width: .abbreviated, usage: .road))
+      .measurement(width: .abbreviated, usage: .road).locale(.site))
   }
 
   private var note: some View {
@@ -217,7 +220,11 @@ struct LookUp: View {
     for stop in stops {
       guard let p = gaze.point(stop.bearing) else { continue }
       face(c, stop.sky, p, 9, up(gaze, stop.bearing, p))
-      if stop.when == local.first || stop.when == local.last { time(c, stop.when, p, 9) }
+      if stop.when == local.first || stop.when == local.last, trail.count > 2 {
+        // Past the end of the line.
+        let inner = gaze.point(trail[stop.when == local.first ? 2 : trail.count - 3]) ?? p
+        time(c, stop.when, p, 9, towards: CGVector(dx: p.x - inner.x, dy: p.y - inner.y))
+      }
     }
     if let p = gaze.point(best.bearing), CGRect(origin: .zero, size: size).insetBy(dx: 10, dy: 10).contains(p) {
       // As big as it really is, with room around it: what stands there stays in sight.
@@ -225,7 +232,13 @@ struct LookUp: View {
       let ring = Path(ellipseIn: CGRect(x: p.x - 24, y: p.y - 24, width: 48, height: 48))
       c.stroke(ring, with: .color(Look.ink.opacity(0.35)), lineWidth: 7)
       c.stroke(ring, with: .color(Look.sun), lineWidth: 4)
-      time(c, local.middle, p, 24, big: true)
+      // Beside the line, on the right as long as there is room.
+      let ends = around.compactMap(gaze.point)
+      var beside = CGVector(dx: 0, dy: 1)
+      if ends.count == 2 { beside = CGVector(dx: ends[1].y - ends[0].y, dy: ends[0].x - ends[1].x) }
+      if (beside.dx < 0) != (p.x > size.width - 130) { beside = CGVector(dx: -beside.dx, dy: -beside.dy) }
+      let when = local.kind == .partial || local.edge ? local.middle : local.start
+      time(c, when, p, 24, towards: beside, big: true)
     } else {
       arrow(c, gaze.way(best.bearing), size)
     }
@@ -262,15 +275,18 @@ struct LookUp: View {
     }
   }
 
-  private func time(_ c: GraphicsContext, _ when: Date, _ p: CGPoint, _ r: Double, big: Bool = false) {
+  private func time(_ c: GraphicsContext, _ when: Date, _ p: CGPoint, _ r: Double, towards: CGVector, big: Bool = false)
+  {
     let said = Text(when, format: Date.FormatStyle(date: .omitted, time: .shortened, timeZone: spot.clocks))
       .font(.site(big ? 19 : 15).weight(.bold)).foregroundStyle(Look.ink)
     let text = c.resolve(said)
     let size = text.measure(in: CGSize(width: 200, height: 60))
-    let middle = CGPoint(x: p.x, y: p.y + r + 10 + size.height / 2)
-    let box = CGRect(
-      x: middle.x - size.width / 2 - 9, y: middle.y - size.height / 2 - 3, width: size.width + 18,
-      height: size.height + 6)
+    let (w, h) = (size.width + 18, size.height + 6)
+    let long = max(hypot(towards.dx, towards.dy), 0.001)
+    let (x, y) = (towards.dx / long, towards.dy / long)
+    let far = r + 8 + abs(x) * w / 2 + abs(y) * h / 2
+    let middle = CGPoint(x: p.x + x * far, y: p.y + y * far)
+    let box = CGRect(x: middle.x - w / 2, y: middle.y - h / 2, width: w, height: h)
     c.fill(Path(roundedRect: box, cornerRadius: box.height / 2), with: .color(big ? Look.sun : Look.paper))
     c.draw(text, at: middle)
   }

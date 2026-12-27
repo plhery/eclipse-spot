@@ -37,7 +37,7 @@
     "fr": {
      "stringUnit": {
       "state": "translated",
-      "value": "Regarder autour"
+      "value": "Voir les alentours"
      }
     },
     "de": {
@@ -367,19 +367,19 @@
     "es": {
      "stringUnit": {
       "state": "translated",
-      "value": "Oscuro durante %@"
+      "value": "Oscuridad durante %@"
      }
     },
     "es-419": {
      "stringUnit": {
       "state": "translated",
-      "value": "Oscuro durante %@"
+      "value": "Oscuridad durante %@"
      }
     },
     "es-AR": {
      "stringUnit": {
       "state": "translated",
-      "value": "Oscuro durante %@"
+      "value": "Oscuridad durante %@"
      }
     },
     "pt-BR": {
@@ -869,19 +869,19 @@
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Am Himmel ansehen"
+      "value": "Am Himmel zeigen"
      }
     },
     "it": {
      "stringUnit": {
       "state": "translated",
-      "value": "Guardala nel cielo"
+      "value": "Mostra nel cielo"
      }
     },
     "ar": {
      "stringUnit": {
       "state": "translated",
-      "value": "شاهده في السماء"
+      "value": "موقعه في السماء"
      }
     }
    }
@@ -951,7 +951,7 @@
     "en": {
      "stringUnit": {
       "state": "translated",
-      "value": "Most of it covered"
+      "value": "At its most"
      }
     },
     "es": {
@@ -1010,25 +1010,25 @@
     "en": {
      "stringUnit": {
       "state": "translated",
-      "value": "Don’t look at the Sun, not past the phone either."
+      "value": "Don’t look at the Sun, not even past your phone."
      }
     },
     "es": {
      "stringUnit": {
       "state": "translated",
-      "value": "No mires al Sol, tampoco por un lado del teléfono."
+      "value": "No mires al Sol, ni siquiera por encima del teléfono."
      }
     },
     "es-419": {
      "stringUnit": {
       "state": "translated",
-      "value": "No mires al Sol, tampoco por un lado del teléfono."
+      "value": "No mires al Sol, ni siquiera por encima del teléfono."
      }
     },
     "es-AR": {
      "stringUnit": {
       "state": "translated",
-      "value": "No mires al Sol, tampoco por un lado del teléfono."
+      "value": "No mires al Sol, ni siquiera por encima del teléfono."
      }
     },
     "pt-BR": {
@@ -1099,7 +1099,7 @@
     "fr": {
      "stringUnit": {
       "state": "translated",
-      "value": "Enlevez les lunettes !"
+      "value": "Enlevez les lunettes !"
      }
     },
     "de": {
@@ -1117,7 +1117,7 @@
     "ar": {
      "stringUnit": {
       "state": "translated",
-      "value": "انزع النظارة!"
+      "value": "انزع النظارات!"
      }
     }
    }
@@ -1134,19 +1134,19 @@
     "es": {
      "stringUnit": {
       "state": "translated",
-      "value": "Funciona sin cobertura"
+      "value": "Funciona sin señal"
      }
     },
     "es-419": {
      "stringUnit": {
       "state": "translated",
-      "value": "Funciona sin cobertura"
+      "value": "Funciona sin señal"
      }
     },
     "es-AR": {
      "stringUnit": {
       "state": "translated",
-      "value": "Funciona sin cobertura"
+      "value": "Funciona sin señal"
      }
     },
     "pt-BR": {
@@ -1176,7 +1176,7 @@
     "ar": {
      "stringUnit": {
       "state": "translated",
-      "value": "يعمل بلا إشارة"
+      "value": "يعمل من دون إنترنت"
      }
     }
    }
@@ -1187,55 +1187,55 @@
     "en": {
      "stringUnit": {
       "state": "translated",
-      "value": "Glasses on!"
+      "value": "Time’s up! Glasses back on!"
      }
     },
     "es": {
      "stringUnit": {
       "state": "translated",
-      "value": "¡Gafas puestas!"
+      "value": "¡Atención! ¡Gafas puestas!"
      }
     },
     "es-419": {
      "stringUnit": {
       "state": "translated",
-      "value": "¡Lentes puestos!"
+      "value": "¡Atención! ¡Lentes puestos!"
      }
     },
     "es-AR": {
      "stringUnit": {
       "state": "translated",
-      "value": "¡Anteojos puestos!"
+      "value": "¡Atención! ¡Anteojos puestos!"
      }
     },
     "pt-BR": {
      "stringUnit": {
       "state": "translated",
-      "value": "Coloque os óculos!"
+      "value": "Atenção! Coloque os óculos!"
      }
     },
     "fr": {
      "stringUnit": {
       "state": "translated",
-      "value": "Remettez les lunettes !"
+      "value": "Attention ! Remettez les lunettes !"
      }
     },
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Brille auf!"
+      "value": "Achtung! Brille wieder auf!"
      }
     },
     "it": {
      "stringUnit": {
       "state": "translated",
-      "value": "Rimetti gli occhiali!"
+      "value": "Attenzione! Rimetti gli occhiali!"
      }
     },
     "ar": {
      "stringUnit": {
       "state": "translated",
-      "value": "ضع النظارة!"
+      "value": "انتبه! ارتدِ النظارات!"
      }
     }
    }
@@ -1488,25 +1488,25 @@
     "es": {
      "stringUnit": {
       "state": "translated",
-      "value": "Oscuro en %@"
+      "value": "Oscuridad en %@"
      }
     },
     "es-419": {
      "stringUnit": {
       "state": "translated",
-      "value": "Oscuro en %@"
+      "value": "Oscuridad en %@"
      }
     },
     "es-AR": {
      "stringUnit": {
       "state": "translated",
-      "value": "Oscuro en %@"
+      "value": "Oscuridad en %@"
      }
     },
     "pt-BR": {
      "stringUnit": {
       "state": "translated",
-      "value": "Escuro em %@"
+      "value": "Escurece em %@"
      }
     },
     "fr": {
@@ -1541,7 +1541,7 @@
     "en": {
      "stringUnit": {
       "state": "translated",
-      "value": "At its most in %@"
+      "value": "Eclipse at its most in %@"
      }
     },
     "es": {
@@ -1600,7 +1600,7 @@
     "en": {
      "stringUnit": {
       "state": "translated",
-      "value": "Ring in %@"
+      "value": "Eclipse ring in %@"
      }
     },
     "es": {
@@ -1659,55 +1659,55 @@
     "en": {
      "stringUnit": {
       "state": "translated",
-      "value": "Is the Sun out? Tap it on the screen."
+      "value": "Is the real Sun on the screen? Tap it there."
      }
     },
     "es": {
      "stringUnit": {
       "state": "translated",
-      "value": "¿Se ve el Sol? Tócalo en la pantalla."
+      "value": "¿Aparece el Sol real en la pantalla? Tócalo ahí."
      }
     },
     "es-419": {
      "stringUnit": {
       "state": "translated",
-      "value": "¿Se ve el Sol? Tócalo en la pantalla."
+      "value": "¿Aparece el Sol real en la pantalla? Tócalo ahí."
      }
     },
     "es-AR": {
      "stringUnit": {
       "state": "translated",
-      "value": "¿Se ve el Sol? Tócalo en la pantalla."
+      "value": "¿Aparece el Sol real en la pantalla? Tócalo ahí."
      }
     },
     "pt-BR": {
      "stringUnit": {
       "state": "translated",
-      "value": "O Sol está aparecendo? Toque nele na tela."
+      "value": "O Sol de verdade aparece na tela? Toque nele."
      }
     },
     "fr": {
      "stringUnit": {
       "state": "translated",
-      "value": "Le Soleil est visible ? Touchez-le sur l’écran."
+      "value": "Le vrai Soleil est à l’écran ? Touchez-le."
      }
     },
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Scheint die Sonne? Tippe sie auf dem Bildschirm an."
+      "value": "Ist die echte Sonne auf dem Bildschirm? Tipp sie dort an."
      }
     },
     "it": {
      "stringUnit": {
       "state": "translated",
-      "value": "Si vede il Sole? Toccalo sullo schermo."
+      "value": "Il Sole vero è sullo schermo? Toccalo lì."
      }
     },
     "ar": {
      "stringUnit": {
       "state": "translated",
-      "value": "هل الشمس ظاهرة؟ المسها على الشاشة."
+      "value": "هل تظهر الشمس الحقيقية على الشاشة؟ المسها."
      }
     }
    }

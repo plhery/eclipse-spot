@@ -15,6 +15,17 @@ enum Look {
   }
 }
 
+extension Locale {
+  /// The phone's own, but with the digits the site writes in Arabic too.
+  static let site: Locale = {
+    guard current.language.languageCode == .arabic else { return current }
+    var parts = Components(locale: current)
+    parts.numberingSystem = NumberingSystem("latn")
+    parts.hourCycle = current.hourCycle
+    return Locale(components: parts)
+  }()
+}
+
 extension Font {
   /// Grows with the letters of the phone. Arabic comes out in the phone's own.
   static func site(_ size: CGFloat, _ like: TextStyle = .body) -> Font {
@@ -29,7 +40,9 @@ struct Pill: ButtonStyle {
     configuration.label
       .font(.site(19).weight(.bold))
       .foregroundStyle(Look.ink)
-      .frame(maxWidth: .infinity, minHeight: 54)
+      .multilineTextAlignment(.center)
+      .padding(.horizontal, 10)
+      .frame(maxWidth: .infinity, minHeight: 54, maxHeight: .infinity)
       .background(main ? Look.sun : Look.sand, in: .rect(cornerRadius: 18))
       .opacity(configuration.isPressed ? 0.7 : 1)
   }

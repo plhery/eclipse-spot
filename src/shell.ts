@@ -16,6 +16,8 @@ type Told =
       zone: string;
       /** The answer there: "You'll see it." */
       says: string;
+      /** How long it is dark or a ring there: "1 min 55". */
+      lasts: string;
       /** All its land has come, and the app keeps that: the spot opens without a signal. */
       whole: boolean;
     }

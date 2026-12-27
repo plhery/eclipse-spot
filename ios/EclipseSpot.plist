@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Xcode writes the others itself, but does not know this one yet. Without it no alarm is ever allowed. -->
+	<key>NSAlarmKitUsageDescription</key>
+	<string>To ring 30 and 5 minutes before the best moment, even if your phone is on silent.</string>
+</dict>
+</plist>

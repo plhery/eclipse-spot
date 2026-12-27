@@ -15,6 +15,14 @@ import WidgetKit
   private(set) var rings = Set(Spot.shelf.stringArray(forKey: "rings") ?? []) {
     didSet { Spot.shelf.set(Array(rings), forKey: "rings") }
   }
+  /// The one whose day comes first.
+  var next: Spot? {
+    all.values.compactMap { spot in spot.eclipse.map { (spot, $0.local(spot.at).last) } }
+      .filter { $0.1 > Clock.now }
+      .min { $0.1 < $1.1 }?.0
+  }
+  /// What happens there then, wherever in the app one is.
+  let today = Today()
   /// The one on the screen.
   var shown: Spot?
   /// Where the pages should go next.

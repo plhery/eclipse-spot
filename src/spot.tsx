@@ -24,6 +24,7 @@ import {
   dayAt,
   distance,
   glasses,
+  lasting,
   metres,
   named,
   near,
@@ -174,7 +175,7 @@ export function Spot({
     const { lat, lon } = here.current!;
     const { big: says, whole } = told!;
     const spot = { date: eclipse.date, lat, lon, name, place: place(), zone: clocks(zone) };
-    tell({ do: 'mine', ...spot, says, whole });
+    tell({ do: 'mine', ...spot, says, lasts: lasting(told!.day.local.dark, eclipse), whole });
   };
   const place = () => [...new Set([name, ...town, country(told!.town.country)])].map(apart).join(L.comma);
   /** The answer, read somewhere else, by somebody who has never seen this page. */

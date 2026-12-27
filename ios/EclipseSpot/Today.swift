@@ -29,6 +29,7 @@ enum Clock {
   }
   /// Says it aloud when they may come off, and when they have to be on again.
   func go(_ eclipse: Eclipse, _ spot: Local) async {
+    local = nil
     await sleep(until: spot.first.addingTimeInterval(-1800))
     while !Task.isCancelled, Clock.now < spot.last {
       // A guess is not good enough for taking them off.
@@ -74,8 +75,19 @@ enum Clock {
   }
 }
 
-/// The phone while it is dark: black, for whoever stands beside it.
-struct Dark: View {
+extension View {
+  /// Black all over for as long as the glasses are off, for whoever stands beside it.
+  func dark(_ today: Today) -> some View {
+    overlay {
+      if let here = today.local, let off = Glasses.off(here) {
+        TimelineView(.periodic(from: .now, by: 0.25)) { _ in
+          if Glasses.at(Clock.now, here) == .off { Dark(until: off.end) }
+        }
+      }
+    }
+  }
+}
+private struct Dark: View {
   let until: Date
   var body: some View {
     VStack(spacing: 6) {

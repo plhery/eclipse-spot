@@ -40,6 +40,10 @@ final class Shelf: NSObject, WKURLSchemeHandler {
     let isLand = path.hasPrefix("around/") || path.hasPrefix("hills/")
     if isLand, let had = await land.had(path) { return (Self.response(url, 200, path, had), had) }
     if isLand || path == "find" {
+      #if DEBUG
+        // To try it far from any signal: launch with -nosignal YES
+        if UserDefaults.standard.bool(forKey: "nosignal") { throw URLError(.notConnectedToInternet) }
+      #endif
       var there = URLComponents(url: url, resolvingAgainstBaseURL: false)!
       (there.scheme, there.host) = ("https", Self.server)
       let (data, response) = try await URLSession.shared.data(from: there.url!)

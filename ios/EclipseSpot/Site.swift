@@ -4,10 +4,12 @@ import WebKit
 /// The map and the view from a spot: the site's own pages, from inside the app.
 struct SiteView: UIViewRepresentable {
   let mine: Mine
+  let zoom: Double
 
   func makeCoordinator() -> Pages { Pages(mine) }
   func makeUIView(context: Context) -> WKWebView { context.coordinator.view }
   func updateUIView(_ view: WKWebView, context: Context) {
+    if view.pageZoom != zoom { view.pageZoom = zoom }
     context.coordinator.say(mine.all)
     if let page = mine.wanted { context.coordinator.go(page) }
   }

@@ -32,9 +32,27 @@ execFileSync('find', [
 
 // The Sun's pale crown, for the app's own drawings.
 const { size, data } = streamers(90);
-await sharp(data, { raw: { width: size, height: size, channels: 4 } })
+const crown = await sharp(data, { raw: { width: size, height: size, channels: 4 } })
   .png()
-  .toFile(`${here}Shared/crown.png`);
+  .toBuffer();
+writeFileSync(`${here}Shared/crown.png`, crown);
+
+// The app's own sign: the dark Sun as the head of a pin.
+const wide = 2500;
+await sharp(
+  Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024">
+    <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1D1747"/><stop offset=".6" stop-color="#49306F"/><stop offset="1" stop-color="#F0935A"/>
+    </linearGradient>
+    <path fill="url(#dusk)" d="M0 0h1024v1024H0z"/>
+    <image href="data:image/png;base64,${crown.toString('base64')}" x="${512 - wide / 2}" y="${430 - wide / 2}" width="${wide}" height="${wide}"/>
+    <path d="M293 573A262 262 0 1 1 731 573L512 910Z" fill="#FFF9EE" stroke="#FFF9EE" stroke-width="20" stroke-linejoin="round"/>
+    <circle cx="512" cy="430" r="226" fill="#120D2B"/>
+  </svg>`),
+)
+  .flatten({ background: '#1D1747' })
+  .png({ palette: false })
+  .toFile(`${here}EclipseSpot/Assets.xcassets/AppIcon.appiconset/icon.png`);
 
 /** Apple's name of a language, its words, and those of the app itself. Latin America has its own word for the glasses. */
 const PACKS: [string, Lang, Code][] = [

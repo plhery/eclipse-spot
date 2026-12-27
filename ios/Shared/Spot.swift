@@ -11,6 +11,8 @@ struct Spot: Codable, Identifiable, Hashable {
   let zone: String
   /// The site's answer: "You’ll see it."
   let says: String
+  /// How long it is dark or a ring there, as the site says it: "1 min 55".
+  let lasts: String
   /// All its land is on the phone.
   let whole: Bool
 
@@ -46,6 +48,7 @@ extension Eclipse {
 /// "583 days"
 func said(days: Int) -> String {
   let f = DateComponentsFormatter()
+  f.calendar?.locale = .site
   f.unitsStyle = .full
   f.allowedUnits = [.day]
   return f.string(from: DateComponents(day: days)) ?? "\(days)"

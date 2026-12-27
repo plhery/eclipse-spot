@@ -9,85 +9,102 @@ struct SpotSheet: View {
   @Environment(\.accessibilityReduceMotion) private var still
   /// Through the camera.
   @State private var looking = false
-  @State private var today = Today()
 
   var body: some View {
     if let eclipse = spot.eclipse {
       let local = eclipse.local(spot.at)
       page(eclipse, local)
-        .overlay { dark }
         .overlay(alignment: .topTrailing) { Cross { mine.shown = nil } }
-        .task { await today.go(eclipse, local) }
+        .dark(mine.today)
     }
   }
 
   private func page(_ eclipse: Eclipse, _ local: Local) -> some View {
-    ScrollView {
-      VStack(spacing: 0) {
-        Passing(eclipse: eclipse, at: spot.at, local: local, still: still)
-          .frame(height: 300)
-          .overlay(alignment: .topLeading) { title(local) }
-        VStack(alignment: .leading, spacing: 22) {
-          VStack(alignment: .leading, spacing: 2) {
-            Countdown(to: local, clocks: spot.clocks)
-            TimelineView(.everyMinute) { _ in
-              if Today.during(local, Clock.now) {
-                Label("wear.on", systemImage: "eyeglasses").font(.site(24).weight(.bold))
-              } else {
-                Text(spot.says).font(.site(19).weight(.semibold))
-              }
-            }
-          }
-          VStack(spacing: 14) {
-            ForEach(moments(local), id: \.when) { row($0) }
-            if !Bell.times(local).isEmpty { bell }
-          }
-          .animation(still ? nil : .snappy, value: rings)
-          Text(LocalizedStringKey(keep(local)))
-            .font(.site(17))
-            .fixedSize(horizontal: false, vertical: true)
-          VStack(spacing: 10) {
-            if local.kind != .none {
-              Button("look") { looking = true }.buttonStyle(Pill(main: true))
-            }
-            HStack(spacing: 10) {
-              Button("way") { openURL(directions) }
-              Button("around") {
-                mine.shown = nil
-                mine.wanted = spot.page
-              }
-            }
-            .buttonStyle(Pill())
-            if spot.whole {
-              Label("offline", systemImage: "arrow.down.circle.fill")
-                .font(.site(16).weight(.medium))
-                .padding(.top, 8)
-            }
-            Button("remove") { mine.remove(spot) }
-              .font(.site(16).weight(.semibold))
-              .foregroundStyle(Look.soft)
-              .frame(minHeight: 44)
-          }
+    GeometryReader { room in
+      let (left, right) = (room.safeAreaInsets.leading, room.safeAreaInsets.trailing)
+      ScrollView {
+        VStack(spacing: 0) {
+          picture(eclipse, local)
+            // Lying on its side a phone has little room.
+            .frame(height: min(300, room.size.height * 0.5))
+            .overlay(alignment: .topLeading) { title(local).padding(.leading, left) }
+          words(local)
+            .padding(.leading, left)
+            .padding(.trailing, right)
         }
-        .padding(.horizontal, 22)
-        .padding(.vertical, 24)
       }
+      .scrollBounceBehavior(.basedOnSize)
+      .ignoresSafeArea(edges: .horizontal)
     }
-    .scrollBounceBehavior(.basedOnSize)
     .foregroundStyle(Look.ink)
     .background(Look.paper)
-    .fullScreenCover(isPresented: $looking) { LookUp(spot: spot, eclipse: eclipse, local: local) }
+    .fullScreenCover(isPresented: $looking) {
+      LookUp(spot: spot, eclipse: eclipse, local: local).dark(mine.today)
+    }
     .presentationDragIndicator(.hidden)
     .preferredColorScheme(.light)
   }
 
-  @ViewBuilder private var dark: some View {
-    if let here = today.local, let off = Glasses.off(here) {
-      TimelineView(.periodic(from: .now, by: 0.25)) { _ in
-        if Glasses.at(Clock.now, here) == .off { Dark(until: off.end) }
+  /// On the day itself the Sun as it is right now.
+  private func picture(_ eclipse: Eclipse, _ local: Local) -> some View {
+    TimelineView(.periodic(from: .now, by: 1)) { _ in
+      if Today.during(local, Clock.now) {
+        SkyPicture(eclipse: eclipse, at: spot.at, local: local, second: Clock.now.timeIntervalSince(local.middle))
+      } else {
+        Passing(eclipse: eclipse, at: spot.at, local: local, still: still)
       }
     }
   }
+
+  private func words(_ local: Local) -> some View {
+    VStack(alignment: .leading, spacing: 22) {
+      VStack(alignment: .leading, spacing: 2) {
+        Countdown(to: local, clocks: spot.clocks)
+        TimelineView(.everyMinute) { _ in
+          if Today.during(local, Clock.now) {
+            Label("wear.on", systemImage: "eyeglasses").font(.site(24).weight(.bold))
+          } else {
+            Text(spot.says).font(.site(19).weight(.semibold))
+          }
+        }
+      }
+      VStack(spacing: 14) {
+        let all = moments(local)
+        ForEach(all, id: \.when) { row($0, of: all) }
+        if !Bell.times(local).isEmpty { bell }
+      }
+      .animation(still ? nil : .snappy, value: rings)
+      Label(LocalizedStringKey(keep(local)), systemImage: "eyeglasses")
+        .font(.site(17))
+        .fixedSize(horizontal: false, vertical: true)
+      VStack(spacing: 10) {
+        if local.kind != .none {
+          Button("look") { looking = true }.buttonStyle(Pill(main: true))
+        }
+        HStack(spacing: 10) {
+          Button("way") { openURL(directions) }
+          Button("around") {
+            mine.shown = nil
+            mine.wanted = spot.page
+          }
+        }
+        .buttonStyle(Pill())
+        .fixedSize(horizontal: false, vertical: true)
+        if spot.whole {
+          Label("offline", systemImage: "arrow.down.circle.fill")
+            .font(.site(16).weight(.medium))
+            .padding(.top, 8)
+        }
+        Button("remove") { mine.remove(spot) }
+          .font(.site(16).weight(.semibold))
+          .foregroundStyle(Look.soft)
+          .frame(minHeight: 44)
+      }
+    }
+    .padding(.horizontal, 22)
+    .padding(.vertical, 24)
+  }
+
   private func title(_ local: Local) -> some View {
     VStack(alignment: .leading, spacing: 1) {
       Text(spot.name).font(.site(22, .title2).weight(.bold))
@@ -129,31 +146,29 @@ struct SpotSheet: View {
   }
   private func moments(_ local: Local) -> [Moment] {
     guard local.kind != .none else { return [] }
-    let long = Duration.seconds(local.dark)
-      .formatted(
-        .units(
-          allowed: [.minutes, .seconds], width: .abbreviated, maximumUnitCount: 2, fractionalPart: .hide(rounded: .down)
-        ))
     let most: [Moment] =
       switch local.kind {
       // At its edge nobody is sure of any.
       case .total where !local.edge:
         [
-          Moment(when: local.start, text: Text("dark \(long)"), sign: Glasses.off(local) == nil ? .on : .off),
+          Moment(when: local.start, text: Text("dark \(spot.lasts)"), sign: Glasses.off(local) == nil ? .on : .off),
           Moment(when: local.end, text: Text("light")),
         ]
-      case .ring where !local.edge: [Moment(when: local.start, text: Text("ring \(long)"))]
+      case .ring where !local.edge: [Moment(when: local.start, text: Text("ring \(spot.lasts)"))]
       default: [Moment(when: local.middle, text: Text("most"))]
       }
     let bells = rings ? Bell.times(local).map { Moment(when: $0, text: Text("bell"), sign: .bell) } : []
     let ends = [Moment(when: local.first, text: Text("first")), Moment(when: local.last, text: Text("last"))]
     return (ends + most + bells).sorted { $0.when < $1.when }
   }
-  private func row(_ m: Moment) -> some View {
+  private func row(_ m: Moment, of all: [Moment]) -> some View {
     HStack(spacing: 14) {
-      Text(m.when, format: Date.FormatStyle(date: .omitted, time: .shortened, timeZone: spot.clocks))
-        .font(.site(19).weight(.bold).monospacedDigit())
-        .frame(minWidth: 62, alignment: .leading)
+      // As wide as the widest of them.
+      ZStack(alignment: .leading) {
+        ForEach(all, id: \.when) { clock($0.when).hidden() }
+        clock(m.when)
+      }
+      .fixedSize()
       m.text.font(.site(19).weight(m.sign == .off ? .bold : .medium))
       Spacer(minLength: 0)
       switch m.sign {
@@ -165,6 +180,10 @@ struct SpotSheet: View {
     .font(.system(size: 18, weight: .semibold))
     .foregroundStyle(m.sign == .bell ? Look.soft : Look.ink)
     .accessibilityElement(children: .combine)
+  }
+  private func clock(_ when: Date) -> some View {
+    Text(when, format: Date.FormatStyle(date: .omitted, time: .shortened, timeZone: spot.clocks))
+      .font(.site(19).weight(.bold).monospacedDigit())
   }
   private func keep(_ local: Local) -> String {
     switch local.kind {

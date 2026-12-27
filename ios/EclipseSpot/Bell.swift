@@ -12,7 +12,7 @@ enum Bell {
 
   /// Still to come.
   static func times(_ local: Local) -> [Date] {
-    local.kind == .none ? [] : Local.bells.map { local.start.addingTimeInterval(-$0) }.filter { $0 > .now }
+    local.kind == .none ? [] : Local.bells.map { local.start.addingTimeInterval(-$0) }.filter { $0 > Clock.now }
   }
 
   /// Whether it will ring.
@@ -24,11 +24,12 @@ enum Bell {
     var set = 0
     for before in Local.bells {
       let when = local.start.addingTimeInterval(-before)
-      guard when > .now else { continue }
+      guard when > Clock.now else { continue }
       let looks = AlarmAttributes<Nothing>(
         presentation: AlarmPresentation(alert: alert(local, before)), tintColor: Look.sun)
       let alarm = try? await AlarmManager.shared.schedule(
-        id: id(spot, before), configuration: .alarm(schedule: .fixed(when), attributes: looks))
+        id: id(spot, before),
+        configuration: .alarm(schedule: .fixed(when.addingTimeInterval(-Clock.ahead)), attributes: looks))
       if alarm != nil { set += 1 }
     }
     await rehearse(spot, local)
@@ -40,7 +41,7 @@ enum Bell {
   }
 
   private static func alert(_ local: Local, _ before: TimeInterval) -> AlarmPresentation.Alert {
-    let time = Duration.seconds(before).formatted(.units(allowed: [.minutes], width: .wide))
+    let time = Duration.seconds(before).formatted(.units(allowed: [.minutes], width: .wide).locale(.site))
     let title: LocalizedStringResource =
       switch local.kind {
       case .total where !local.edge: "soon.dark \(time)"
@@ -54,17 +55,17 @@ enum Bell {
   /// The Sun stands almost where it will: whoever has it on the face then sees the eclipse.
   private static func rehearse(_ spot: Spot, _ local: Local) async {
     let when = local.start.addingTimeInterval(-86400)
-    guard when > .now else { return }
+    guard when > Clock.now else { return }
     let center = UNUserNotificationCenter.current()
     // Quietly, so nobody is asked twice.
     guard (try? await center.requestAuthorization(options: [.alert, .provisional])) == true else { return }
-    let time = when.formatted(Date.FormatStyle(date: .omitted, time: .shortened, timeZone: spot.clocks))
+    let time = when.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: .site, timeZone: spot.clocks))
     let note = UNMutableNotificationContent()
     note.title = spot.name
     note.body = String(localized: "before \(time)")
     var utc = Calendar(identifier: .gregorian)
     utc.timeZone = .gmt
-    var parts = utc.dateComponents([.year, .month, .day, .hour, .minute], from: when)
+    var parts = utc.dateComponents([.year, .month, .day, .hour, .minute], from: when.addingTimeInterval(-Clock.ahead))
     parts.timeZone = .gmt
     try? await center.add(
       UNNotificationRequest(

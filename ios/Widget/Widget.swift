@@ -10,7 +10,7 @@ import WidgetKit
 /// How long until the eclipse at one's spot.
 struct SpotWidget: Widget {
   var body: some WidgetConfiguration {
-    StaticConfiguration(kind: "spot", provider: Days()) { Face(day: $0) }
+    StaticConfiguration(kind: "spot", provider: Days()) { Face(day: $0).environment(\.locale, .site) }
       .configurationDisplayName("mine")
       .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline])
       .contentMarginsDisabled()
@@ -27,7 +27,7 @@ struct Days: TimelineProvider {
   /// For the gallery, where nobody has a spot yet.
   private static let sample = Spot(
     date: "2027-08-02", lat: 36.7195, lon: -4.4072, name: "Playa de La Malagueta", place: "", zone: "Europe/Madrid",
-    says: "", whole: true)
+    says: "", lasts: "", whole: true)
 
   /// The next one of the spots chosen.
   private func next(_ now: Date) -> (Spot, Local)? {
@@ -112,10 +112,10 @@ struct Face: View {
     }
   }
   private func time(_ when: Date, _ spot: Spot) -> String {
-    when.formatted(Date.FormatStyle(date: .omitted, time: .shortened, timeZone: spot.clocks))
+    when.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: .site, timeZone: spot.clocks))
   }
   private func date(_ local: Local, _ spot: Spot) -> String {
-    let day = Date.FormatStyle(timeZone: spot.clocks).day().month(.abbreviated).year()
+    let day = Date.FormatStyle(locale: .site, timeZone: spot.clocks).day().month(.abbreviated).year()
     return local.start.formatted(day)
   }
 
@@ -157,7 +157,7 @@ struct Face: View {
         Image(systemName: "sun.max.fill").font(.system(size: 14))
         if let spot = day.spot, let local = day.local {
           if case .days(let n) = local.left(day.date, spot.clocks) {
-            Text(n, format: .number).font(.site(20).weight(.bold))
+            Text(n, format: .number.locale(.site)).font(.site(20).weight(.bold))
           } else {
             left.font(.site(14).weight(.bold)).multilineTextAlignment(.center)
           }
