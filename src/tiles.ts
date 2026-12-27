@@ -1,6 +1,9 @@
 // What the server and the page agree on: the squares, and what their colours mean.
 export const ZOOM = 17;
-/** One more whenever a square comes out different: everybody keeps the ones they have for a month. */
+/**
+ * One more whenever a square comes out different, and never one that was used before: everybody keeps the ones they
+ * have. What the colours mean must stay: apps in people's pockets read the new squares with the code they came with.
+ */
 export const SQUARES = 12;
 /** Cells along one side of a square. */
 export const SIDE = 512;

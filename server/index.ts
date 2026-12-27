@@ -199,6 +199,11 @@ createServer(async (req, res) => {
       );
     if (path === '/sitemap.xml' && HOME)
       return void res.writeHead(200, { 'content-type': 'application/xml' }).end(sitemap());
+    // Asked by the app, whose pages may be months behind this server.
+    if (path === '/around/number')
+      return void res
+        .writeHead(200, { 'content-type': TYPES['.txt'], 'cache-control': 'no-store' })
+        .end(`${SQUARES}`);
     if (path === '/find') {
       const words = query.get('q') ?? '';
       if (words.trim().length < 3) return void res.writeHead(400).end();

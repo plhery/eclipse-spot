@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { LANGS } from '../src/lang/list';
 import { allowance, Busy, line, shelf, trim } from '../server/limits';
+import { SQUARES } from '../src/tiles';
 
 it('does so many things at a time and refuses a line that is too long', async () => {
   const turn = line(2, 3);
@@ -145,6 +146,9 @@ it('has one address: its other names lead there, page by page, and search engine
     const map = (await ask('new.org', '/sitemap.xml')).body;
     for (const { path } of LANGS) expect(map).toContain(`<loc>https://new.org/${path}</loc>`);
     expect(map.match(/hreflang/g)).toHaveLength(LANGS.length * (LANGS.length + 1));
+
+    // The app learns from here that squares were corrected.
+    expect((await ask('new.org', '/around/number')).body).toBe(`${SQUARES}`);
 
     // A film comes in pieces, or iPhones don't play it. Nothing else does.
     const part = async (path: string, range: string) => {
