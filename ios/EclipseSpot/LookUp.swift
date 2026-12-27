@@ -96,7 +96,7 @@ struct LookUp: View {
     VStack(alignment: .leading, spacing: 1) {
       Text(spot.name).font(.site(22, .title2).weight(.bold))
       Group {
-        Text(local.middle, format: Date.FormatStyle(date: .long, time: .omitted, timeZone: spot.clocks))
+        Text(spot.day(local.middle))
         if let away { Text("away \(away)") }
       }
       .font(.site(15).weight(.medium))
@@ -279,7 +279,7 @@ struct LookUp: View {
     _ c: GraphicsContext, _ when: Date, _ p: CGPoint, _ r: Double, towards: CGVector, within screen: CGSize,
     big: Bool = false
   ) {
-    let said = Text(when, format: Date.FormatStyle(date: .omitted, time: .shortened, timeZone: spot.clocks))
+    let said = Text(spot.hour(when))
       .font(.site(big ? 19 : 15).weight(.bold)).foregroundStyle(Look.ink)
     let text = c.resolve(said)
     let size = text.measure(in: CGSize(width: 200, height: 60))

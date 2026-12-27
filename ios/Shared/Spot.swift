@@ -20,6 +20,13 @@ struct Spot: Codable, Identifiable, Hashable {
   var at: Place { Place(lat: lat, lon: lon) }
   var eclipse: Eclipse? { Eclipse.coming.first { $0.date == date } }
   var clocks: TimeZone { TimeZone(identifier: zone) ?? .gmt }
+  /// Text(_:format:) would show them by the phone's own clock, whatever zone the format names.
+  func hour(_ when: Date) -> String {
+    when.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: .site, timeZone: clocks))
+  }
+  func day(_ when: Date) -> String {
+    when.formatted(Date.FormatStyle(date: .long, time: .omitted, locale: .site, timeZone: clocks))
+  }
   /// Where the site shows it.
   var page: String {
     "#\(date)/\(lat),\(lon)/\(name.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "")"

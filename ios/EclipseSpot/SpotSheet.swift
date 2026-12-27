@@ -118,7 +118,7 @@ struct SpotSheet: View {
   private func title(_ local: Local) -> some View {
     VStack(alignment: .leading, spacing: 1) {
       Text(spot.name).font(.site(22, .title2).weight(.bold))
-      Text(local.middle, format: Date.FormatStyle(date: .long, time: .omitted, timeZone: spot.clocks))
+      Text(spot.day(local.middle))
         .font(.site(15).weight(.medium))
     }
     .foregroundStyle(Look.paper)
@@ -198,7 +198,7 @@ struct SpotSheet: View {
     .accessibilityElement(children: .combine)
   }
   private func clock(_ when: Date) -> some View {
-    Text(when, format: Date.FormatStyle(date: .omitted, time: .shortened, timeZone: spot.clocks))
+    Text(spot.hour(when))
       .font(.site(19).weight(.bold).monospacedDigit())
   }
   private func keep(_ local: Local) -> String {

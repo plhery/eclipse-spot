@@ -113,10 +113,9 @@ enum Bell {
     if !again, await center.pendingNotificationRequests().contains(where: { $0.identifier == spot.date }) { return }
     // Quietly, so nobody is asked twice.
     guard (try? await center.requestAuthorization(options: [.alert, .provisional])) == true else { return }
-    let time = when.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: .site, timeZone: spot.clocks))
     let note = UNMutableNotificationContent()
     note.title = spot.name
-    note.body = String(localized: "before \(time)")
+    note.body = String(localized: "before \(spot.hour(when))")
     var utc = Calendar(identifier: .gregorian)
     utc.timeZone = .gmt
     var parts = utc.dateComponents([.year, .month, .day, .hour, .minute], from: told.addingTimeInterval(-Clock.ahead))

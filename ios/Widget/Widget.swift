@@ -107,13 +107,10 @@ struct Face: View {
       case .days(let n): Text(said(days: n))
       case .hours(let to): Text(timerInterval: day.date...to).monospacedDigit()
       case .ending where local.until == local.last:
-        Text(verbatim: "\(String(localized: "last")) \(time(local.last, spot))")
+        Text(verbatim: "\(String(localized: "last")) \(spot.hour(local.last))")
       case .ending, .over: Text(verbatim: "")
       }
     }
-  }
-  private func time(_ when: Date, _ spot: Spot) -> String {
-    when.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: .site, timeZone: spot.clocks))
   }
   private func date(_ local: Local, _ spot: Spot) -> String {
     let day = Date.FormatStyle(locale: .site, timeZone: spot.clocks).day().month(.abbreviated).year()
@@ -127,7 +124,7 @@ struct Face: View {
         Text(spot.name).font(.site(14).weight(.semibold)).lineLimit(family == .systemMedium ? 3 : 1)
         if family == .systemMedium {
           Text(date(local, spot)).font(.site(14).weight(.medium)).padding(.top, 6)
-          Text(time(local.start, spot)).font(.site(14).weight(.medium))
+          Text(spot.hour(local.start)).font(.site(14).weight(.medium))
         }
       } else {
         Text("pick").font(.site(20, .title3).weight(.bold))
@@ -174,7 +171,7 @@ struct Face: View {
       if let spot = day.spot, let local = day.local {
         left.font(.site(20, .title3).weight(.bold))
         Text(spot.name).font(.site(14).weight(.medium)).lineLimit(1)
-        Text("\(date(local, spot)) · \(time(local.start, spot))").font(.site(14))
+        Text("\(date(local, spot)) · \(spot.hour(local.start))").font(.site(14))
       } else {
         Label("pick", systemImage: "sun.max").font(.site(17).weight(.bold))
       }
