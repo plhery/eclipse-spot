@@ -1028,7 +1028,8 @@ dialog .tongues {
   width: calc(100% - 36px);
   margin: 14px 18px 0;
 }
-@media (min-width: 760px) {
+/* Room to stand side by side: src/wide.ts asks the same. */
+@media (min-width: 760px), (min-width: 560px) and (max-height: 500px) {
   .spot {
     grid-template-rows: minmax(0, 52%) auto minmax(0, 1fr);
   }
@@ -1131,26 +1132,129 @@ dialog .tongues {
   }
 }
 /* A phone on its side: the hour beside the card, and nothing under the camera. */
-@media (min-width: 760px) and (max-height: 500px) {
+@media (min-width: 560px) and (max-height: 500px) {
+  main {
+    --edge: max(12px, env(safe-area-inset-left));
+    --card: clamp(240px, 43vw, 340px);
+    --ask: clamp(290px, 48vw, 420px);
+    --beside: calc(var(--edge) + var(--card) + 16px);
+  }
   .top {
     left: max(12px, env(safe-area-inset-left));
     right: max(12px, env(safe-area-inset-right));
   }
+  /* The Sun stands in the middle. */
+  .top p {
+    max-width: calc(50vw - 138px - var(--edge));
+  }
   .sheet {
-    width: 340px;
+    inset-inline: var(--edge) auto;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    width: var(--card);
+    padding: 14px 16px 16px;
+  }
+  .sheet h1 {
+    font-size: 26px;
+  }
+  .light .sheet {
+    bottom: 60px;
   }
   .time {
-    padding-inline: calc(max(24px, env(safe-area-inset-left)) + 356px) max(18px, env(safe-area-inset-right));
+    padding-inline: var(--beside) max(18px, env(safe-area-inset-right));
   }
   .wear,
   .light .wear {
-    inset-inline-start: calc(max(24px, env(safe-area-inset-left)) + 356px);
+    inset-inline-start: var(--beside);
+    max-width: calc(100% - var(--beside) - 12px);
+  }
+  .light .wear {
+    max-width: calc(100% - var(--beside) - 84px);
   }
   .light .time {
     padding-inline-start: max(18px, env(safe-area-inset-left));
   }
   .tools {
     margin-inline-end: max(12px, env(safe-area-inset-right));
+  }
+  /* As tall as the screen, or as what the keyboard leaves of it; the list takes what is left. */
+  .ask {
+    top: 12px;
+    inset-inline: var(--edge) auto;
+    display: flex;
+    flex-direction: column;
+    width: var(--ask);
+    max-height: calc(min(100dvh, var(--seen, 100dvh)) - 24px);
+    padding: 14px 16px;
+  }
+  .where :is(.maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left) {
+    max-width: calc(100vw - var(--edge) - var(--ask) - 8px);
+  }
+  .ask > * {
+    flex: none;
+  }
+  .ask .line {
+    font-size: 21px;
+  }
+  .ask header {
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .ask :is(.date, .how) {
+    font-size: 15px;
+  }
+  .ask input {
+    font-size: 17px;
+  }
+  /* What was found needs the room more. */
+  .ask:has(.found) header {
+    display: none;
+  }
+  .ask form {
+    height: 48px;
+  }
+  .ask .strip,
+  .ask .found {
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: none;
+  }
+  .strip {
+    display: flex;
+    flex-direction: column;
+    margin-top: 12px;
+  }
+  .cards {
+    max-height: none;
+  }
+}
+/* A small one: the arrow and the triangle without their words. */
+@media (min-width: 560px) and (max-width: 700px) and (max-height: 500px) {
+  .way,
+  .ask .how {
+    gap: 0;
+    font-size: 0;
+  }
+  .ask .how {
+    justify-content: center;
+    width: 44px;
+  }
+  .ask .line {
+    font-size: clamp(18px, 3.15vw, 21px);
+  }
+  .ask input {
+    font-size: 16px;
+  }
+  .wear {
+    font-size: 14px;
+  }
+  .sheet h1 {
+    font-size: 24px;
+  }
+  .sheet p {
+    font-size: 15px;
+  }
+  .main {
+    font-size: 17px;
   }
 }
 /* A phone on its side: the film, and the words beside it. */

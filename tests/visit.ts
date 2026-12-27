@@ -291,6 +291,43 @@ await visit(
   },
   '#2027-08-02/36.71711,-4.40964/Playa%20de%20La%20Malagueta',
 );
+/** Which of these lie on top of each other. */
+const crossed = (p: Page, ...parts: string[]) =>
+  p.evaluate((parts) => {
+    const at = parts.map((q) => document.querySelector(q)!.getBoundingClientRect());
+    return parts.flatMap((a, i) =>
+      parts
+        .slice(i + 1)
+        .filter((_, j) => {
+          const [r, o] = [at[i]!, at[i + 1 + j]!];
+          return r.left < o.right && o.left < r.right && r.top < o.bottom && o.top < r.bottom;
+        })
+        .map((b) => `${a} ${b}`),
+    );
+  }, parts);
+const small = { ...phone, viewport: { width: 568, height: 320 } };
+await visit(
+  'a small phone on its side: the map beside the panel, and what is found on the screen',
+  small,
+  async (p) => {
+    await p.waitForTimeout(1500);
+    assert.deepEqual(await crossed(p, '.ask', '.maplibregl-marker.dark-sun', '.maplibregl-ctrl-attrib'), []);
+    await type(p, 'malaga');
+    const box = (await p.locator('.found button').first().boundingBox())!;
+    assert.ok(box.y + box.height < 160, `${box.y}`);
+  },
+);
+await visit(
+  'a small phone on its side: Sun, hour, answer and ground, none on top of another',
+  small,
+  async (p) => {
+    await answered(p);
+    assert.deepEqual(await crossed(p, '.sheet', '.top p', '.wear', '.rail', '.tools', '.by'), []);
+    const [floor, sheet] = await Promise.all(['.floor', '.sheet'].map((q) => p.locator(q).boundingBox()));
+    assert.ok(floor!.height > 90 && sheet!.x + sheet!.width < floor!.width / 2);
+  },
+  '#2027-08-02/36.71711,-4.40964/Playa%20de%20La%20Malagueta',
+);
 await visit('a town without checked spots: Enter on the map takes the middle', wide, async (p) => {
   await type(p, 'velez malaga');
   await p.keyboard.press('Enter');

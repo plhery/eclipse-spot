@@ -16,6 +16,7 @@ import type { Skies } from './skies';
 import { ancient, standNear } from './stands';
 import { loadTides, type Tides } from './tides';
 import { drawSky } from './view';
+import { wide } from './wide';
 import { say, was, type Known, type Said } from './words';
 
 export type Parts = {
@@ -425,7 +426,7 @@ export class Stage {
   private pin(): Pin {
     const { floor, sheet } = this.parts;
     // Never moves under a finger, however many lines the answer has meanwhile.
-    if (!this.fingers.size) this.low = floor.clientHeight - (innerWidth < 760 ? sheet.offsetHeight : 0);
+    if (!this.fingers.size) this.low = floor.clientHeight - (wide() ? 0 : sheet.offsetHeight);
     const { low } = this;
     return { x: floor.clientWidth / 2, y: Math.max(40, low * mix(0.66, 0.55, this.lean)), low };
   }

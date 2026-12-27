@@ -21,6 +21,7 @@ import { loadSkies, type Skies } from './skies';
 import { standsAround, standsOf, type Kind, type Stand } from './stands';
 import { Strip, type Card } from './strip';
 import { Tongues } from './tongues';
+import { wide } from './wide';
 import { country, dayIn, distance, lasting, lasts, outlook, shortDay } from './words';
 
 export type At = { lat: number; lon: number; name?: string; snap?: boolean };
@@ -212,12 +213,13 @@ type Props = {
 
 /** The place someone starts from, by the clock of their device. */
 const homeOf = (atlas: Atlas) => atlas.fromZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
-const wide = () => innerWidth >= 760;
 /** Room for the panel and the strip around whatever has to be seen. */
-const room = () => {
+const room = (panel: HTMLElement) => {
   if (!wide()) return { top: 195, bottom: 175, left: 45, right: 45 };
-  const [left, right] = rtl ? [60, 490] : [490, 60];
-  return { top: 60, bottom: 60, left, right };
+  const edge = Math.min(60, innerHeight / 6);
+  const { left, right } = panel.getBoundingClientRect();
+  const taken = edge - 14 + (rtl ? innerWidth - left : right);
+  return { top: edge, bottom: edge, ...(rtl ? { left: edge, right: taken } : { left: taken, right: edge }) };
 };
 const around = (all: { lat: number; lon: number }[]): LngLatBoundsLike => [
   [Math.min(...all.map((p) => p.lon)), Math.min(...all.map((p) => p.lat))],
@@ -241,6 +243,7 @@ export function Where({
   onMap,
 }: Props) {
   const box = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const map = useRef<Atlasmap | null>(null);
   const field = useRef<HTMLInputElement>(null);
   const lib = useRef<typeof import('maplibre-gl') | null>(null);
@@ -366,7 +369,10 @@ export function Where({
               ? { center: [town.lon, town.lat], zoom: 10 }
               : at
                 ? { center: [at.lon, at.lat], zoom: pathMargin(eclipse, at.lat, at.lon) > 0 ? 14.5 : 6 }
-                : { bounds: world.current, fitBoundsOptions: { padding: room(), maxZoom: 6.5 } }),
+                : {
+                    bounds: world.current,
+                    fitBoundsOptions: { padding: room(panel.current!), maxZoom: 6.5 },
+                  }),
           }));
       patient(m);
       m.touchZoomRotate.disableRotation();
@@ -395,7 +401,7 @@ export function Where({
               { lat, lon: lng },
               { lat: dark.lat, lon: lng + turn(dark.lon - lng) },
             ]),
-            { padding: room() },
+            { padding: room(panel.current!) },
           );
         if (both?.zoom && both.zoom > now + 1)
           m.flyTo({ center: both.center, zoom: Math.min(zoom, both.zoom) });
@@ -497,7 +503,7 @@ export function Where({
     if (ready && atlas) print.current?.(atlas);
   }, [ready, atlas]);
 
-  const out = () => map.current?.fitBounds(world.current!, { padding: room(), maxZoom: 6.5 });
+  const out = () => map.current?.fitBounds(world.current!, { padding: room(panel.current!), maxZoom: 6.5 });
   // The map goes where the visitor goes: into a town, out to the whole path again, or to the last spot.
   const shown = useRef<Place | null>(town);
   useEffect(() => {
@@ -507,7 +513,8 @@ export function Where({
     if (town) {
       if (!spots) return;
       shown.current = town;
-      if (spots.length) m.fitBounds(around([town, ...spots]), { padding: room(), maxZoom: CLOSE - 0.2 });
+      if (spots.length)
+        m.fitBounds(around([town, ...spots]), { padding: room(panel.current!), maxZoom: CLOSE - 0.2 });
       else m.flyTo({ center: [town.lon, town.lat], zoom: 14 });
       return;
     }
@@ -589,7 +596,7 @@ export function Where({
     const c = cards[i];
     if (!ready || !m || !c || wide()) return;
     const { x, y } = m.project([c.lon, c.lat]);
-    const { top, bottom } = room();
+    const { top, bottom } = room(panel.current!);
     if (x < 30 || x > innerWidth - 30 || y < top || y > innerHeight - bottom)
       m.panTo([c.lon, c.lat], { duration: 500 });
   };
@@ -694,7 +701,7 @@ export function Where({
       <div class="map" ref={box} />
       {/* On its way, on a slow line. */}
       {!ready && note !== L.noMap && <i class={`dark-sun ${eclipse.kind} soon`} />}
-      <div class="ask" onKeyDown={(e) => e.key === 'Escape' && query && clear()}>
+      <div class="ask" ref={panel} onKeyDown={(e) => e.key === 'Escape' && query && clear()}>
         <header>
           {(town || near) && (
             <button
