@@ -19,6 +19,12 @@ final class Shelf: NSObject, WKURLSchemeHandler {
   private static let land = Land()
   private var land: Land { Self.land }
 
+  override init() {
+    super.init()
+    // The number of the squares is asked for now, before the first spot wants to know.
+    _ = Self.land
+  }
+
   func webView(_ webView: WKWebView, start task: any WKURLSchemeTask) {
     let id = ObjectIdentifier(task)
     running[id] = Task {
@@ -59,15 +65,17 @@ final class Shelf: NSObject, WKURLSchemeHandler {
   }
   /// What was kept, unless houses and trees were corrected since: then the squares have a higher number.
   private func land(_ url: URL, _ path: String) async throws -> (HTTPURLResponse, Data) {
-    let number = path.hasPrefix("around/") ? await land.number(own: url.query().flatMap { Int($0) } ?? 0) : 0
-    let now = number > 0 ? url.appending(number: number) : url
-    guard var kept = await land.had(path) else { return try await ask(now, path, number) }
-    if kept.number < number {
-      await Self.wait(for: Task { try await self.ask(now, path, number) }, atMost: .seconds(4))
-      // Half made or with an excuse in its place it was not kept: then the one from before is better.
-      kept = await land.had(path) ?? kept
-    }
-    return (Self.response(url, 200, path, kept.data), kept.data)
+    guard let kept = await land.had(path) else { return try await today(url, path)! }
+    await Self.wait(for: Task { try await today(url, path, after: kept.number) }, atMost: .seconds(4))
+    // Half made or with an excuse in its place it was not kept: then the one from before is better.
+    let best = await land.had(path) ?? kept
+    return (Self.response(url, 200, path, best.data), best.data)
+  }
+  /// As the server has it now; nothing if what was kept is no older.
+  private func today(_ url: URL, _ path: String, after kept: Int = -1) async throws -> (HTTPURLResponse, Data)? {
+    guard path.hasPrefix("around/") else { return kept < 0 ? try await ask(url, path) : nil }
+    let number = await land.number(own: url.query().flatMap { Int($0) } ?? 0)
+    return kept < number ? try await ask(url.appending(number: number), path, number) : nil
   }
   /// What comes later is still kept, for the next time.
   private static func wait<T>(for task: Task<T, any Error>, atMost limit: Duration) async {
@@ -147,7 +155,6 @@ actor Land {
     values.isExcludedFromBackup = true
     try? folder.setResourceValues(values)
     Task {
-      // Asked before the first spot wants to know.
       _ = await self.number(own: 0)
       await self.tidy()
     }
@@ -182,6 +189,8 @@ actor Land {
     return (Data(kept.dropFirst(2)), Int(kept[0]) << 8 | Int(kept[1]))
   }
   func keep(_ path: String, _ data: Data, _ number: Int) {
+    // Asked for long ago, and answered after a newer one.
+    if let kept = had(path), kept.number > number { return }
     try? (Data([UInt8(number >> 8 & 255), UInt8(number & 255)]) + data).write(to: file(path), options: .atomic)
   }
   /// The oldest go first.

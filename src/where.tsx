@@ -656,6 +656,7 @@ export function Where({
   const asks = mapped(eclipse) ? L.hotel : L.town;
   const pick = (h: Hit) => {
     // Out of the field, or a phone's keyboard stays over what was found.
+    field.current?.blur();
     title.current?.focus({ preventScroll: true });
     if (h.loose) count('other name');
     if (h.box && map.current) {

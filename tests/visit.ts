@@ -313,9 +313,28 @@ await visit(
     await p.waitForTimeout(1500);
     assert.deepEqual(await crossed(p, '.ask', '.maplibregl-marker.dark-sun', '.maplibregl-ctrl-attrib'), []);
     await type(p, 'malaga');
-    const box = (await p.locator('.found button').first().boundingBox())!;
-    assert.ok(box.y + box.height < 160, `${box.y}`);
+    // A keyboard leaves this much.
+    await p.evaluate(() =>
+      document.querySelector<HTMLElement>('.where')!.style.setProperty('--seen', '125px'),
+    );
+    const [first, list] = await Promise.all(
+      ['.found button >> nth=0', '.found'].map((q) => p.locator(q).boundingBox()),
+    );
+    assert.ok(first!.y + first!.height <= list!.y + list!.height + 1 && list!.y + list!.height < 125);
+    // And it goes away once something is chosen.
+    await p.locator('.found button').first().click();
+    assert.notEqual(await p.evaluate(() => document.activeElement?.tagName), 'INPUT');
   },
+);
+await visit(
+  'a small phone on its side, an eclipse that is over: the way to the next one can be read',
+  small,
+  async (p) => {
+    await p.locator('.how').waitFor();
+    assert.ok(parseFloat(await p.locator('.how').evaluate((b) => getComputedStyle(b).fontSize)) > 12);
+    assert.deepEqual(await crossed(p, '.ask', '.maplibregl-ctrl-attrib'), []);
+  },
+  '#2026-08-12',
 );
 await visit(
   'a small phone on its side: Sun, hour, answer and ground, none on top of another',
