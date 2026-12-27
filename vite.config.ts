@@ -134,8 +134,8 @@ const pages: Plugin = {
         background_color: '#a9d8e2',
         theme_color: '#a9d8e2',
         icons: [
-          icon(`${root}icon.svg`, 'any', 'image/svg+xml', 'any'),
-          icon(`${root}icon-512.png`, '512x512', 'image/png', 'any maskable'),
+          icon(`${root}logo.svg`, 'any', 'image/svg+xml', 'any'),
+          icon(`${root}logo-512.png`, '512x512', 'image/png', 'any maskable'),
         ],
       });
       this.emitFile({ type: 'asset', fileName: `${path}app.webmanifest`, source });

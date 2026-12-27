@@ -1,7 +1,5 @@
-// What the app takes from the site: its pages, the Sun's crown, and all its words.
+// What the app takes from the site: its pages, and all its words.
 import { execFileSync } from 'node:child_process';
-import sharp from 'sharp';
-import { streamers } from '../src/corona.ts';
 import { APP } from '../src/lang/app.ts';
 import { ar } from '../src/lang/ar.ts';
 import { de } from '../src/lang/de.ts';
@@ -19,17 +17,9 @@ export function site(folder: string) {
     ['build', '--outDir', folder, '--emptyOutDir', '--logLevel', 'warn'],
     { cwd: new URL('..', import.meta.url).pathname, stdio: 'inherit' },
   );
-  const names = ['share*.jpg', 'sw.js', '*.webmanifest', '*.txt', 'icon*'];
+  const names = ['share*.jpg', 'sw.js', '*.webmanifest', '*.txt', 'logo*'];
   const some = names.flatMap((name) => ['-o', '-name', name]).slice(1);
   execFileSync('find', [folder, '(', ...some, ')', '-delete']);
-}
-
-/** The Sun's pale crown, for the app's own drawings. */
-export function crown() {
-  const { size, data } = streamers(90);
-  return sharp(data, { raw: { width: size, height: size, channels: 4 } })
-    .png()
-    .toBuffer();
 }
 
 /** The phones' name of a language, its words, and those of the app itself. Latin America has its own word for the glasses. */

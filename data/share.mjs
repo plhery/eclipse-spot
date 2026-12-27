@@ -1,6 +1,5 @@
-// The picture people see under a shared link, one for each language, and the icon on a phone:
+// The picture people see under a shared link, one for each language:
 // node data/share.mjs [only these languages: de it], with the site running.
-import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import sharp from 'sharp';
 import { LANGS, NAME } from '../src/lang/list.ts';
@@ -60,7 +59,3 @@ for (const { code, path, tag } of LANGS) {
     .toFile(out(path ? `share-${code}.jpg` : 'share.jpg'));
 }
 await browser.close();
-// A phone rounds the corners itself.
-const icon = (await readFile(out('icon.svg'), 'utf8')).replace('rx="15" ', '');
-await sharp(Buffer.from(icon), { density: 300 }).resize(180).png().toFile(out('icon-180.png'));
-await sharp(Buffer.from(icon), { density: 600 }).resize(512).png().toFile(out('icon-512.png'));
