@@ -24,7 +24,7 @@ struct Same: Decodable, Sendable {
 }
 @Test func sameAsTheSite() throws {
   let rows = try read([Same].self, "ios/EclipseTimes/Tests/EclipseTimesTests/same.json")
-  #expect(rows.count == eclipses.count * 9)
+  #expect(rows.count == eclipses.count * 9 + 2)
   for r in rows {
     let at = Place(lat: r.lat, lon: r.lon)
     let l = on(r.date).local(at)
@@ -43,7 +43,20 @@ struct Same: Decodable, Sendable {
       #expect(abs(ours - theirs) < 0.001, what)
     }
     #expect(apart(s.azimuth, r.early[5]) < 0.001, what)
+    // What is under the horizon is not seen.
+    #expect(l.first <= l.from && l.from <= l.start && l.end <= l.until && l.until <= l.last, what)
+    if l.cover > 0 {
+      for (seen, all) in [(l.from, l.first), (l.until, l.last)] {
+        let altitude = on(r.date).sky(from: at, seen).altitude
+        #expect(seen == all ? altitude > -0.81 : abs(altitude + 0.8) < 0.01, what)
+      }
+    }
   }
+}
+@Test func itEndsAtSunset() {
+  let ibadan = on("2027-02-06").local(Place(lat: 7.3775, lon: 3.947))
+  #expect(ibadan.kind == .ring && ibadan.dark > 60 && ibadan.dark < 180)
+  #expect(ibadan.end == ibadan.until && ibadan.until < ibadan.last)
 }
 
 /// A time of day, or a number, as the tables have them.
@@ -117,7 +130,22 @@ struct Town: Decodable, Sendable {
       // And still for the five seconds before and after.
       for by in [-4.9, 0, 4.9] { #expect(e.isDark(at: at, when.addingTimeInterval(by))) }
     }
-    #expect(abs(Double(off) / 2 - (estepona.dark - 10)) < 1)
+    #expect(abs(Double(off) / 2 - (estepona.dark - 17)) < 1)
+  }
+  /// The Paris Observatory knows the Moon's valleys: the Sun may be back six seconds before our end.
+  @Test func onAgainBeforeTheSunIsBack() throws {
+    struct Town: Decodable {
+      let name: String
+      let lat, lon: Double
+      let U1, U4: String
+    }
+    let rows = try read([Town].self, "tests/imcce-more.json")
+    #expect(rows.count == 9)
+    for t in rows {
+      let off = try #require(Glasses.off(on("2027-08-02").local(Place(lat: t.lat, lon: t.lon))))
+      let (dark, light) = try (Date(t.U1 + "Z", strategy: .iso8601), Date(t.U4 + "Z", strategy: .iso8601))
+      #expect(off.start > dark && off.end.addingTimeInterval(5) <= light, "\(t.name)")
+    }
   }
   @Test func neverOffAnywhereElse() {
     let never = [

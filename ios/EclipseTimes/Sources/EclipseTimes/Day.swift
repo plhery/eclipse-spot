@@ -5,7 +5,7 @@ public enum Left: Equatable, Sendable {
   case days(Int)
   /// Under a day: count down to that moment.
   case hours(Date)
-  /// Between the best of it and the last bite.
+  /// Between the best of it and the last bite, or sunset.
   case ending
   case over
 }
@@ -13,7 +13,7 @@ public enum Left: Equatable, Sendable {
 extension Local {
   /// As people count: from one day to another, wherever in them it is.
   public func left(_ now: Date, _ clocks: TimeZone) -> Left {
-    if now >= last && now >= start { return .over }
+    if now >= until && now >= start { return .over }
     if now >= start { return .ending }
     if start.timeIntervalSince(now) <= 86400 { return .hours(start) }
     var there = Calendar(identifier: .gregorian)
@@ -30,7 +30,7 @@ extension Local {
       there.date(byAdding: .day, value: $0, to: there.startOfDay(for: now))
     }
     let end = nights.last ?? now
-    let own = [start.addingTimeInterval(-86400), start, last]
+    let own = [start.addingTimeInterval(-86400), start, until]
     return (nights.filter { $0 < own[0] } + own).filter { $0 > now && $0 <= end }.sorted()
   }
 

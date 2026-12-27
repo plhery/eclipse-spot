@@ -55,7 +55,9 @@ enum Bell {
   /// The Sun stands almost where it will: whoever has it on the face then sees the eclipse.
   private static func rehearse(_ spot: Spot, _ local: Local) async {
     let when = local.start.addingTimeInterval(-86400)
-    guard when > Clock.now else { return }
+    // In time to go there.
+    let told = when.addingTimeInterval(-2 * 3600)
+    guard told > Clock.now else { return }
     let center = UNUserNotificationCenter.current()
     // Quietly, so nobody is asked twice.
     guard (try? await center.requestAuthorization(options: [.alert, .provisional])) == true else { return }
@@ -65,7 +67,7 @@ enum Bell {
     note.body = String(localized: "before \(time)")
     var utc = Calendar(identifier: .gregorian)
     utc.timeZone = .gmt
-    var parts = utc.dateComponents([.year, .month, .day, .hour, .minute], from: when.addingTimeInterval(-Clock.ahead))
+    var parts = utc.dateComponents([.year, .month, .day, .hour, .minute], from: told.addingTimeInterval(-Clock.ahead))
     parts.timeZone = .gmt
     try? await center.add(
       UNNotificationRequest(

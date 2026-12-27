@@ -81,7 +81,7 @@ public struct Eclipse: Decodable, Sendable, Identifiable {
   }
 
   public func isAhead(_ now: Date) -> Bool {
-    now < midnight.addingTimeInterval(86400 * 1.5)
+    now < time(3.5)
   }
 }
 
@@ -118,6 +118,8 @@ public struct Local: Sendable {
   public let edge: Bool
   /// First bite, darkness or ring starts, middle, it ends, last bite.
   public let first, start, middle, end, last: Date
+  /// The part of it with the Sun up: from the first bite or sunrise to the last bite or sunset.
+  public let from, until: Date
   /// The Sun and the Moon in the middle of it.
   public let sky: Sky
 }
@@ -154,6 +156,9 @@ private struct Moment {
   var m: Double { hypot(u, v) }
   var bitten: Bool { m < l1 }
   var covered: Bool { m < abs(l2) }
+  var up: Bool { altitude >= horizon }
+  /// What is under the horizon is not seen: the dark, or the ring, starts at sunrise and ends at sunset.
+  var dim: Bool { covered && up }
 
   init(_ eclipse: Eclipse, _ at: Place, _ t: Double) {
     let e = eclipse.elements
@@ -245,15 +250,26 @@ extension Eclipse {
     let total = central && o.l2 < 0
     if cover < 0.0005 { cover = 0 }
     if cover == 0 { (first, last) = (mid, mid) }
-    let start = central ? edge(\.covered, -0.15) : best
-    let end = central ? edge(\.covered, 0.15) : best
+    let start = central ? edge(\.dim, -0.15) : best
+    let end = central ? edge(\.dim, 0.15) : best
     let dark = central ? (end - start) * 3600 : 0
+    /// From the best of it, when the Sun is up, to where it rises or sets.
+    func seen(_ t: Double) -> Double {
+      if cover == 0 || Moment(self, at, t).up { return t }
+      var (a, b) = (best, t)
+      for _ in 0..<40 {
+        let c = (a + b) / 2
+        if Moment(self, at, c).up { a = c } else { b = c }
+      }
+      return a
+    }
     return Local(
       kind: total ? .total : central ? .ring : cover > 0 ? .partial : .none,
       cover: total ? 1 : cover,
       dark: dark,
       edge: central && dark < 60 && abs(o.l2) - o.m < brink,
       first: time(first), start: time(start), middle: time(best), end: time(end), last: time(last),
+      from: time(seen(first)), until: time(seen(last)),
       sky: Moment(self, at, best).sky)
   }
 }

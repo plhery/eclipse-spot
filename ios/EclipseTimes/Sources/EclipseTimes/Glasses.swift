@@ -6,12 +6,13 @@ public enum Glasses: Sendable {
 
   /// Seconds left on each side of the dark, for whoever is slow.
   static let early = 5.0
+  static let late = 12.0
 
   /// From when to when they may be off, if ever: not at a ring, nor at the edge of the path, where nobody is sure of the dark.
   public static func off(_ local: Local) -> DateInterval? {
-    guard local.kind == .total, !local.edge, local.dark > 2 * early else { return nil }
+    guard local.kind == .total, !local.edge, local.dark > early + late else { return nil }
     return DateInterval(
-      start: local.start.addingTimeInterval(early), duration: local.dark - 2 * early)
+      start: local.start.addingTimeInterval(early), duration: local.dark - early - late)
   }
 
   public static func at(_ when: Date, _ local: Local) -> Glasses {

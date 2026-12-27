@@ -26,8 +26,8 @@ struct LookUp: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.openURL) private var openURL
 
-  /// Degrees a phone's compass is easily wrong by.
-  private static let rough = 8.0
+  /// Degrees a phone's compass is easily wrong by. As long as it doesn't know where it is, it shows the wrong north too.
+  private var rough: Double { eyes.here == nil ? 25 : 8 }
 
   init(spot: Spot, eclipse: Eclipse, local: Local) {
     (self.spot, self.local) = (spot, local)
@@ -78,9 +78,9 @@ struct LookUp: View {
       try? await Task.sleep(for: .seconds(2.5))
       if !Task.isCancelled { wrong = false }
     }
-    .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
+    .onAppear { Awake.by.insert("camera") }
     .onDisappear {
-      UIApplication.shared.isIdleTimerDisabled = false
+      Awake.by.remove("camera")
       eyes.shut()
     }
   }
@@ -250,7 +250,7 @@ struct LookUp: View {
       trail.compactMap { gaze.point(Bearing(azimuth: $0.azimuth + by, altitude: $0.altitude)) }
     }
     for k in 1...4 {
-      let by = Self.rough * Double(k) / 4
+      let by = rough * Double(k) / 4
       c.fill(Path { $0.addLines(beside(-by) + beside(by).reversed()) }, with: .color(Look.sun.opacity(0.1)))
     }
   }

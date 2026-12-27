@@ -15,11 +15,9 @@ import WidgetKit
   private(set) var rings = Set(Spot.shelf.stringArray(forKey: "rings") ?? []) {
     didSet { Spot.shelf.set(Array(rings), forKey: "rings") }
   }
-  /// The one whose day comes first.
+  /// The one whose day comes first. Until it is over everywhere: the phone may be further along the path than the spot.
   var next: Spot? {
-    all.values.compactMap { spot in spot.eclipse.map { (spot, $0.local(spot.at).last) } }
-      .filter { $0.1 > Clock.now }
-      .min { $0.1 < $1.1 }?.0
+    all.values.filter { $0.eclipse?.isAhead(Clock.now) == true }.min { $0.date < $1.date }
   }
   /// What happens there then, wherever in the app one is.
   let today = Today()
@@ -29,10 +27,18 @@ import WidgetKit
   var wanted: String?
 
   init() {
+    // A new phone has the spots, not their land.
+    if !FileManager.default.fileExists(atPath: Land.folder.path) {
+      all = all.mapValues {
+        var spot = $0
+        spot.whole = false
+        return spot
+      }
+    }
     // On the day itself there is nothing else to see.
     shown = all.values.first {
       guard let local = $0.eclipse?.local($0.at) else { return false }
-      return Clock.now > local.first.addingTimeInterval(-43200) && Clock.now < local.last
+      return Clock.now > local.first.addingTimeInterval(-43200) && Clock.now < local.until
     }
     // A new phone has the spots, not the alarms.
     for spot in all.values where rings.contains(spot.date) { Task { await ring(spot, true) } }

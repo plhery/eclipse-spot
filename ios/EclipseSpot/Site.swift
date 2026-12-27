@@ -146,6 +146,12 @@ final class Pages: NSObject, WKScriptMessageHandlerWithReply, WKUIDelegate, WKNa
     view.window?.rootViewController?.present(about, animated: true)
   }
 
+  /// A page that starts again knows only the spots there were when the app started.
+  func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+    guard webView === view else { return }
+    said = mine.all
+    run(Self.tell(mine.all))
+  }
   /// The phone needed the memory: the page starts again where it was.
   func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { webView.reload() }
 }

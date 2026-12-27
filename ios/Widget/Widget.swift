@@ -106,8 +106,9 @@ struct Face: View {
       switch local.left(day.date, spot.clocks) {
       case .days(let n): Text(said(days: n))
       case .hours(let to): Text(timerInterval: day.date...to).monospacedDigit()
-      case .ending: Text(verbatim: "\(String(localized: "last")) \(time(local.last, spot))")
-      case .over: Text(verbatim: "")
+      case .ending where local.until == local.last:
+        Text(verbatim: "\(String(localized: "last")) \(time(local.last, spot))")
+      case .ending, .over: Text(verbatim: "")
       }
     }
   }

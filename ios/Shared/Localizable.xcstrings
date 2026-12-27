@@ -1240,6 +1240,65 @@
     }
    }
   },
+  "over": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "This one is over."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Este ya pasó."
+     }
+    },
+    "es-419": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Este ya pasó."
+     }
+    },
+    "es-AR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Este ya pasó."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Este já passou."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Celle-⁠ci est déjà passée."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Diese SoFi ist vorbei."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Questa è già passata."
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "انتهى هذا الكسوف."
+     }
+    }
+   }
+  },
   "pick": {
    "extractionState": "manual",
    "localizations": {
@@ -1649,6 +1708,65 @@
      "stringUnit": {
       "state": "translated",
       "value": "الحلقة بعد %@"
+     }
+    }
+   }
+  },
+  "stay": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Keep this open: it tells you when to take them off."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Deja la app abierta: te dirá cuándo mirar sin gafas."
+     }
+    },
+    "es-419": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Deja la app abierta: te dirá cuándo mirar sin lentes."
+     }
+    },
+    "es-AR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Deja la app abierta: te dirá cuándo mirar sin anteojos."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Deixe o app aberto: ele avisa a hora de tirar os óculos."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Gardez l’app ouverte : elle vous dit quand enlever les lunettes."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lass die App offen: Sie sagt dir, wann die Brille ab darf."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tieni aperta l’app: ti dice quando togliere gli occhiali."
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "أبقِ التطبيق مفتوحًا: سيخبرك متى تنزع النظارات."
      }
     }
    }

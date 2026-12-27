@@ -22,6 +22,8 @@ const en = {
   off: 'Glasses off!',
   /** Said aloud a few seconds before the light comes back. */
   on: 'Time’s up! Glasses back on!',
+  /** Under "Glasses on" on the day: closed, or locked, it says nothing. */
+  stay: 'Keep this open: it tells you when to take them off.',
   /** Opens the camera, with the Sun's way that day drawn over what it sees. */
   look: 'See it in the sky',
   /** The compass is only good for that much. */
@@ -62,6 +64,7 @@ export const APP: Record<Code, Words> = {
     soonMost: 'Máximo en %@',
     off: '¡Fuera gafas!',
     on: '¡Atención! ¡Gafas puestas!',
+    stay: 'Deja la app abierta: te dirá cuándo mirar sin gafas.',
     look: 'Verlo en el cielo',
     rough: 'Más o menos aquí',
     tap: '¿Aparece el Sol real en la pantalla? Tócalo ahí.',
@@ -89,6 +92,7 @@ export const APP: Record<Code, Words> = {
     soonMost: 'Máximo em %@',
     off: 'Tire os óculos!',
     on: 'Atenção! Coloque os óculos!',
+    stay: 'Deixe o app aberto: ele avisa a hora de tirar os óculos.',
     look: 'Ver no céu',
     rough: 'Mais ou menos aqui',
     tap: 'O Sol de verdade aparece na tela? Toque nele.',
@@ -116,6 +120,7 @@ export const APP: Record<Code, Words> = {
     soonMost: 'Maximum dans %@',
     off: 'Enlevez les lunettes\u202f!',
     on: 'Attention\u202f! Remettez les lunettes\u202f!',
+    stay: 'Gardez l’app ouverte\u202f: elle vous dit quand enlever les lunettes.',
     look: 'Voir dans le ciel',
     rough: 'À peu près ici',
     tap: 'Le vrai Soleil est à l’écran\u202f? Touchez-le.',
@@ -143,6 +148,7 @@ export const APP: Record<Code, Words> = {
     soonMost: 'Höhepunkt in %@',
     off: 'Brille ab!',
     on: 'Achtung! Brille wieder auf!',
+    stay: 'Lass die App offen: Sie sagt dir, wann die Brille ab darf.',
     look: 'Am Himmel zeigen',
     rough: 'Ungefähr hier',
     tap: 'Ist die echte Sonne auf dem Bildschirm? Tipp sie dort an.',
@@ -170,6 +176,7 @@ export const APP: Record<Code, Words> = {
     soonMost: 'Massimo tra %@',
     off: 'Via gli occhiali!',
     on: 'Attenzione! Rimetti gli occhiali!',
+    stay: 'Tieni aperta l’app: ti dice quando togliere gli occhiali.',
     look: 'Mostra nel cielo',
     rough: 'Più o meno qui',
     tap: 'Il Sole vero è sullo schermo? Toccalo lì.',
@@ -197,6 +204,7 @@ export const APP: Record<Code, Words> = {
     soonMost: 'الذروة بعد %@',
     off: 'انزع النظارات!',
     on: 'انتبه! ارتدِ النظارات!',
+    stay: 'أبقِ التطبيق مفتوحًا: سيخبرك متى تنزع النظارات.',
     look: 'موقعه في السماء',
     rough: 'هنا تقريبًا',
     tap: 'هل تظهر الشمس الحقيقية على الشاشة؟ المسها.',

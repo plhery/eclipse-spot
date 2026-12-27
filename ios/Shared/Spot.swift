@@ -14,7 +14,7 @@ struct Spot: Codable, Identifiable, Hashable {
   /// How long it is dark or a ring there, as the site says it: "1 min 55".
   let lasts: String
   /// All its land is on the phone.
-  let whole: Bool
+  var whole: Bool
 
   var id: String { date }
   var at: Place { Place(lat: lat, lon: lon) }

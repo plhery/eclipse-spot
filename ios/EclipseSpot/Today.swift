@@ -5,63 +5,128 @@ import SwiftUI
 
 /// What time it is.
 enum Clock {
+  /// What our server's clock said, and when. Some set their phone five minutes fast, not to miss a train.
+  private static var told: (time: Date, at: ContinuousClock.Instant)?
+  /// When the phone's own was last found to be right.
+  private static var agreed: Date? {
+    get { UserDefaults.standard.object(forKey: "agreed") as? Date }
+    set { UserDefaults.standard.set(newValue, forKey: "agreed") }
+  }
+  /// Whether it is that time: our server said so, now or in the last weeks. If not, nobody hears that the glasses may
+  /// come off.
+  static var sure: Bool { told != nil || agreed.map { abs($0.timeIntervalSinceNow) < 30 * 86400 } ?? false }
+
   #if DEBUG
     /// To try the day before it comes: launch with -now 2027-08-02T08:44:00Z
-    static let ahead: TimeInterval = {
+    private static let shift: TimeInterval = {
       let then = UserDefaults.standard.string(forKey: "now").flatMap { try? Date($0, strategy: .iso8601) }
       return then?.timeIntervalSinceNow ?? 0
     }()
+    /// With -fast 40 the phone's clock is 40 seconds fast for the first minute.
+    private static let minute = Date.now.addingTimeInterval(60)
+    private static var phone: Date {
+      .now.addingTimeInterval(Date.now < minute ? UserDefaults.standard.double(forKey: "fast") : 0)
+    }
   #else
-    static let ahead: TimeInterval = 0
+    private static let shift: TimeInterval = 0
+    private static var phone: Date { .now }
   #endif
-  static var now: Date { .now.addingTimeInterval(ahead) }
+
+  static var now: Date {
+    let time = told.map { $0.time.addingTimeInterval((ContinuousClock.now - $0.at) / .seconds(1)) } ?? phone
+    return time.addingTimeInterval(shift)
+  }
+  /// How far that is from the clock that counts down on the screen.
+  static var ahead: TimeInterval { now.timeIntervalSinceNow }
+
+  /// Asks our server. False without a line.
+  @discardableResult static func ask() async -> Bool {
+    // The first answer often takes too long to tell the time by. Then there is a line, and the next one is quicker.
+    for _ in 0..<3 {
+      if let right = await answer() { return right }
+    }
+    return false
+  }
+  /// Nothing if it came too late.
+  private static func answer() async -> Bool? {
+    #if DEBUG
+      // A phone that has never been told the time stays silent: start it once without this first.
+      if UserDefaults.standard.bool(forKey: "nosignal") { return false }
+    #endif
+    var ask = URLRequest(url: Shelf.server.appending(path: "robots.txt"))
+    (ask.httpMethod, ask.cachePolicy, ask.timeoutInterval) = ("HEAD", .reloadIgnoringLocalAndRemoteCacheData, 10)
+    let from = ContinuousClock.now
+    guard let (_, answer) = try? await URLSession.shared.data(for: ask),
+      let said = (answer as? HTTPURLResponse)?.value(forHTTPHeaderField: "Date"),
+      let second = try? Date(said, strategy: .http)
+    else { return false }
+    let took = ContinuousClock.now - from
+    if took > .seconds(2) { return nil }
+    // It counts whole seconds. A phone that is as right as that is better.
+    let (time, at) = (second.addingTimeInterval(0.5), from + took / 2)
+    let right = abs(time.timeIntervalSince(phone) + took / .seconds(2)) < 2
+    told = right ? nil : (time, at)
+    agreed = right ? .now : nil
+    return true
+  }
 }
 
-/// What the eclipse does where the phone really is. The glasses go by that and not by the spot chosen:
-/// a few kilometres on, the dark starts at another second, or never.
+/// Who needs the screen to stay on.
+enum Awake {
+  static var by: Set<String> = [] { didSet { UIApplication.shared.isIdleTimerDisabled = !by.isEmpty } }
+}
+
+/// Says when the glasses come off and when they have to be on again, by where the phone really is.
 @Observable final class Today {
-  /// Nothing as long as the phone cannot tell where it is: then the glasses stay on.
-  private(set) var local: Local?
+  /// From when to when they are off, while they are.
+  private(set) var off: DateInterval?
+  /// It will say so, as long as the app stays open.
+  private(set) var ready = false
 
-  /// The half hour before the first bite, until the last.
+  /// The half hour before the first bite, until the last or until the Sun has set.
   static func during(_ local: Local, _ now: Date) -> Bool {
-    now > local.first.addingTimeInterval(-1800) && now < local.last
+    now > local.from.addingTimeInterval(-1800) && now < local.until
   }
-  /// Says it aloud when they may come off, and when they have to be on again.
   func go(_ eclipse: Eclipse, _ spot: Local) async {
-    local = nil
-    await sleep(until: spot.first.addingTimeInterval(-1800))
-    while !Task.isCancelled, Clock.now < spot.last {
-      // A guess is not good enough for taking them off.
-      guard let here = await Whereabouts.now(), here.horizontalAccuracy < 300 else {
-        try? await Task.sleep(for: .seconds(10))
-        continue
-      }
-      let own = eclipse.local(Place(lat: here.coordinate.latitude, lon: here.coordinate.longitude))
-      guard let off = Glasses.off(own), Clock.now < off.end else { return }
-      let soon = off.start.addingTimeInterval(-300)
-      if Clock.now >= soon {
-        local = own
-        return await tell(off)
-      }
-      // People still move: once more when it is about to begin.
-      await sleep(until: soon)
+    while Clock.now < spot.from.addingTimeInterval(-1800) {
+      guard await nap(5) else { return }
     }
+    // By a clock that is an hour fast it would be over already.
+    if !Clock.sure { await Clock.ask() }
+    var guide = Guide(spot)
+    let (steps, begun) = (Steps(), ContinuousClock.now)
+    let clock = Task {
+      while !Task.isCancelled { await nap(await Clock.ask() ? 600 : 30) }
+    }
+    defer {
+      // Whatever ends this, nobody is left without a word.
+      if guide.off != nil { say("on!") }
+      clock.cancel()
+      steps.on = false
+      (off, ready) = (nil, false)
+      Awake.by.remove("today")
+    }
+    repeat {
+      let now = Clock.now
+      steps.on = guide.looks(now)
+      if Clock.sure, let here = steps.next() {
+        // As old as it is: the app may have slept since.
+        guide.saw(
+          eclipse.local(Place(lat: here.coordinate.latitude, lon: here.coordinate.longitude)),
+          now.addingTimeInterval(min(0, here.timestamp.timeIntervalSinceNow)))
+      }
+      let word = guide.tick(now)
+      if off != guide.off { off = guide.off }
+      if ready != guide.ready(now) { ready.toggle() }
+      if guide.awake(now) != Awake.by.contains("today") { Awake.by.formSymmetricDifference(["today"]) }
+      if let word { say(word == .off ? "off!" : "on!") }
+      // Opened late, and perhaps further along the path: only once one knows where, or cannot find out.
+      if guide.done(now), guide.placed || ContinuousClock.now - begun > .seconds(600) { return }
+    } while await nap(0.25)
   }
-  private func tell(_ off: DateInterval) async {
-    UIApplication.shared.isIdleTimerDisabled = true
-    defer { UIApplication.shared.isIdleTimerDisabled = false }
-    let early = Clock.now < off.start
-    await sleep(until: off.start)
-    // A phone that slept in a pocket wakes up later than it was told.
-    if early, !Task.isCancelled, Clock.now < off.end.addingTimeInterval(-5) { say("off!") }
-    await sleep(until: off.end)
-    if !Task.isCancelled, Clock.now < off.end.addingTimeInterval(60) { say("on!") }
-  }
-
-  private func sleep(until then: Date) async {
-    let left = then.timeIntervalSince(Clock.now)
-    if left > 0 { try? await Task.sleep(for: .seconds(left), tolerance: .zero) }
+  @discardableResult private func nap(_ seconds: Double) async -> Bool {
+    try? await Task.sleep(for: .seconds(seconds), tolerance: .milliseconds(50))
+    return !Task.isCancelled
   }
 
   @ObservationIgnored private lazy var voice = AVSpeechSynthesizer()
@@ -79,11 +144,7 @@ extension View {
   /// Black all over for as long as the glasses are off, for whoever stands beside it.
   func dark(_ today: Today) -> some View {
     overlay {
-      if let here = today.local, let off = Glasses.off(here) {
-        TimelineView(.periodic(from: .now, by: 0.25)) { _ in
-          if Glasses.at(Clock.now, here) == .off { Dark(until: off.end) }
-        }
-      }
+      if let off = today.off { Dark(until: off.end) }
     }
   }
 }

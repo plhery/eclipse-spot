@@ -63,6 +63,9 @@ struct SpotSheet: View {
         TimelineView(.everyMinute) { _ in
           if Today.during(local, Clock.now) {
             Label("wear.on", systemImage: "eyeglasses").font(.site(24).weight(.bold))
+            if mine.today.ready { Text("stay").font(.site(19).weight(.semibold)) }
+          } else if local.left(Clock.now, spot.clocks) == .over {
+            Text("over").font(.site(24).weight(.bold))
           } else {
             Text(spot.says).font(.site(19).weight(.semibold))
           }
@@ -151,14 +154,19 @@ struct SpotSheet: View {
       // At its edge nobody is sure of any.
       case .total where !local.edge:
         [
-          Moment(when: local.start, text: Text("dark \(spot.lasts)"), sign: Glasses.off(local) == nil ? .on : .off),
-          Moment(when: local.end, text: Text("light")),
+          Moment(when: local.start, text: Text("dark \(spot.lasts)"), sign: Glasses.off(local) == nil ? .on : .off)
         ]
+          // Where the Sun sets in the dark it does not get light again.
+          + (local.end == local.until && local.until != local.last
+            ? [] : [Moment(when: local.end, text: Text("light"))])
       case .ring where !local.edge: [Moment(when: local.start, text: Text("ring \(spot.lasts)"))]
       default: [Moment(when: local.middle, text: Text("most"))]
       }
     let bells = rings ? Bell.times(local).map { Moment(when: $0, text: Text("bell"), sign: .bell) } : []
-    let ends = [Moment(when: local.first, text: Text("first")), Moment(when: local.last, text: Text("last"))]
+    // Nobody sees what happens under the horizon.
+    var ends: [Moment] = []
+    if local.from == local.first { ends.append(Moment(when: local.first, text: Text("first"))) }
+    if local.until == local.last { ends.append(Moment(when: local.last, text: Text("last"))) }
     return (ends + most + bells).sorted { $0.when < $1.when }
   }
   private func row(_ m: Moment, of all: [Moment]) -> some View {

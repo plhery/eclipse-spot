@@ -88,6 +88,7 @@ const words = (l: Lang, code: Code): Record<string, string> => {
     see: ___,
     off,
     on,
+    stay,
     ...plain
   } = APP[code];
   return {
@@ -101,6 +102,7 @@ const words = (l: Lang, code: Code): Record<string, string> => {
     'away %@': away,
     'off!': own(off, l),
     'on!': own(on, l),
+    stay: own(stay, l),
     'before %@': `${l.before[1]}%@${l.before[2]}`,
     pick: l.intro.steps(false)[0],
     mine: l.mine,
@@ -109,6 +111,7 @@ const words = (l: Lang, code: Code): Record<string, string> => {
     'wear.always': l.wear.always,
     'wear.on': l.wear.on,
     'wear.off': l.wear.off,
+    over: l.past.over,
     'keep.total': l.keep.total,
     'keep.ring': l.keep.ring,
     'keep.none': l.keep.none,
