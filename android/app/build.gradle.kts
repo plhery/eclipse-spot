@@ -12,6 +12,7 @@ android {
     defaultConfig {
         applicationId = "com.plhery.eclipsespot"
         minSdk = 31
+        // 36, not 37: from 37 on, Google wants the location button, with a tap at every start. On the day nobody should have to think of that.
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
@@ -52,6 +53,11 @@ android {
             it.jvmArgs("--add-exports=java.base/jdk.internal.access=ALL-UNNAMED", "--add-opens=java.base/java.io=ALL-UNNAMED")
         }
     }
+}
+
+androidComponents.onVariants(androidComponents.selector().withBuildType("release")) { release ->
+    val target = release.targetSdk.apiLevel
+    check(target == 36) { "The store gets the app built for Android 16 (36), not for $target: the reason is beside targetSdk" }
 }
 
 dependencies {
