@@ -7,7 +7,7 @@ export const fr: About = {
     'Pas de cookies, pas de compte, pas de publicité. Nous comptons les visites, quelques clics et les moments où il y a trop de monde, jamais les endroits que vous regardez ni ce que vous écrivez.',
   fetched:
     'Votre navigateur demande la carte à OpenFreeMap et, en Espagne, la photo à l’Instituto Geográfico Nacional. Ils voient votre adresse IP et la zone affichée à l’écran. Tout le reste vient de chez nous, en passant par Cloudflare. Nous répondons à vos recherches sans les garder. « Itinéraire » et Street View ouvrent Google, qui voit l’endroit. Les endroits que vous regardez, votre langue et ce que voit la caméra restent sur votre appareil.',
-  app: 'L’app Eclipse Spot pour téléphone ne compte rien. Quand vous ouvrez un endroit, nous vous envoyons le terrain autour, sans garder qui l’a demandé. Le jour de l’éclipse, elle suit votre position pour vous dire quand enlever vos lunettes et quand les remettre. Cela reste sur votre téléphone.',
+  app: 'L’app Eclipse Spot pour téléphone ne compte rien. Quand vous ouvrez un endroit, nous vous envoyons le terrain autour, sans garder qui l’a demandé. Le jour de l’éclipse, elle suit votre position pour vous dire quand enlever vos lunettes et quand les remettre. Cela reste sur votre téléphone. Les endroits que vous enregistrez font partie de la sauvegarde du téléphone, s’il en fait une.',
   sure: 'Est-ce fiable\u202f?',
   measured:
     'Les arbres et les bâtiments sont mesurés depuis l’espace. L’erreur peut atteindre quelques mètres, et les arbres poussent. Allez donc sur place la veille, à la même heure. Les heures sont justes à quelques secondes près, le bord de la bande sur la carte à un kilomètre près environ.',
