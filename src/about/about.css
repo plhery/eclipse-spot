@@ -20,7 +20,8 @@ main {
 }
 h1 {
   margin: 20px 0 0;
-  font-size: 34px;
+  /* The German name of a privacy policy is one long word. */
+  font-size: min(34px, 8.9vw);
   line-height: 1.1;
   letter-spacing: -0.02em;
 }
