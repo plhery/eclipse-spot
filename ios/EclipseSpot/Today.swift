@@ -123,6 +123,8 @@ enum Awake {
       }
     }
     let (steps, begun) = (Steps(), ContinuousClock.now)
+    // Before it is asked how loud it is.
+    voice.listens = true
     let clock = Task {
       var answered: ContinuousClock.Instant?
       while !Task.isCancelled {

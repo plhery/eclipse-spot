@@ -8,7 +8,7 @@ export const pt: About = {
   fetched:
     'Seu navegador busca o mapa no OpenFreeMap e, na Espanha, a foto no Instituto Geográfico Nacional. Eles veem seu endereço IP e a área que está na sua tela. Todo o resto vem de nós, passando pela Cloudflare. O que você busca é respondido e não fica guardado. “Como chegar” e o Street View abrem o Google, que vê o lugar. Os lugares que você olha, seu idioma e o que a câmera vê ficam só no seu aparelho.',
   app:
-    'O app para celular não conta nada. No dia, ele acompanha onde você está para avisar quando tirar os óculos e quando colocá-los de novo. Isso não sai do seu celular.',
+    'O app Eclipse Spot para celular não faz estatísticas. Quando você abre um lugar, enviamos o terreno em volta, sem guardar quem pediu. No dia do eclipse, ele acompanha onde você está para avisar quando tirar os óculos e quando colocá-los de novo. Isso não sai do seu celular.',
   sure: 'Dá para confiar?',
   measured:
     'Árvores e prédios são medidos por satélite. Pode haver metros de erro, e as árvores crescem. Então vá ao lugar na véspera, no mesmo horário. Os horários têm poucos segundos de erro; a borda da faixa, cerca de um quilômetro.',

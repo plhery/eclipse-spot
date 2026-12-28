@@ -8,7 +8,7 @@ export const fr: About = {
   fetched:
     'Votre navigateur demande la carte à OpenFreeMap et, en Espagne, la photo à l’Instituto Geográfico Nacional. Ils voient votre adresse IP et la zone affichée à l’écran. Tout le reste vient de chez nous, en passant par Cloudflare. Nous répondons à vos recherches sans les garder. « Itinéraire » et Street View ouvrent Google, qui voit l’endroit. Les endroits que vous regardez, votre langue et ce que voit la caméra restent sur votre appareil.',
   app:
-    'L’app pour téléphone ne compte rien. Le jour même, elle suit votre position pour vous dire quand enlever vos lunettes et quand les remettre. Cela reste sur votre téléphone.',
+    'L’app Eclipse Spot pour téléphone ne compte rien. Quand vous ouvrez un endroit, nous vous envoyons le terrain autour, sans garder qui l’a demandé. Le jour de l’éclipse, elle suit votre position pour vous dire quand enlever vos lunettes et quand les remettre. Cela reste sur votre téléphone.',
   sure: 'Est-ce fiable\u202f?',
   measured:
     'Les arbres et les bâtiments sont mesurés depuis l’espace. L’erreur peut atteindre quelques mètres, et les arbres poussent. Allez donc sur place la veille, à la même heure. Les heures sont justes à quelques secondes près, le bord de la bande sur la carte à un kilomètre près environ.',
