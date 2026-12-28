@@ -32,6 +32,8 @@ export class Eyes {
   private stream: MediaStream | null = null;
   private awake: WakeLockSentinel | null = null;
   private found = false;
+  private turns = false;
+  private waiting?: ReturnType<typeof setTimeout>;
   /** Degrees a finger on the Sun may be beside it. */
   private near = 0;
   private over = new AbortController();
@@ -49,6 +51,7 @@ export class Eyes {
   /** `turns`: whether it may know how the phone is held. */
   async open(turns: Promise<boolean>) {
     const { signal } = this.over;
+    signal.addEventListener('abort', () => clearTimeout(this.waiting));
     this.wake();
     document.addEventListener('visibilitychange', () => this.back(), { signal });
     if (await turns) {
@@ -56,20 +59,32 @@ export class Eyes {
       const hear = (e: Event) => this.hear(e as unknown as Reading, e.type === 'deviceorientationabsolute');
       addEventListener('deviceorientation', hear, { signal });
       addEventListener('deviceorientationabsolute', hear, { signal });
-      await new Promise((done) => setTimeout(done, PATIENCE));
+      this.turns = true;
     }
-    if (signal.aborted || this.found) return;
-    this.byHand = true;
-    this.changed();
+    if (!signal.aborted) this.wait();
+  }
+  /** For a while. Without a word from the compass there is always a finger. */
+  private wait() {
+    clearTimeout(this.waiting);
+    this.waiting = setTimeout(
+      () => {
+        if (this.found) return;
+        this.byHand = true;
+        this.changed();
+      },
+      this.turns ? PATIENCE : 0,
+    );
   }
   private hear(r: Reading, absolute: boolean) {
+    if (document.hidden) return;
     this.compass.hear(r, performance.now(), absolute || r.absolute === true);
     if (this.found || this.compass.north === null) return;
     // Only now is there anything to draw over a picture.
     this.found = true;
     this.byHand = false;
     this.changed();
-    this.look();
+    // Whoever has said no isn't asked again, unless they have been sent to the phone's settings.
+    if (!this.refused || this.blocked) this.look(this.blocked);
     this.where(false);
   }
   shut() {
@@ -121,11 +136,12 @@ export class Eyes {
   }
   private back() {
     if (document.hidden) {
-      this.sees = false;
+      this.sees = this.found = false;
+      this.compass.forget();
       return this.stop();
     }
     this.wake();
-    if (this.found && !this.refused) this.look();
+    this.wait();
   }
 
   /** Where the phone is. Nobody is asked before it is needed: one question at a time is enough. */

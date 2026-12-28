@@ -44,19 +44,19 @@ export class Compass {
   private mass = 0;
   private sure = false;
   private last = 0;
-  private turning = 0;
-  private heard = 0;
+  /** It says how it turns, and not only where north is. */
+  private turning = false;
 
-  /** `at` in milliseconds. */
+  /** Nothing is told to a page that nobody sees, and afterwards the phone may count from another start. */
+  forget() {
+    this.own = this.north = null;
+    this.mass = 0;
+    this.turning = this.sure = this.shown = false;
+  }
+
+  /** `at` in milliseconds. A phone that lies still says nothing for a while. */
   hear(r: Reading, at: number, absolute = r.absolute === true) {
     if (r.alpha == null || r.beta == null || r.gamma == null) return;
-    // Nothing is told to a page that nobody sees, and afterwards the phone may count from another start.
-    if (at - this.heard > 1000) {
-      this.own = this.north = null;
-      this.mass = this.turning = 0;
-      this.sure = this.shown = false;
-    }
-    this.heard = at;
     const now = axes(r.alpha, r.beta, r.gamma);
     if (typeof r.webkitCompassHeading === 'number') {
       this.own = now;
@@ -64,9 +64,9 @@ export class Compass {
     } else if (!absolute) {
       // From now on the compass only says where north is in this.
       if (!this.turning) [this.north, this.mass] = [null, 0];
-      this.turning = at;
+      this.turning = true;
       this.own = now;
-    } else if (this.own && this.turning && at - this.turning < 1000) {
+    } else if (this.own && this.turning) {
       let [across, along] = [0, 0];
       for (const i of [0, 1, 2]) {
         const [a, b] = [this.own[i], now[i]];
@@ -75,7 +75,6 @@ export class Compass {
       }
       this.lean(Math.atan2(across, along) / RAD, 1, at);
     } else {
-      this.turning = 0;
       this.own = this.own ? calm(this.own, now) : now;
       this.north = 0;
     }

@@ -95,6 +95,7 @@ describe('north on an iPhone', () => {
     const c = new Compass();
     let t = hold(c, 0, 5, () => iphone(200, 120, 3, 77));
     c.shown = true;
+    c.forget();
     t += 20e3;
     c.hear({ ...iphone(200, 120, 3, 177), webkitCompassAccuracy: -1 }, t);
     expect(c.north).toBeNull();
@@ -134,9 +135,19 @@ describe('north on an Android phone', () => {
   it('is looked for again when the page was away', () => {
     const c = new Compass();
     for (let i = 0; i < 200; i++) tell(c, i * 16, 140, 60, -4, 33);
-    c.shown = true;
+    c.forget();
     for (let i = 0; i < 10; i++) tell(c, 60e3 + i * 16, 140, 60, -4, 96);
     expect(off(c, 140, 60, -4)).toBeLessThan(0.1);
+  });
+  it('stays where the Sun was shown while the phone lies still and says nothing', () => {
+    const c = new Compass();
+    for (let i = 0; i < 2000; i++) tell(c, i * 16, 140, 60, -4, 33);
+    c.shown = true;
+    for (let i = 0; i < 100; i++) c.hear({ alpha: 170, beta: 60, gamma: -4, absolute: true }, 60e3 + i * 16);
+    expect(c.shown).toBe(true);
+    expect(off(c, 140, 60, -4)).toBeLessThan(9);
+    for (let i = 0; i < 400; i++) tell(c, 62e3 + i * 16, 140, 60, -4, 33);
+    expect(off(c, 140, 60, -4)).toBeLessThan(9);
   });
   it('is nowhere on a phone that has no compass', () => {
     const c = new Compass();

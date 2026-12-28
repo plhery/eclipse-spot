@@ -24,7 +24,7 @@ export const SKY: Record<Code, typeof en> = {
   en,
   es: {
     rough: 'Más o menos aquí',
-    tap: '¿Aparece el Sol de verdad en la pantalla? Tócalo ahí.',
+    tap: '¿Aparece el Sol real en la pantalla? Tócalo ahí.',
     never: 'No mires al Sol, ni siquiera por encima del teléfono.',
     wrong: 'Eso no es el Sol.',
     away: 'A %@ de aquí',
@@ -53,7 +53,7 @@ export const SKY: Record<Code, typeof en> = {
     camera: 'Autoriser la caméra',
     settings: 'Autorisez la caméra dans les réglages du navigateur.',
     place: 'La position du Soleil dépend de l’endroit où vous êtes.',
-    drag: 'Faites glisser pour regarder autour.',
+    drag: 'Glissez le doigt pour regarder autour de vous.',
   },
   de: {
     rough: 'Ungefähr hier',
