@@ -38,6 +38,11 @@ it('gives everybody their share, and lets it grow back', () => {
   expect([may('a'), may('a'), may('a'), may('a'), may('b')]).toEqual([true, true, true, false, true]);
   t = 2100;
   expect([may('a'), may('a')]).toEqual([true, false]);
+  // Six seconds after they last came they have it all back: nobody's address is kept longer than that.
+  t = 6000;
+  expect(may.forget()).toBe(1);
+  t = 8100;
+  expect(may.forget()).toBe(0);
 });
 it('keeps what it has at hand under a weight, whatever kind it is', async () => {
   const keep = shelf(10000);

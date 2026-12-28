@@ -48,6 +48,8 @@ const turn = line(Number(process.env.AT_ONCE ?? 10), 180);
 const maySquare = allowance(90, 0.5);
 const maySearch = allowance(30, 0.5);
 const mayHills = allowance(400, 8);
+/** What the privacy page says: a visitor's address is held for a few minutes. */
+setInterval(() => [maySquare, maySearch, mayHills].forEach((may) => may.forget()), 60e3).unref();
 const MOST = Number(process.env.CACHE_GB ?? 20) * 1e9;
 /** Pieces of hill asked of Amazon at a time. Each is held here until it is on disk. */
 const lift = line(40, 5000);

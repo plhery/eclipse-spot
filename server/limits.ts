@@ -79,10 +79,10 @@ export function shelf(most: number) {
   return Object.assign(keep, { weight: () => all });
 }
 
-/** Everybody may do a lot at once, then so much per second. */
+/** Everybody may do a lot at once, then so much per second. Who has it all back again can be forgotten. */
 export function allowance(most: number, perSecond: number, now = Date.now) {
   const left = new Map<string, { n: number; at: number }>();
-  return (who: string) => {
+  const may = (who: string) => {
     const t = now();
     const had = left.get(who) ?? { n: most, at: t };
     const n = Math.min(most, had.n + ((t - had.at) / 1000) * perSecond);
@@ -91,6 +91,15 @@ export function allowance(most: number, perSecond: number, now = Date.now) {
     if (left.size > 5000) left.delete(left.keys().next().value!);
     return n >= 1;
   };
+  /** Says how many are still known. The map is in the order they last came. */
+  const forget = () => {
+    for (const [who, { at }] of left) {
+      if (now() - at < (most / perSecond) * 1000) break;
+      left.delete(who);
+    }
+    return left.size;
+  };
+  return Object.assign(may, { forget });
 }
 /** Behind Cloudflare everybody comes from the same address, and it says who it really is. */
 export const visitor = (req: IncomingMessage) =>
