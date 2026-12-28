@@ -1,14 +1,13 @@
 // The ground around you from above, turned so that the Sun is ahead.
 import { HOUSE, TREE, type Around } from './around';
 import { inFront, shaded } from './judge';
-import { L, rtl } from './lang';
+import { rtl } from './lang';
 import type { Photos } from './photo';
 import { clamp, cross, fit, INK, PAPER, RAD, type Scene } from './scene';
 import { photographed, USE } from './tiles';
+import { ruler } from './words';
 
 let shade: HTMLCanvasElement | null = null;
-/** Round lengths to measure the map by, in metres. */
-const BARS = [1, 2, 5].flatMap((n) => [1, 10, 100, 1000, 10000].map((k) => n * k)).sort((a, b) => a - b);
 
 const INKS = [0xffa8cfdf, 0xffe4f1f8, 0xffd8c08a, 0xffa8cfdf, 0xffa8cfdf, 0xffa8cfdf, 0xffa8cfdf];
 let sheet: { of: Around; version: number; canvas: HTMLCanvasElement } | null = null;
@@ -190,8 +189,7 @@ export function drawFloor(
   c.font = "600 15px 'Familjen Grotesk Variable', 'Readex Pro Variable', sans-serif";
   c.textAlign = rtl ? 'right' : 'left';
   c.textBaseline = 'middle';
-  const bar = BARS.find((m) => m * z > 44) ?? 50000;
-  const says = bar < 1000 ? `${bar} ${L.units.m}` : `${bar / 1000} ${L.units.km}`;
+  const [bar, says] = ruler(44 / z);
   const at = rtl ? w - pin.edge : pin.edge;
   const upto = at + (rtl ? -bar : bar) * z;
   const [ink, rim] = ground < 0.5 ? [INK, '#fff9eecc'] : [PAPER, '#221a3a99'];

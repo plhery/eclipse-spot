@@ -17,6 +17,7 @@ const {
   lasts,
   metres,
   percent,
+  ruler,
   say,
   titled,
   was,
@@ -344,6 +345,15 @@ it('writes numbers people read', () => {
   expect(clock(Date.parse('2027-08-02T08:45:00Z'), 'Africa/Casablanca')).toBe('08:45');
   expect(clock(Date.parse('2033-03-30T18:00:00Z'), 'America/Vancouver')).toBe('11:00');
   expect(clock(Date.parse('2030-06-01T06:00:00Z'), 'Asia/Almaty')).toBe('11:00');
+});
+
+it('measures the map in what the words use', () => {
+  const all = () => [0.4, 14, 20, 210, 480, 700, 3000, 61000].map((least) => ruler(least)[1]);
+  expect(all()).toEqual(['1 m', '20 m', '50 m', '500 m', '500 m', '1 km', '5 km', '100 km']);
+  vi.stubGlobal('navigator', { language: 'en-US' });
+  expect(all()).toEqual(['2 ft', '50 ft', '100 ft', '1000 ft', '1 mi', '1 mi', '2 mi', '50 mi']);
+  expect(ruler(14)[0]).toBeCloseTo(15.24);
+  vi.stubGlobal('navigator', { language: 'en-GB' });
 });
 
 describe('the day it is there', () => {

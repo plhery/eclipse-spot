@@ -142,6 +142,19 @@ export const distance = (km: number) => {
   return `${n < 9.5 ? tenth().format(Math.max(0.1, n)) : round(n)} ${american() ? 'mi' : L.units.km}`;
 };
 
+/** The shortest round length over `least` metres, in metres too, and what to call it: to measure the map by. */
+export const ruler = (least: number): [metres: number, says: string] => {
+  const [small, big] = american() ? [0.3048, 1609.344] : [1, 1000];
+  const round = (unit: number) => {
+    const ten = 10 ** Math.max(0, Math.floor(Math.log10(least / unit)));
+    return [1, 2, 5, 10].map((n) => n * ten).find((n) => n * unit > least)!;
+  };
+  const near = round(small);
+  if (near * small < 600) return [near * small, `${near} ${american() ? 'ft' : L.units.m}`];
+  const far = round(big);
+  return [far * big, `${far} ${american() ? 'mi' : L.units.km}`];
+};
+
 export type Act = 'sure' | 'move' | 'stand' | 'map' | 'wait' | 'away' | 'next';
 export type Said = { big: string; line: string; act: Act };
 
