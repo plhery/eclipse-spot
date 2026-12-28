@@ -12,7 +12,7 @@ android {
     defaultConfig {
         applicationId = "com.plhery.eclipsespot"
         minSdk = 31
-        // 36, not 37: from 37 on, Google wants the location button, with a tap at every start. On the day nobody should have to think of that.
+        // 36, not 37: from 37 on, Google has stricter rules for the precise place, which the app needs on the day. Nothing in it needs 37.
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
