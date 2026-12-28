@@ -20,6 +20,10 @@
   height: 100%;
   object-fit: cover;
 }
+/* The words up there can be read over a white sky too. */
+.look canvas {
+  background: linear-gradient(#221a3a99, #221a3a00 calc(env(safe-area-inset-top) + 120px));
+}
 .look .close {
   top: max(12px, env(safe-area-inset-top));
   border-radius: 50%;

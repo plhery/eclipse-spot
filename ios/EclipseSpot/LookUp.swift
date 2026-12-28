@@ -61,10 +61,14 @@ struct LookUp: View {
       .accessibilityHidden(true)
     }
     .background {
-      if let lens = eyes.lens {
-        Preview(lens: lens)
-      } else {
-        LinearGradient(colors: [Color(hex: 0x4FA9D6), Color(hex: 0xCFE9EA)], startPoint: .top, endPoint: .bottom)
+      ZStack(alignment: .top) {
+        if let lens = eyes.lens {
+          Preview(lens: lens)
+        } else {
+          LinearGradient(colors: [Color(hex: 0x4FA9D6), Color(hex: 0xCFE9EA)], startPoint: .top, endPoint: .bottom)
+        }
+        // The words up there can be read over a white sky too.
+        LinearGradient(colors: [Look.ink.opacity(0.6), .clear], startPoint: .top, endPoint: .bottom).frame(height: 170)
       }
     }
     .ignoresSafeArea()
