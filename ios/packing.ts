@@ -57,6 +57,7 @@ export const words = (l: Lang, code: Code): Record<string, string> => {
     off,
     on,
     stay,
+    loud,
     ...plain
   } = APP[code];
   const { rough, tap, never, wrong, away, camera } = SKY[code];
@@ -78,6 +79,7 @@ export const words = (l: Lang, code: Code): Record<string, string> => {
     'off!': own(off, l),
     'on!': own(on, l),
     stay: own(stay, l),
+    loud: own(loud, l),
     'before %@': `${l.before[1]}%@${l.before[2]}`,
     pick: l.intro.steps(false)[0],
     mine: l.mine,

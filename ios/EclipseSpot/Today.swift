@@ -39,8 +39,12 @@ enum Clock {
     private static var phone: Date { .now }
   #endif
 
+  /// When it was last sure of the phone's own clock.
+  private static var last: (time: Date, at: ContinuousClock.Instant)?
+  /// Somebody may set the phone's clock at any moment, also in the dark: then it counts on from what it knew.
   static var now: Date {
-    let time = told.map { $0.time.addingTimeInterval((ContinuousClock.now - $0.at) / .seconds(1)) } ?? phone
+    if told == nil, sure { last = (phone, .now) }
+    let time = (told ?? last).map { $0.time.addingTimeInterval((ContinuousClock.now - $0.at) / .seconds(1)) } ?? phone
     return time.addingTimeInterval(shift)
   }
   /// How far that is from the clock that counts down on the screen.
@@ -89,6 +93,8 @@ enum Awake {
   private(set) var off: DateInterval?
   /// It will say so, as long as the app stays open.
   private(set) var ready = false
+  /// It would, with the sound turned up.
+  private(set) var mute = false
 
   /// The half hour before the first bite, until the last or until the Sun has set.
   static func during(_ local: Local, _ now: Date) -> Bool {
@@ -123,6 +129,7 @@ enum Awake {
         // An answer is good for ten minutes, unless somebody sets the phone's clock.
         let old = answered.map { ContinuousClock.now - $0 > .seconds(600) } ?? true
         if !Clock.sure || old, await Clock.ask() { answered = .now }
+        voice.listens = true
         await nap(30)
       }
     }
@@ -131,7 +138,8 @@ enum Awake {
       if guide.off != nil { back(at: Clock.now) }
       clock.cancel()
       steps.on = false
-      (off, ready) = (nil, false)
+      voice.listens = false
+      (off, ready, mute) = (nil, false, false)
     }
     repeat {
       let now = Clock.now
@@ -142,10 +150,13 @@ enum Awake {
           eclipse.local(Place(lat: here.coordinate.latitude, lon: here.coordinate.longitude)),
           now.addingTimeInterval(min(0, here.timestamp.timeIntervalSinceNow)))
       }
-      let word = guide.tick(now)
+      let loud = voice.isLoud
+      let word = guide.tick(now, loud: loud)
       if off != guide.off { off = guide.off }
       if let off { ring(at: off.end) }
-      if ready != (Clock.sure && guide.ready(now)) { ready.toggle() }
+      let can = Clock.sure && guide.ready(now)
+      if ready != (can && loud) { ready.toggle() }
+      if mute != (can && !loud) { mute.toggle() }
       stayAwake(guide)
       switch word {
       case .off: voice.say("off!")
@@ -170,9 +181,8 @@ enum Awake {
     ring(at: now)
     voice.say("on!") {
       // Behind another app nobody has heard it, nor with the sound turned down, or in somebody's headphones.
-      let sound = AVAudioSession.sharedInstance()
-      guard UIApplication.shared.applicationState != .background, sound.outputVolume > 0.2,
-        sound.currentRoute.outputs.contains(where: { $0.portType == .builtInSpeaker })
+      guard UIApplication.shared.applicationState != .background, self.voice.isLoud,
+        AVAudioSession.sharedInstance().currentRoute.outputs.contains(where: { $0.portType == .builtInSpeaker })
       else { return }
       Bell.back(nil)
       self.rung = nil
@@ -190,12 +200,26 @@ enum Awake {
     Bell.back(end)
   }
   @ObservationIgnored private lazy var voice = Voice()
+  /// To hear whether it is loud enough: the one of the two that never does any harm.
+  func hear() { voice.say("on!") }
 }
 
 /// Says it aloud, on a silent phone too: nobody looks at a screen then.
 @MainActor private final class Voice: NSObject, AVSpeechSynthesizerDelegate {
   private let speaker = AVSpeechSynthesizer()
+  private let sound = AVAudioSession.sharedInstance()
   private var heard: (() -> Void)?
+
+  /// Whether anybody would hear it.
+  var isLoud: Bool { sound.outputVolume > 0.2 }
+  /// Only an app that may play something is told how loud the phone is. Whatever else plays goes on.
+  var listens = false {
+    didSet {
+      if speaker.isSpeaking { return }
+      if listens { try? sound.setCategory(.playback, options: .mixWithOthers) }
+      try? sound.setActive(listens, options: listens ? [] : .notifyOthersOnDeactivation)
+    }
+  }
 
   override init() {
     super.init()
@@ -204,7 +228,7 @@ enum Awake {
   /// - Parameter heard: once it has been said.
   func say(_ words: String.LocalizationValue, heard: (() -> Void)? = nil) {
     AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
-    try? AVAudioSession.sharedInstance().setCategory(.playback, options: .duckOthers)
+    try? sound.setCategory(.playback, options: .duckOthers)
     // What it was still saying no longer counts.
     speaker.stopSpeaking(at: .immediate)
     self.heard = heard
@@ -213,7 +237,12 @@ enum Awake {
     speaker.speak(said)
   }
   nonisolated func speechSynthesizer(_: AVSpeechSynthesizer, didFinish _: AVSpeechUtterance) {
-    Task { @MainActor in heard?() }
+    Task { @MainActor in
+      heard?()
+      // The music comes back.
+      try? sound.setActive(false, options: .notifyOthersOnDeactivation)
+      if listens { listens = true }
+    }
   }
 }
 

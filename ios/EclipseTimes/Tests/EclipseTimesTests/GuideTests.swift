@@ -17,9 +17,11 @@ private struct Day {
   var off = 0.0
 
   /// `place`: where the phone is, if it can tell. `fast`: how far ahead of the time its clock is. `asleep`: when it is.
+  /// `loud`: when anybody would hear it.
   init(
     chosen: Place = malaga, place: (Date) -> Place?, truly: ((Date) -> Place)? = nil,
-    fast: (Date) -> Double = { _ in 0 }, asleep: (Date) -> Bool = { _ in false }
+    fast: (Date) -> Double = { _ in 0 }, asleep: (Date) -> Bool = { _ in false },
+    loud: (Date) -> Bool = { _ in true }
   ) {
     let spot = eclipse.local(chosen)
     var guide = Guide(spot)
@@ -32,7 +34,7 @@ private struct Day {
         asked = real
         guide.saw(eclipse.local(here), clock)
       }
-      if let word = guide.tick(clock) { words.append((word, real)) }
+      if let word = guide.tick(clock, loud: loud(real)) { words.append((word, real)) }
       if guide.off != nil {
         off += 0.25
         let there = truly?(real) ?? place(real) ?? chosen
@@ -119,6 +121,16 @@ private func between(_ a: Place, _ b: Place, _ share: Double) -> Place {
       place: { _ in malaga },
       asleep: { $0 > there.start.addingTimeInterval(30) && $0 < there.end.addingTimeInterval(20) })
     #expect(over.words.map(\.0) == [.off, .on])
+  }
+  @Test func withTheSoundTurnedDownTheyStayOn() {
+    #expect(Day(place: { _ in malaga }, loud: { _ in false }).words.isEmpty)
+    // Turned up in the dark, for what is left of it; and down again they still have to be on in time.
+    let day = Day(
+      place: { _ in malaga },
+      loud: { $0 > there.start.addingTimeInterval(30) && $0 < there.start.addingTimeInterval(40) })
+    #expect(day.words.map(\.0) == [.off, .on] && day.hurt == 0)
+    #expect(abs(day.words[0].1.timeIntervalSince(there.start) - 30) < 0.5)
+    #expect(abs(day.words[1].1.timeIntervalSince(window.end)) < 0.5)
   }
   @Test func neverForARing() {
     let ring = on("2027-02-06")

@@ -64,7 +64,18 @@ struct SpotSheet: View {
           if Today.during(local, Clock.now) {
             VStack(alignment: .leading, spacing: 6) {
               Label("wear.on", systemImage: "eyeglasses").font(.site(24).weight(.bold))
-              if mine.today.ready { Text("stay").font(.site(19).weight(.semibold)) }
+              if mine.today.ready || mine.today.mute {
+                Text(mine.today.ready ? "stay" : "loud").font(.site(19).weight(.semibold))
+                Button { mine.today.hear() } label: {
+                  Label("hear", systemImage: "speaker.wave.2.fill")
+                    .font(.site(17).weight(.bold))
+                    .padding(.horizontal, 16)
+                    .frame(minHeight: 48)
+                    .background(Look.sand, in: .rect(cornerRadius: 18))
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 4)
+              }
             }
           } else if local.left(Clock.now, spot.clocks) == .over {
             Text("over").font(.site(24).weight(.bold))

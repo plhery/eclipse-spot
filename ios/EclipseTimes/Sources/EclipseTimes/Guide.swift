@@ -26,12 +26,14 @@ public struct Guide: Sendable {
   }
 
   /// What to say now, if anything. To be asked more than once a second: the phone may set its clock right at any time.
-  public mutating func tick(_ now: Date) -> Word? {
+  /// - Parameter loud: whether it can be heard. If not, they stay on: nobody would hear either that they have to be on
+  ///   again.
+  public mutating func tick(_ now: Date, loud: Bool = true) -> Word? {
     let was = off != nil
     off = local.flatMap(Glasses.off).flatMap { $0.start < now && now < $0.end ? $0 : nil }
     // Whoever stands in the dark with them off keeps them off, signal or not.
     if !was, let end = off?.end,
-      abs(now.timeIntervalSince(seen)) > Self.fresh || end.timeIntervalSince(now) < Self.least
+      !loud || abs(now.timeIntervalSince(seen)) > Self.fresh || end.timeIntervalSince(now) < Self.least
     {
       off = nil
     }
