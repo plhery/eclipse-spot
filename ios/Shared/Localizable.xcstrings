@@ -285,7 +285,7 @@
     "it": {
      "stringUnit": {
       "state": "translated",
-      "value": "Consenti la fotocamera"
+      "value": "Consenti l’uso della fotocamera"
      }
     },
     "ar": {
@@ -469,6 +469,65 @@
      "stringUnit": {
       "state": "translated",
       "value": "أول قضمة"
+     }
+    }
+   }
+  },
+  "hear": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Try the sound"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Probar el sonido"
+     }
+    },
+    "es-419": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Probar el sonido"
+     }
+    },
+    "es-AR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Probar el sonido"
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Testar o som"
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tester le son"
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ton testen"
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Prova l’audio"
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "جرّب الصوت"
      }
     }
    }
@@ -882,6 +941,65 @@
      "stringUnit": {
       "state": "translated",
       "value": "موقعه في السماء"
+     }
+    }
+   }
+  },
+  "loud": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Turn the sound up to hear when to take them off."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sube el volumen para oír cuándo puedes estar sin gafas."
+     }
+    },
+    "es-419": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sube el volumen para oír cuándo puedes estar sin lentes."
+     }
+    },
+    "es-AR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sube el volumen para oír cuándo puedes estar sin anteojos."
+     }
+    },
+    "pt-BR": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aumente o volume para ouvir a hora de tirar os óculos."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Montez le son pour entendre quand enlever les lunettes."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mach den Ton lauter, damit du hörst, wann die Brille ab darf."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Alza il volume per sentire quando togliere gli occhiali."
+     }
+    },
+    "ar": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ارفع الصوت كي تسمع متى تنزع النظارات."
      }
     }
    }
@@ -1724,19 +1842,19 @@
     "es": {
      "stringUnit": {
       "state": "translated",
-      "value": "Deja la app abierta: te dirá cuándo mirar sin gafas."
+      "value": "Deja la app abierta: te dirá cuándo puedes estar sin gafas."
      }
     },
     "es-419": {
      "stringUnit": {
       "state": "translated",
-      "value": "Deja la app abierta: te dirá cuándo mirar sin lentes."
+      "value": "Deja la app abierta: te dirá cuándo puedes estar sin lentes."
      }
     },
     "es-AR": {
      "stringUnit": {
       "state": "translated",
-      "value": "Deja la app abierta: te dirá cuándo mirar sin anteojos."
+      "value": "Deja la app abierta: te dirá cuándo puedes estar sin anteojos."
      }
     },
     "pt-BR": {
