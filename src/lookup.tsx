@@ -10,10 +10,12 @@ import { SKY } from './lang/sky';
 import './lookup.css';
 import { fit, INK, PAPER } from './scene';
 import { show } from './show';
-import { always, clock, distance, tight } from './words';
+import { always, clock, distance, tight, upper, where } from './words';
 
 const SUN = '#ffb84d';
 const SHADE = '#221a3a59';
+/** Pixels from the edge of the screen where a finger only holds the phone. */
+const EDGE = 24;
 const MINUTE = 60e3;
 const RAD = Math.PI / 180;
 
@@ -62,6 +64,8 @@ export function LookUp({ eclipse, local, lat, lon, zone, name, day, turns, onClo
   const [, again] = useState(0);
   /** Somebody has just said that something else is the Sun. */
   const [missed, setMissed] = useState(0);
+  /** A finger has looked around. */
+  const [round, setRound] = useState(false);
   const path = useMemo(() => wayOf(eclipse, local, lat, lon), []);
   const words = SKY[code];
 
@@ -84,7 +88,7 @@ export function LookUp({ eclipse, local, lat, lon, zone, name, day, turns, onClo
       const gaze = e.gaze(w, h);
       if (!gaze) return;
       if (!e.sees) ground(c, gaze);
-      paint(c, gaze, w, h, path, zone, e.byHand || e.wrong !== null ? 0 : e.doubt);
+      paint(c, gaze, w, h, path, zone, e.doubt);
     };
     draw();
     // The Sun goes up and down, and the glasses on and off, while somebody looks.
@@ -117,6 +121,7 @@ export function LookUp({ eclipse, local, lat, lon, zone, name, day, turns, onClo
     const [x, y] = [at(e).x - d.from.x, at(e).y - d.from.y];
     d.far ||= Math.hypot(x, y) > 8;
     if (!d.far || !eyes.current!.byHand) return;
+    setRound(true);
     const each = Math.max(w, h) / 69;
     eyes.current!.turned = {
       azimuth: (d.turned.azimuth - x / each + 360) % 360,
@@ -128,6 +133,7 @@ export function LookUp({ eclipse, local, lat, lon, zone, name, day, turns, onClo
     drag.current = null;
     if (!d || d.far || !e.isPrimary) return;
     const { clientWidth: w, clientHeight: h } = canvas.current!;
+    if (Math.min(d.from.x, d.from.y, w - d.from.x, h - d.from.y) < EDGE) return;
     const right = await eyes.current?.set(d.from, w, h);
     if (right === false) setMissed((n) => n + 1);
     else if (right) setMissed(0);
@@ -135,15 +141,22 @@ export function LookUp({ eclipse, local, lat, lon, zone, name, day, turns, onClo
 
   const e = eyes.current;
   const far = e?.here ? km(e.here.lat, e.here.lon, lat, lon) : null;
-  const there = far !== null && far <= 1;
+  const within = e?.here?.within ?? 0;
+  const there = far !== null && far + within <= 1;
   const now = Date.now();
   const during = local.kind !== 'none' && now > local.first - 30 * MINUTE && now < local.last;
   const suns = e?.suns() ?? [];
   /** The Sun has set for sure where the phone is. */
-  const night = suns.every((s) => s.altitude < (e?.here ? -1 : -15));
+  const night = !!e?.here && suns.every((s) => s.altitude < -1);
   const bright = suns.length > 0 && suns.every((s) => s.altitude > 3);
-  const compass = e && !e.byHand && e.wrong === null && e.gaze(1, 1);
-  const hint = missed ? words.wrong : !compass ? '' : e.sees && bright ? words.tap : words.rough;
+  const hint = () => {
+    if (e?.byHand) return round ? '' : words.drag;
+    if (missed) return words.wrong;
+    if (!e?.gaze(1, 1) || e.exact) return '';
+    if (e.place === 'asked') return words.place;
+    return e.sees && bright && !e.place ? words.tap : words.rough;
+  };
+  const said = !during && !e?.refused && hint();
 
   return (
     <dialog ref={box} class="look" aria-label={L.look} tabIndex={-1} onClose={onClose}>
@@ -159,34 +172,34 @@ export function LookUp({ eclipse, local, lat, lon, zone, name, day, turns, onClo
       <p class="title">
         <bdi>{name}</bdi>
         <small>{day}</small>
+        {e?.byHand && <small>{upper(where(path.best))}</small>}
         {/* What is behind the phone is not what one will see there. */}
-        {far !== null && !there && <small>{tight(words.away.replace('%@', distance(far)))}</small>}
+        {far !== null && far - within > 1 && <small>{tight(words.away.replace('%@', distance(far)))}</small>}
       </p>
       <button class="close" aria-label={L.close} onClick={() => box.current?.close()}>
         <Close />
       </button>
-      {(during || hint || e?.refused || !night) && (
+      {(during || said || e?.refused || !night) && (
         <div class="said" aria-live="polite">
-          {during ? (
+          {during && (
             // They only come off where it gets dark.
             <p>
               <Glasses />
-              {there && !always(local) ? L.wear.off : L.wear.always}
+              {always(local) ? L.wear.always : there ? L.wear.off : L.wear.on}
             </p>
-          ) : (
-            <>
-              {e?.refused ? (
-                <button onClick={() => e.look()}>{words.camera}</button>
-              ) : (
-                hint && <p key={hint}>{hint}</p>
-              )}
-              {!night && (
-                <p class="never">
-                  <NoEyes />
-                  {words.never}
-                </p>
-              )}
-            </>
+          )}
+          {e?.refused &&
+            (e.blocked ? (
+              <p>{words.settings}</p>
+            ) : (
+              <button onClick={() => e.look(true)}>{words.camera}</button>
+            ))}
+          {said && <p key={said}>{said}</p>}
+          {!during && !night && (
+            <p class="never">
+              <NoEyes />
+              {words.never}
+            </p>
           )}
         </div>
       )}

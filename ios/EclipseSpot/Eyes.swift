@@ -15,6 +15,8 @@ import simd
   private(set) var here: CLLocation?
   /// Degrees to add to what the compass says, once somebody has set it by the Sun.
   private(set) var off: Double?
+  /// Degrees a finger on the Sun may be beside it.
+  private(set) var near: Double?
   /// Without a compass, a finger looks around.
   private(set) var byHand = true
   var turned: Bearing
@@ -73,6 +75,7 @@ import simd
     var gaze = gaze
     guard gaze.set(sun, at: p) else { return false }
     off = gaze.off
+    near = min(3 / cos(sun.altitude * .pi / 180), 25)
     return true
   }
 }

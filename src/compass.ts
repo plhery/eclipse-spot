@@ -38,17 +38,25 @@ export class Compass {
   north: number | null = null;
   /** Degrees the phone says it may be wrong by. */
   doubt = 0;
-  /** Somebody has set it by the Sun. */
+  /** Somebody has set it by the Sun since. */
   shown = false;
 
   private mass = 0;
   private sure = false;
   private last = 0;
   private turning = 0;
+  private heard = 0;
 
   /** `at` in milliseconds. */
   hear(r: Reading, at: number, absolute = r.absolute === true) {
     if (r.alpha == null || r.beta == null || r.gamma == null) return;
+    // Nothing is told to a page that nobody sees, and afterwards the phone may count from another start.
+    if (at - this.heard > 1000) {
+      this.own = this.north = null;
+      this.mass = this.turning = 0;
+      this.sure = this.shown = false;
+    }
+    this.heard = at;
     const now = axes(r.alpha, r.beta, r.gamma);
     if (typeof r.webkitCompassHeading === 'number') {
       this.own = now;
@@ -85,10 +93,10 @@ export class Compass {
     const [b, g] = [(beta * RAD) / 2, (gamma * RAD) / 2];
     const twist = alpha + (2 * Math.atan2(Math.sin(b) * Math.sin(g), Math.cos(b) * Math.cos(g))) / RAD;
     const north = -heading - twist + (high >= 52 ? 180 : 0);
-    // Best between lying flat and standing upright; what is said in other positions may not turn it round.
+    // Best between lying flat and standing upright; what is said in other positions may be the opposite.
     const sure = high < -10 && Math.abs(this.own![0][2]) < 0.5;
     if (sure && !this.sure) [this.sure, this.mass] = [true, 0];
-    if (!sure && this.sure && Math.abs(turn(north - this.north!)) > 30) return;
+    if (!sure && this.sure && Math.abs(turn(north - this.north!)) > 90) return;
     this.lean(north, sure ? 1 : 0.2, at);
   }
 

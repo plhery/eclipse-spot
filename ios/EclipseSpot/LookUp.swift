@@ -27,7 +27,8 @@ struct LookUp: View {
   @Environment(\.openURL) private var openURL
 
   /// Degrees a phone's compass is easily wrong by. As long as it doesn't know where it is, it shows the wrong north too.
-  private var rough: Double { eyes.here == nil ? 25 : 8 }
+  /// Set by the Sun, only as much as the finger.
+  private var rough: Double { eyes.near ?? (eyes.here == nil ? 25 : 8) }
 
   init(spot: Spot, eclipse: Eclipse, local: Local) {
     (self.spot, self.local) = (spot, local)
@@ -111,10 +112,12 @@ struct LookUp: View {
   private var metres: Double? {
     eyes.here?.distance(from: CLLocation(latitude: spot.lat, longitude: spot.lon))
   }
-  private var there: Bool { metres ?? .infinity <= 1000 }
+  /// How far from there it may be.
+  private var within: Double { max(eyes.here?.horizontalAccuracy ?? 0, 0) }
+  private var there: Bool { (metres ?? .infinity) + within <= 1000 }
   /// What is behind the phone is not what one will see there.
   private var away: String? {
-    guard let metres, metres > 1000 else { return nil }
+    guard let metres, metres - within > 1000 else { return nil }
     return Measurement(value: metres, unit: UnitLength.meters).formatted(
       .measurement(width: .abbreviated, usage: .road).locale(.site))
   }
@@ -129,15 +132,15 @@ struct LookUp: View {
         VStack(spacing: 8) {
           if during {
             // They only come off where it gets dark.
-            Label(there && Glasses.off(local) != nil ? "wear.off" : "wear.always", systemImage: "eyeglasses")
-          } else {
-            if eyes.refused {
-              Button("camera") { openURL(URL(string: UIApplication.openSettingsURLString)!) }.underline()
-            } else if let hint {
-              Text(hint)
-            }
-            if !dark { Label("never", systemImage: "eye.slash.fill").fontWeight(.bold) }
+            Label(
+              Glasses.off(local) == nil ? "wear.always" : there ? "wear.off" : "wear.on", systemImage: "eyeglasses")
           }
+          if eyes.refused {
+            Button("camera") { openURL(URL(string: UIApplication.openSettingsURLString)!) }.underline()
+          } else if !during, let hint {
+            Text(hint)
+          }
+          if !during, !dark { Label("never", systemImage: "eye.slash.fill").fontWeight(.bold) }
         }
         .font(.site(17).weight(.semibold))
         .foregroundStyle(Look.ink)
@@ -171,6 +174,8 @@ struct LookUp: View {
     return sun.altitude > 3 ? sun : nil
   }
   private func tapped(_ p: CGPoint, _ size: CGSize) {
+    // At the edge a finger only holds the phone.
+    guard CGRect(origin: .zero, size: size).insetBy(dx: 24, dy: 24).contains(p) else { return }
     guard eyes.lens != nil, !eyes.byHand, let sun = outside(Clock.now), let gaze = eyes.gaze(size, Self.way) else {
       return
     }
@@ -202,7 +207,7 @@ struct LookUp: View {
   }
 
   private func draw(_ c: GraphicsContext, _ gaze: Gaze, _ size: CGSize) {
-    if eyes.off == nil, !eyes.byHand { band(c, gaze) }
+    if !eyes.byHand { band(c, gaze) }
     let line = Path { path in
       var open = false
       for b in trail {

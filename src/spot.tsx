@@ -87,7 +87,9 @@ export function Spot({
     [told?.over, told?.lat, told?.lon],
   );
   const [sent, setSent] = useState(false);
-  const [look, setLook] = useState<{ Up: typeof LookUp; turns: Promise<boolean> } | null>(null);
+  const [Up, setUp] = useState<typeof LookUp | null>(null);
+  /** The sky is open; whether the page may know how the phone is held. */
+  const [look, setLook] = useState<Promise<boolean> | null>(null);
   const mine = useMine(eclipse.date);
 
   /** A hotel is itself for a few steps, then a place to be near to, then forgotten. */
@@ -183,17 +185,17 @@ export function Spot({
   };
   /** Through the phone's camera, for as long as there is something to see there. */
   const sees = canLook && told && !told.over && told.act !== 'wait' && told.day.local.kind !== 'none';
-  // It is there already when somebody taps: at the spot there may be no signal.
+  // The button waits for its screen: at the spot there may be no signal.
   useEffect(() => {
-    if (sees) lookup().catch(() => {});
-  }, [sees]);
-  const lookUp = () => {
-    const turns = mayTurn();
-    count('sky');
+    if (!sees || Up) return;
     lookup().then(
-      ({ LookUp: Up }) => setLook({ Up, turns }),
+      (m) => setUp(() => m.LookUp),
       () => {},
     );
+  }, [sees]);
+  const lookUp = () => {
+    setLook(mayTurn());
+    count('sky');
   };
   const place = () => [...new Set([name, ...town, country(told!.town.country)])].map(apart).join(L.comma);
   /** The answer, read somewhere else, by somebody who has never seen this page. */
@@ -283,7 +285,7 @@ export function Spot({
             <Star />
           </button>
         )}
-        {sees && (
+        {sees && Up && (
           <button class="share" onClick={lookUp} aria-label={L.look}>
             <Look />
           </button>
@@ -376,7 +378,7 @@ export function Spot({
                 <a href={street()} target="_blank" rel="noopener">
                   {L.home[2]}
                 </a>
-                {sees && <button onClick={lookUp}>{L.look}</button>}
+                {sees && Up && <button onClick={lookUp}>{L.look}</button>}
               </div>
             </li>
             <li>
@@ -427,8 +429,8 @@ export function Spot({
         </p>
         {!app && <Tongues />}
       </dialog>
-      {look && told && (
-        <look.Up
+      {look && Up && told && (
+        <Up
           eclipse={eclipse}
           local={told.day.local}
           lat={told.lat}
@@ -436,7 +438,7 @@ export function Spot({
           zone={zone}
           name={name}
           day={shortDay(that)}
-          turns={look.turns}
+          turns={look}
           onClose={() => setLook(null)}
         />
       )}

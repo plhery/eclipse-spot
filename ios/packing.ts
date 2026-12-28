@@ -59,10 +59,14 @@ export const words = (l: Lang, code: Code): Record<string, string> => {
     stay,
     ...plain
   } = APP[code];
-  const { away, ...sky } = SKY[code];
+  const { rough, tap, never, wrong, away, camera } = SKY[code];
   return {
     ...plain,
-    ...sky,
+    rough,
+    tap,
+    never,
+    wrong,
+    camera,
     look: l.look,
     // With something in it, SwiftUI looks for it under this name.
     'dark %@': dark,

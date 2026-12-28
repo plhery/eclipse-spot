@@ -91,6 +91,26 @@ describe('north on an iPhone', () => {
     hold(c, 0, 6, shaky);
     expect(off(c, 300, 70, 2)).toBeLessThan(0.7);
   });
+  it('is looked for again when the page was away, for the phone may count from another start', () => {
+    const c = new Compass();
+    let t = hold(c, 0, 5, () => iphone(200, 120, 3, 77));
+    c.shown = true;
+    t += 20e3;
+    c.hear({ ...iphone(200, 120, 3, 177), webkitCompassAccuracy: -1 }, t);
+    expect(c.north).toBeNull();
+    expect(c.shown).toBe(false);
+    hold(c, t, 1, () => iphone(200, 120, 3, 177));
+    expect(off(c, 200, 120, 3)).toBeLessThan(0.5);
+  });
+  it('gets over a bad start, as beside a car, even with the camera up', () => {
+    const c = new Compass();
+    const t = hold(c, 0, 2, () => {
+      const r = iphone(200, 50, 3, 77);
+      return { ...r, webkitCompassHeading: r.webkitCompassHeading! + 60 };
+    });
+    hold(c, t, 60, () => iphone(200, 150, 3, 77));
+    expect(off(c, 200, 150, 3)).toBeLessThan(8);
+  });
 });
 
 describe('north on an Android phone', () => {
@@ -110,6 +130,13 @@ describe('north on an Android phone', () => {
     expect(off(c, 250, 80, 5)).toBeLessThan(0.1);
     for (let i = 0; i < 60; i++) tell(c, 2000 + i * 16, 250, 80, 5, 101);
     expect(off(c, 250, 80, 5)).toBeLessThan(0.1);
+  });
+  it('is looked for again when the page was away', () => {
+    const c = new Compass();
+    for (let i = 0; i < 200; i++) tell(c, i * 16, 140, 60, -4, 33);
+    c.shown = true;
+    for (let i = 0; i < 10; i++) tell(c, 60e3 + i * 16, 140, 60, -4, 96);
+    expect(off(c, 140, 60, -4)).toBeLessThan(0.1);
   });
   it('is nowhere on a phone that has no compass', () => {
     const c = new Compass();

@@ -11,6 +11,12 @@ const en = {
   /** How far the spot is from the phone. */
   away: '%@ from here',
   camera: 'Allow the camera',
+  /** Below, only for the site. After a second no, only the settings help. */
+  settings: 'Allow the camera in your browser’s settings.',
+  /** Why it asks for the place once somebody has tapped the Sun. */
+  place: 'The Sun’s position depends on where you are.',
+  /** On a phone without a compass. */
+  drag: 'Drag to look around.',
 };
 
 /** What is said over the sky, on the site and in the apps. It comes with src/lookup.tsx, not with every page. */
@@ -18,11 +24,14 @@ export const SKY: Record<Code, typeof en> = {
   en,
   es: {
     rough: 'Más o menos aquí',
-    tap: '¿Aparece el Sol real en la pantalla? Tócalo ahí.',
+    tap: '¿Aparece el Sol de verdad en la pantalla? Tócalo ahí.',
     never: 'No mires al Sol, ni siquiera por encima del teléfono.',
     wrong: 'Eso no es el Sol.',
     away: 'A %@ de aquí',
     camera: 'Permitir la cámara',
+    settings: 'Permite la cámara en los ajustes del navegador.',
+    place: 'La posición del Sol depende de dónde estés.',
+    drag: 'Desliza el dedo para mirar alrededor.',
   },
   pt: {
     rough: 'Mais ou menos aqui',
@@ -31,6 +40,9 @@ export const SKY: Record<Code, typeof en> = {
     wrong: 'Isso não é o Sol.',
     away: 'A %@ daqui',
     camera: 'Permitir a câmera',
+    settings: 'Permita a câmera nas configurações do navegador.',
+    place: 'A posição do Sol depende de onde você está.',
+    drag: 'Arraste para olhar em volta.',
   },
   fr: {
     rough: 'À peu près ici',
@@ -39,6 +51,9 @@ export const SKY: Record<Code, typeof en> = {
     wrong: 'Ce n’est pas le Soleil.',
     away: 'À %@ d’ici',
     camera: 'Autoriser la caméra',
+    settings: 'Autorisez la caméra dans les réglages du navigateur.',
+    place: 'La position du Soleil dépend de l’endroit où vous êtes.',
+    drag: 'Faites glisser pour regarder autour.',
   },
   de: {
     rough: 'Ungefähr hier',
@@ -47,6 +62,9 @@ export const SKY: Record<Code, typeof en> = {
     wrong: 'Das ist nicht die Sonne.',
     away: '%@ von hier',
     camera: 'Kamera erlauben',
+    settings: 'Erlaub die Kamera in den Einstellungen des Browsers.',
+    place: 'Wo die Sonne steht, hängt davon ab, wo du bist.',
+    drag: 'Wisch, um dich umzusehen.',
   },
   it: {
     rough: 'Più o meno qui',
@@ -54,7 +72,10 @@ export const SKY: Record<Code, typeof en> = {
     never: 'Non guardare il Sole, nemmeno oltre il bordo del telefono.',
     wrong: 'Quello non è il Sole.',
     away: 'A %@ da qui',
-    camera: 'Consenti la fotocamera',
+    camera: 'Consenti l’uso della fotocamera',
+    settings: 'Consenti l’uso della fotocamera nelle impostazioni del browser.',
+    place: 'La posizione del Sole dipende da dove ti trovi.',
+    drag: 'Trascina per guardarti intorno.',
   },
   ar: {
     rough: 'هنا تقريبًا',
@@ -63,5 +84,8 @@ export const SKY: Record<Code, typeof en> = {
     wrong: 'هذه ليست الشمس.',
     away: 'على بُعد %@ من هنا',
     camera: 'السماح باستخدام الكاميرا',
+    settings: 'اسمح باستخدام الكاميرا من إعدادات المتصفح.',
+    place: 'موضع الشمس يعتمد على مكانك.',
+    drag: 'اسحب لتنظر حولك.',
   },
 };

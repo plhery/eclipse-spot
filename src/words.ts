@@ -159,7 +159,7 @@ const FLAT = 3;
 const SUNNY = 11;
 /** What twenty years of satellite pictures say about that hour, in one word. */
 export const skies = (clear: number) => L.skies[clear >= 16 ? 0 : clear >= SUNNY ? 1 : clear >= 6 ? 2 : 3];
-const upper = (s: string) => s.replace(/^./u, (c) => c.toUpperCase());
+export const upper = (s: string) => s.replace(/^./u, (c) => c.toUpperCase());
 /** For a card, where the sky is not usually clear: "Often cloudy". */
 export const outlook = (clear: number | null) => (clear === null || clear >= 16 ? '' : upper(skies(clear)));
 

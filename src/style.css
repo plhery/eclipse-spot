@@ -861,7 +861,7 @@ dialog ol svg {
 dialog h3 {
   font-size: 19px;
 }
-dialog li :is(a, button) {
+dialog ol :is(a, button) {
   display: inline-block;
   margin-top: 8px;
   margin-inline-end: 8px;
