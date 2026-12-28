@@ -37,7 +37,7 @@ const en = {
 };
 type Words = typeof en;
 
-/** What only the app for the phone says, besides the words of the site: ios/packing.ts puts all of them in there. */
+/** What only the apps for the phone say, besides the words of the site: ios/packing.ts puts all of them in there. */
 export const APP: Record<Code, Words> = {
   en,
   es: {

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app's sign, for the notes: the dark Sun as the head of a pin. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <path
+        android:fillColor="#FFF"
+        android:fillType="evenOdd"
+        android:pathData="M271,590A290,290 0 1 1 753,590L512,960ZM322,430a190,190 0 1 0 380,0a190,190 0 1 0 -380,0Z" />
+</vector>

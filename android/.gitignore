@@ -1,0 +1,6 @@
+.gradle
+.kotlin
+build
+local.properties
+# Written by pack.ts.
+app/packed

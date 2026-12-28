@@ -1,0 +1,9 @@
+<data-extraction-rules>
+    <!-- Whether this phone's clock is right says nothing about another one's. -->
+    <cloud-backup>
+        <exclude domain="sharedpref" path="here.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="here.xml" />
+    </device-transfer>
+</data-extraction-rules>

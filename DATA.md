@@ -139,4 +139,4 @@ A phone's compass points to the magnetic north. How far that is from the true on
 
 ### Letters
 
-Familjen Grotesk, and Readex Pro for Arabic. SIL Open Font License, served by us, and the first one also inside the iPhone app (`ios/Shared/OFL.txt`).
+Familjen Grotesk, and Readex Pro for Arabic. SIL Open Font License, served by us, and also inside the apps (`ios/Shared/OFL.txt`).

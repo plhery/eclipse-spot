@@ -91,7 +91,7 @@ struct Face: View {
 
   /// The best of it, as it looks from there.
   @ViewBuilder private var picture: some View {
-    if let eclipse = day.spot?.eclipse ?? Eclipse.coming.first(where: { $0.isAhead(day.date) && $0.kind == .total }),
+    if let eclipse = day.spot?.eclipse ?? Eclipse.coming.first(where: { $0.date == "2027-08-02" }),
       let at = day.spot?.at ?? Optional(Place(lat: 36.7195, lon: -4.4072))
     {
       SkyPicture(

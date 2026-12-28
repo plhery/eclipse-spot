@@ -1,0 +1,11 @@
+<resources>
+    <!-- As the site's sky is before the first map has come. -->
+    <color name="sky">#A9D8E2</color>
+    <color name="ink">#221A3A</color>
+    <color name="paper">#FFF9EE</color>
+    <style name="Sky" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/sky</item>
+        <item name="android:windowSplashScreenBackground">@color/sky</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">always</item>
+    </style>
+</resources>
