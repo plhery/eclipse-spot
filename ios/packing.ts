@@ -9,6 +9,7 @@ import { fr } from '../src/lang/fr.ts';
 import { it } from '../src/lang/it.ts';
 import type { Code } from '../src/lang/list.ts';
 import { pt } from '../src/lang/pt.ts';
+import { SKY } from '../src/lang/sky.ts';
 
 /** Its pages, without what only browsers and search engines want. */
 export function site(folder: string) {
@@ -50,7 +51,6 @@ export const words = (l: Lang, code: Code): Record<string, string> => {
     soon,
     soonRing,
     soonMost,
-    away,
     where: _,
     wake: __,
     see: ___,
@@ -59,8 +59,11 @@ export const words = (l: Lang, code: Code): Record<string, string> => {
     stay,
     ...plain
   } = APP[code];
+  const { away, ...sky } = SKY[code];
   return {
     ...plain,
+    ...sky,
+    look: l.look,
     // With something in it, SwiftUI looks for it under this name.
     'dark %@': dark,
     'ring %@': ring,

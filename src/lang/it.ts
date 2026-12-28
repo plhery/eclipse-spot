@@ -66,6 +66,7 @@ export const it: Lang = {
   there: 'Portami lì',
   away: (town, far) => `Portami ${at(town)}, ${far}`,
   mine: 'Il mio posto',
+  look: 'Mostra nel cielo',
   share: 'Condividi questo posto',
   copied: 'Copiato',
   local: (time) => `${time} (ora locale)`,

@@ -80,6 +80,7 @@ export const fr: Lang = {
   there: 'M’y emmener',
   away: (town, far) => `M’emmener ${at(town)}, ${far}`,
   mine: 'Mon endroit',
+  look: 'Voir dans le ciel',
   share: 'Partager cet endroit',
   copied: 'Copié',
   local: (time) => `${time} (heure locale)`,

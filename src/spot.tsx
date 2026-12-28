@@ -3,9 +3,11 @@ import { entry, event } from './calendar';
 import { count } from './count';
 import { nextAt, type Coming } from './eclipse';
 import { km } from './geo';
-import { Back, Close, Glasses, Home, Minus, Plus, Share, Star, Sun, Way } from './icons';
+import { Back, Close, Glasses, Home, Look, Minus, Plus, Share, Star, Sun, Way } from './icons';
 import { L, rtl } from './lang';
 import { visit } from './looked';
+import type { LookUp } from './lookup';
+import { canLook, mayTurn } from './phone';
 import type { Atlas, Place } from './places';
 import { app, link, tell, useMine } from './shell';
 import { show } from './show';
@@ -55,6 +57,7 @@ type Props = {
 /** Always in sight next to the picture, in the words its owner asks for. */
 const photoBy = (lat: number, lon: number) =>
   inSpain(lat, lon) ? 'PNOA CC-BY 4.0 scne.es ' : WORLD ? 'Esri, Maxar ' : '';
+const lookup = () => import('./lookup');
 export function Spot({
   atlas,
   eclipse,
@@ -84,6 +87,7 @@ export function Spot({
     [told?.over, told?.lat, told?.lon],
   );
   const [sent, setSent] = useState(false);
+  const [look, setLook] = useState<{ Up: typeof LookUp; turns: Promise<boolean> } | null>(null);
   const mine = useMine(eclipse.date);
 
   /** A hotel is itself for a few steps, then a place to be near to, then forgotten. */
@@ -177,6 +181,20 @@ export function Spot({
     const spot = { date: eclipse.date, lat, lon, name, place: place(), zone: clocks(zone) };
     tell({ do: 'mine', ...spot, says, lasts: lasting(told!.day.local.dark, eclipse), whole });
   };
+  /** Through the phone's camera, for as long as there is something to see there. */
+  const sees = canLook && told && !told.over && told.act !== 'wait' && told.day.local.kind !== 'none';
+  // It is there already when somebody taps: at the spot there may be no signal.
+  useEffect(() => {
+    if (sees) lookup().catch(() => {});
+  }, [sees]);
+  const lookUp = () => {
+    const turns = mayTurn();
+    count('sky');
+    lookup().then(
+      ({ LookUp: Up }) => setLook({ Up, turns }),
+      () => {},
+    );
+  };
   const place = () => [...new Set([name, ...town, country(told!.town.country)])].map(apart).join(L.comma);
   /** The answer, read somewhere else, by somebody who has never seen this page. */
   const answer = () => {
@@ -263,6 +281,11 @@ export function Spot({
             aria-pressed={!!mine && km(mine.lat, mine.lon, told.lat, told.lon) < 0.012}
           >
             <Star />
+          </button>
+        )}
+        {sees && (
+          <button class="share" onClick={lookUp} aria-label={L.look}>
+            <Look />
           </button>
         )}
         <button class="share" onClick={share} disabled={!told} aria-label={L.share}>
@@ -353,6 +376,7 @@ export function Spot({
                 <a href={street()} target="_blank" rel="noopener">
                   {L.home[2]}
                 </a>
+                {sees && <button onClick={lookUp}>{L.look}</button>}
               </div>
             </li>
             <li>
@@ -403,6 +427,19 @@ export function Spot({
         </p>
         {!app && <Tongues />}
       </dialog>
+      {look && told && (
+        <look.Up
+          eclipse={eclipse}
+          local={told.day.local}
+          lat={told.lat}
+          lon={told.lon}
+          zone={zone}
+          name={name}
+          day={shortDay(that)}
+          turns={look.turns}
+          onClose={() => setLook(null)}
+        />
+      )}
     </main>
   );
 }

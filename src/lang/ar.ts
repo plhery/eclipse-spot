@@ -65,6 +65,7 @@ export const ar: Lang = {
   there: 'خذني إلى هناك',
   away: (town, far) => `خذني إلى ${own(town)}، ${far}`,
   mine: 'مكاني',
+  look: 'موقعه في السماء',
   share: 'مشاركة هذا المكان',
   copied: 'تم النسخ',
   local: (time) => `${time} (بالتوقيت المحلي)`,

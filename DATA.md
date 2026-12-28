@@ -19,6 +19,8 @@ Terms read on 24 and 25 December 2026. Quotes are word for word; "not stated" me
 
 Nothing here needs an account, a key or money today. Used once, to prepare the site: [ERA5](#weather), [EOT20](#tides), [GeoNames and Wikidata](#towns), [Overpass](#openstreetmap-by-way-of-overpass), [NASA and IMCCE](#eclipse-times).
 
+What the camera sees, how the phone is held and where it is ("See it in the sky") stay in the page: nothing of it is sent or kept.
+
 What a visitor's browser contacts: our server, OpenFreeMap, and IGN for the photo when looking at Spain. The two see an IP address and which part of the map is on screen. On the public address it also tells our own Umami that somebody came, which of a few things they did and whether it was busy (`src/count.ts`): never a place, a search or a coordinate. No cookies, and nothing at all for browsers that ask not to be tracked. `about.html` says all this to visitors.
 
 ## Eclipses without a copy
@@ -126,6 +128,10 @@ Computed here. The tests compare them with [OPALE](https://opale.imcce.fr), the 
 ### Planets and stars in the dark
 
 Computed here too, from E. M. Standish's [Keplerian elements](https://ssd.jpl.nasa.gov/planets/approx_pos.html) (JPL) and the places of the 21 brightest stars. A test compares the planets with JPL's Horizons: within 0.15 degrees, less than a third of the Moon.
+
+### Magnetic north
+
+A phone's compass points to the magnetic north. How far that is from the true one, which the Sun goes by, comes from the [World Magnetic Model 2025](https://www.ncei.noaa.gov/products/world-magnetic-model) of NOAA and the British Geological Survey: "in the public domain and not licensed or under copyright". Its coefficients are in `src/data/north.json` and are good until the end of 2029. `tests/north.json` has the 100 values NOAA gives to check against.
 
 ### The films
 

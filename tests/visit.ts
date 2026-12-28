@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { chromium, webkit, type BrowserContextOptions, type Page } from 'playwright';
 import sharp from 'sharp';
+import { sunAt } from '../src/gaze.ts';
 
 const home = process.argv[2] ?? 'http://localhost:4180/';
 const safari = process.argv[3] === 'safari';
@@ -386,6 +387,16 @@ await visit(
   },
   '#2027-08-02/36.71711,-4.40964/Playa%20de%20La%20Malagueta',
 );
+await visit(
+  'a computer has no sky behind it',
+  wide,
+  async (p) => {
+    await answered(p);
+    await p.getByRole('button', { name: 'Share' }).waitFor();
+    assert.equal(await p.getByRole('button', { name: 'See it in the sky' }).count(), 0);
+  },
+  '#2027-08-02/36.71950,-4.40720/Playa%20de%20La%20Malagueta',
+);
 await visit('a town without checked spots: Enter on the map takes the middle', wide, async (p) => {
   await type(p, 'velez malaga');
   await p.keyboard.press('Enter');
@@ -572,6 +583,60 @@ await visit(
     assert.deepEqual((await said()).at(-1), { do: 'open', date: '2027-08-02' });
     assert.equal(await p.locator('.tongues').count(), 0);
   },
+);
+const april = new Date('2027-04-10T10:00:00Z');
+const malaga = { latitude: 36.72, longitude: -4.41 };
+await visit(
+  'the sky behind the phone: the camera, one tap on the Sun, and all off again',
+  { ...phone, timezoneId: 'Europe/Madrid', geolocation: malaga, permissions: ['geolocation'] },
+  async (p) => {
+    // A phone that looks straight at the Sun, with a compass ten degrees off.
+    const sun = sunAt(malaga.latitude, malaga.longitude, +april);
+    const held = { alpha: 370 - sun.azimuth, beta: 90 + sun.altitude, gamma: 0 };
+    await p.clock.setFixedTime(april);
+    await p.addInitScript((held) => {
+      const asked: string[] = [];
+      Object.assign(window, { asked });
+      const canvas = document.createElement('canvas');
+      delete (DeviceOrientationEvent as { requestPermission?: unknown }).requestPermission;
+      setInterval(() => {
+        const e = Object.assign(new Event('deviceorientationabsolute'), held, { absolute: true });
+        dispatchEvent(e);
+        // A camera never holds still.
+        canvas.getContext('2d')!.fillRect(0, 0, 9, 9);
+      }, 20);
+      const getUserMedia = async () => {
+        asked.push('camera');
+        return canvas.captureStream(20);
+      };
+      const { stop } = MediaStreamTrack.prototype;
+      MediaStreamTrack.prototype.stop = function () {
+        asked.push('off');
+        stop.call(this);
+      };
+      Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia } });
+    }, held);
+    await p.reload();
+    await answered(p);
+    const asked = () => p.evaluate(() => (window as unknown as { asked: string[] }).asked);
+    assert.deepEqual(await asked(), []);
+    await p.getByRole('button', { name: 'See it in the sky' }).tap();
+    await p.waitForSelector('.look video:not([hidden])');
+    await p.locator('.look', { hasText: 'Is the real Sun on the screen?' }).waitFor();
+    assert.match(await p.locator('.look').innerText(), /Don’t look at the Sun/);
+    // The street is not the Sun.
+    await p.touchscreen.tap(195, 640);
+    await p.locator('.look', { hasText: 'That isn’t the Sun.' }).waitFor();
+    await p.touchscreen.tap(195, 422);
+    await p.waitForFunction(() => document.querySelectorAll('.look .said p').length === 1);
+    assert.deepEqual(await asked(), ['camera']);
+    await p.locator('.look .close').tap();
+    await p.waitForSelector('.look', { state: 'detached' });
+    await p.waitForFunction(() => `${(window as unknown as { asked: string[] }).asked}` === 'camera,off');
+    // Safari gives a button nothing for a tap: there the place itself has the focus again.
+    await until(p, safari ? /^main\.spot/ : /See it in the sky/);
+  },
+  '#2027-08-02/36.71950,-4.40720/Playa%20de%20La%20Malagueta',
 );
 await browser.close();
 process.exit(failed ? 1 : 0);

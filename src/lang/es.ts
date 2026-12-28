@@ -52,6 +52,7 @@ export const spanish = (gafas: string, o: 'a' | 'o'): Lang => ({
   there: 'Llévame ahí',
   away: (town, far) => `Llévame a ${town}, a ${far}`,
   mine: 'Mi sitio',
+  look: 'Verlo en el cielo',
   share: 'Compartir este lugar',
   copied: 'Copiado',
   local: (time) => `${time} (hora local)`,

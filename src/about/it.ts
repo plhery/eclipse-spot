@@ -6,7 +6,7 @@ export const it: About = {
   counted:
     'Niente cookie, niente account, niente pubblicità. Contiamo le visite, qualche tocco e quante volte il sito era affollato, mai i posti che guardi né quello che scrivi.',
   fetched:
-    'Il tuo browser chiede la mappa a OpenFreeMap e, in Spagna, la foto all’Instituto Geográfico Nacional. Loro vedono il tuo indirizzo IP e la zona sullo schermo. Tutto il resto arriva da noi, passando per Cloudflare. Rispondiamo alle tue ricerche senza conservarle. «Indicazioni» e Street View aprono Google, che vede il posto. I posti che guardi e la lingua restano sul tuo dispositivo.',
+    'Il tuo browser chiede la mappa a OpenFreeMap e, in Spagna, la foto all’Instituto Geográfico Nacional. Loro vedono il tuo indirizzo IP e la zona sullo schermo. Tutto il resto arriva da noi, passando per Cloudflare. Rispondiamo alle tue ricerche senza conservarle. «Indicazioni» e Street View aprono Google, che vede il posto. I posti che guardi, la lingua e ciò che vede la fotocamera restano sul tuo dispositivo.',
   sure: 'Quanto è affidabile?',
   measured:
     'Alberi ed edifici sono misurati dallo spazio. Può esserci qualche metro di errore, e gli alberi crescono. Quindi vai sul posto il giorno prima, alla stessa ora. Gli orari sono precisi entro pochi secondi, il bordo della fascia entro un chilometro circa.',

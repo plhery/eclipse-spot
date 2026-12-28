@@ -52,6 +52,17 @@ export const Glasses = () => (
   </Icon>
 );
 
+/** A phone's camera, with the Sun in it. */
+export const Look = () => (
+  <Icon>
+    <circle cx="12" cy="12" r="3.5" />
+    <path d="M3.5 8V5.5a2 2 0 0 1 2-2H8M16 3.5h2.5a2 2 0 0 1 2 2V8M20.5 16v2.5a2 2 0 0 1-2 2H16M8 20.5H5.5a2 2 0 0 1-2-2V16" />
+  </Icon>
+);
+export const NoEyes = icon(
+  'M4 4 20 20M9.8 6.3A9.6 9.6 0 0 1 12 6c6 0 9.5 6 9.5 6a16.5 16.5 0 0 1-2.9 3.4M15.4 17.3A9 9 0 0 1 12 18c-6 0-9.5-6-9.5-6a16.8 16.8 0 0 1 4.1-4.3M10.2 10.2a2.6 2.6 0 0 0 3.6 3.6',
+);
+
 /** The kinds of places to stand. */
 export const PLACES: Record<Kind, FunctionComponent> = {
   town: icon('M3 20.5V10l5-3.5 5 3.5v10.5M13 11h8v9.5M2 20.5h20M8 20.5V16M17 15v.01'),

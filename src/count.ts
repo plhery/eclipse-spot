@@ -21,6 +21,7 @@ type Seen =
   | 'share'
   | 'directions'
   | 'calendar'
+  | 'sky'
   | 'eclipse';
 const asks = navigator as Navigator & { globalPrivacyControl?: boolean };
 const on = HOMES.includes(location.hostname) && asks.doNotTrack !== '1' && !asks.globalPrivacyControl;

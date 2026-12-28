@@ -24,18 +24,6 @@ const en = {
   on: 'Time’s up! Glasses back on!',
   /** Under "Glasses on" on the day: closed, or locked, it says nothing. */
   stay: 'Keep this open: it tells you when to take them off.',
-  /** Opens the camera, with the Sun's way that day drawn over what it sees. */
-  look: 'See it in the sky',
-  /** The compass is only good for that much. */
-  rough: 'Roughly here',
-  /** Sets the compass by the Sun. */
-  tap: 'Is the real Sun on the screen? Tap it there.',
-  /** Under everything the camera shows, as long as the Sun is up: whoever aims at it is tempted. */
-  never: 'Don’t look at the Sun, not even past your phone.',
-  wrong: 'That isn’t the Sun.',
-  /** How far the spot is from the phone. */
-  away: '%@ from here',
-  camera: 'Allow the camera',
   /** Why the camera is asked for. */
   see: 'To draw the Sun’s path over what you see.',
   /** Why the phone is asked where it is. */
@@ -45,7 +33,7 @@ const en = {
 };
 type Words = typeof en;
 
-/** What only the app for the phone says, besides the words of the site: ios/pack.ts puts both in there. */
+/** What only the app for the phone says, besides the words of the site: ios/packing.ts puts all of them in there. */
 export const APP: Record<Code, Words> = {
   en,
   es: {
@@ -65,13 +53,6 @@ export const APP: Record<Code, Words> = {
     off: '¡Fuera gafas!',
     on: '¡Atención! ¡Gafas puestas!',
     stay: 'Deja la app abierta: te dirá cuándo mirar sin gafas.',
-    look: 'Verlo en el cielo',
-    rough: 'Más o menos aquí',
-    tap: '¿Aparece el Sol real en la pantalla? Tócalo ahí.',
-    never: 'No mires al Sol, ni siquiera por encima del teléfono.',
-    wrong: 'Eso no es el Sol.',
-    away: 'A %@ de aquí',
-    camera: 'Permitir la cámara',
     see: 'Para dibujar el recorrido del Sol sobre lo que ves.',
     where: 'Para mostrar qué hace el Sol donde estás.',
     wake: 'Para sonar antes del mejor momento, y cuando haya que llevar gafas otra vez, aunque el teléfono esté en silencio.',
@@ -93,13 +74,6 @@ export const APP: Record<Code, Words> = {
     off: 'Tire os óculos!',
     on: 'Atenção! Coloque os óculos!',
     stay: 'Deixe o app aberto: ele avisa a hora de tirar os óculos.',
-    look: 'Ver no céu',
-    rough: 'Mais ou menos aqui',
-    tap: 'O Sol de verdade aparece na tela? Toque nele.',
-    never: 'Não olhe para o Sol, nem por cima do celular.',
-    wrong: 'Isso não é o Sol.',
-    away: 'A %@ daqui',
-    camera: 'Permitir a câmera',
     see: 'Para desenhar o caminho do Sol sobre o que você vê.',
     where: 'Para mostrar o que o Sol faz onde você está.',
     wake: 'Para tocar antes do melhor momento, e quando for hora de colocar os óculos de novo, mesmo com o celular no silencioso.',
@@ -121,13 +95,6 @@ export const APP: Record<Code, Words> = {
     off: 'Enlevez les lunettes\u202f!',
     on: 'Attention\u202f! Remettez les lunettes\u202f!',
     stay: 'Gardez l’app ouverte\u202f: elle vous dit quand enlever les lunettes.',
-    look: 'Voir dans le ciel',
-    rough: 'À peu près ici',
-    tap: 'Le vrai Soleil est à l’écran\u202f? Touchez-le.',
-    never: 'Ne regardez pas le Soleil, même par-dessus le téléphone.',
-    wrong: 'Ce n’est pas le Soleil.',
-    away: 'À %@ d’ici',
-    camera: 'Autoriser la caméra',
     see: 'Pour dessiner le trajet du Soleil sur ce que vous voyez.',
     where: 'Pour montrer ce que fait le Soleil là où vous êtes.',
     wake: 'Pour sonner avant le meilleur moment, et quand il faut remettre les lunettes, même en silencieux.',
@@ -149,13 +116,6 @@ export const APP: Record<Code, Words> = {
     off: 'Brille ab!',
     on: 'Achtung! Brille wieder auf!',
     stay: 'Lass die App offen: Sie sagt dir, wann die Brille ab darf.',
-    look: 'Am Himmel zeigen',
-    rough: 'Ungefähr hier',
-    tap: 'Ist die echte Sonne auf dem Bildschirm? Tipp sie dort an.',
-    never: 'Nicht in die Sonne schauen, auch nicht am Handy vorbei.',
-    wrong: 'Das ist nicht die Sonne.',
-    away: '%@ von hier',
-    camera: 'Kamera erlauben',
     see: 'Um den Weg der Sonne ins Kamerabild zu zeichnen.',
     where: 'Um zu zeigen, was die Sonne an deinem Standort macht.',
     wake: 'Damit es vor dem Höhepunkt klingelt, und wenn die Brille wieder auf muss, auch wenn das Handy stumm ist.',
@@ -177,13 +137,6 @@ export const APP: Record<Code, Words> = {
     off: 'Via gli occhiali!',
     on: 'Attenzione! Rimetti gli occhiali!',
     stay: 'Tieni aperta l’app: ti dice quando togliere gli occhiali.',
-    look: 'Mostra nel cielo',
-    rough: 'Più o meno qui',
-    tap: 'Il Sole vero è sullo schermo? Toccalo lì.',
-    never: 'Non guardare il Sole, nemmeno oltre il bordo del telefono.',
-    wrong: 'Quello non è il Sole.',
-    away: 'A %@ da qui',
-    camera: 'Consenti la fotocamera',
     see: 'Per disegnare il percorso del Sole su ciò che vedi.',
     where: 'Per mostrare cosa fa il Sole nel punto in cui ti trovi.',
     wake: 'Per suonare prima del momento migliore, e quando devi rimettere gli occhiali, anche in modalità silenziosa.',
@@ -205,13 +158,6 @@ export const APP: Record<Code, Words> = {
     off: 'انزع النظارات!',
     on: 'انتبه! ارتدِ النظارات!',
     stay: 'أبقِ التطبيق مفتوحًا: سيخبرك متى تنزع النظارات.',
-    look: 'موقعه في السماء',
-    rough: 'هنا تقريبًا',
-    tap: 'هل تظهر الشمس الحقيقية على الشاشة؟ المسها.',
-    never: 'لا تنظر إلى الشمس، ولا حتى من جانب الهاتف.',
-    wrong: 'هذه ليست الشمس.',
-    away: 'على بُعد %@ من هنا',
-    camera: 'السماح باستخدام الكاميرا',
     see: 'لرسم مسار الشمس فوق ما تراه.',
     where: 'لإظهار ما تفعله الشمس حيث تقف.',
     wake: 'ليرنّ قبل الذروة، وعندما يحين وقت ارتداء النظارات من جديد، حتى لو كان الهاتف على الوضع الصامت.',

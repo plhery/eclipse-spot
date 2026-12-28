@@ -66,6 +66,8 @@ export const en = {
   away: (town: string, far: string) => `Take me to ${town}, ${far}`,
   /** The one somebody has chosen, in the app. */
   mine: 'My spot',
+  /** Opens the camera, with the Sun's way that day drawn over what it sees. */
+  look: 'See it in the sky',
   share: 'Share this spot',
   copied: 'Copied',
   /** After the time, for somebody reading it elsewhere. */
