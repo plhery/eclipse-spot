@@ -42,6 +42,7 @@ export function about(code: Code, home: string) {
     `<h2>${w.privacy}</h2>`,
     p(w.counted),
     p(w.fetched),
+    p(w.app),
     `<h2>${w.sure}</h2>`,
     p(w.measured),
     p(w.glasses),
