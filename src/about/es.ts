@@ -8,6 +8,7 @@ export const es: About = {
   fetched:
     'Tu navegador pide el mapa a OpenFreeMap y, en España, la foto al Instituto Geográfico Nacional. Ellos ven tu dirección IP y la zona que tienes en pantalla. Todo lo demás viene de nosotros, a través de Cloudflare. Cuando abres un lugar, también si es donde estás, te enviamos el terreno de alrededor, sin guardar quién lo pidió. Respondemos a lo que buscas y no lo guardamos. Para que nadie pueda pedir demasiado, recordamos tu dirección IP unos minutos. «Cómo llegar», Street View y el calendario abren otras apps o webs, como las de Google, que ven el lugar. Todo viaja cifrado. Tu lista de lugares y lo que ve la cámara se quedan en tu dispositivo.',
   app: 'Eclipse Spot para el teléfono funciona igual, pero sin ese contador ni su registro. Usa tu ubicación en la vista con la cámara y la sigue el día del eclipse, para avisarte de cuándo quitarte las gafas y cuándo volver a ponértelas. Eso no sale de tu teléfono. Los lugares que guardas van en la copia de seguridad del teléfono, si hace una.',
+  made: 'Eclipse Spot lo hace Paul Hery',
   sure: '¿Se puede equivocar?',
   measured:
     'Los árboles y los edificios se miden desde el espacio. Puede haber metros de error, y los árboles crecen. Por eso conviene ir el día antes, a la misma hora. Las horas aciertan con pocos segundos de error; el borde de la franja, con un kilómetro más o menos.',

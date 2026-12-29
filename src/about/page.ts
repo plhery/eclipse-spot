@@ -11,6 +11,7 @@ export const ABOUT: Record<Code, About> = { en, es, pt, fr, de, it, ar };
 
 const BY = 'https://creativecommons.org/licenses/by/4.0/';
 const ODBL = 'https://opendatacommons.org/licenses/odbl/1-0/';
+const MAIL = 'hello@eclipsespot.com';
 /** Fills the [brackets] with their links, one after the other. */
 const linked = (words: string, ...to: string[]) => {
   let i = 0;
@@ -43,6 +44,8 @@ export function about(code: Code, home: string) {
     p(w.counted),
     p(w.fetched),
     p(w.app),
+    // Without these two marks Cloudflare hides the address behind a script.
+    p(`${w.made}${colon} <!--email_off--><bdi lang="en">[${MAIL}]</bdi><!--/email_off-->`, `mailto:${MAIL}`),
     `<h2>${w.sure}</h2>`,
     p(w.measured),
     p(w.glasses),

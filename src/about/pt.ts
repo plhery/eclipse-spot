@@ -8,6 +8,7 @@ export const pt: About = {
   fetched:
     'Seu navegador busca o mapa no OpenFreeMap e, na Espanha, a foto no Instituto Geográfico Nacional. Eles veem seu endereço IP e a área que está na sua tela. Todo o resto vem de nós, passando pela Cloudflare. Quando você abre um lugar, mesmo que seja onde você está, enviamos o terreno em volta, sem guardar quem pediu. O que você busca é respondido e não fica guardado. Para que ninguém possa pedir demais, guardamos seu endereço IP por alguns minutos. “Como chegar”, o Street View e a agenda abrem outros apps ou sites, como os do Google, que veem o lugar. Tudo viaja criptografado. Sua lista de lugares e o que a câmera vê ficam só no seu aparelho.',
   app: 'O app Eclipse Spot para celular funciona do mesmo jeito, mas sem esse contador e sem o registro dele. Ele usa sua localização na visão pela câmera e a acompanha no dia do eclipse, para avisar quando tirar os óculos e quando colocá-los de novo. Isso não sai do seu celular. Os lugares que você salva entram no backup do próprio celular, se ele fizer um.',
+  made: 'O Eclipse Spot é feito por Paul Hery',
   sure: 'Dá para confiar?',
   measured:
     'Árvores e prédios são medidos por satélite. Pode haver metros de erro, e as árvores crescem. Então vá ao lugar na véspera, no mesmo horário. Os horários têm poucos segundos de erro; a borda da faixa, cerca de um quilômetro.',
