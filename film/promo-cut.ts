@@ -1,29 +1,34 @@
 // What comes when in the film for elsewhere, in seconds. The picture and the sound both go by it: 120 beats a minute.
 export type Shot = {
-  kind: 'street' | 'hill' | 'map' | 'stop' | 'end';
+  kind: 'check' | 'phone' | 'end';
   len: number;
+  /** Which of the places. */
+  at?: number;
   /** When the last light goes. Without it, it is dark already. */
   dark?: number;
-  /** When one starts to move out from behind what is in the way, and when the Sun comes out. */
+  /**
+   * When a finger starts to pull the map, and when the Sun comes out. Without the first, the Sun is out from the start.
+   * With the phone: when it comes up, and when the Sun's path stands still in it.
+   */
   go?: number;
   out?: number;
-  /** Which of the quick ones. */
-  at?: number;
 };
 export const CUT: Shot[] = [
-  { kind: 'street', len: 3.5, dark: 1, go: 1.5, out: 2 },
-  { kind: 'hill', len: 3.5, go: 0.25, out: 1.5, dark: 2 },
-  { kind: 'map', len: 3, go: 0.75, out: 1.5 },
-  { kind: 'stop', len: 0.5, at: 0 },
-  { kind: 'stop', len: 0.5, at: 1 },
-  { kind: 'stop', len: 0.5, at: 2 },
-  { kind: 'end', len: 4.5 },
+  { kind: 'check', at: 0, len: 2.5, dark: 0.5, go: 0.75, out: 1.35 },
+  { kind: 'check', at: 1, len: 1.5, out: 0.5 },
+  { kind: 'check', at: 2, len: 1.5, go: 0.4, out: 0.9 },
+  { kind: 'check', at: 3, len: 1.5, go: 0.4, out: 0.9 },
+  { kind: 'phone', len: 3, go: 0.4, out: 1.25 },
+  { kind: 'end', len: 3 },
 ];
 export const STARTS = CUT.map((_, i) => CUT.slice(0, i).reduce((sum, s) => sum + s.len, 0));
 export const SECONDS = CUT.reduce((sum, s) => sum + s.len, 0);
-/** How long one shot takes to become the next: through the black Sun, by a turn of the head, by the map coming up and falling away. */
+/** How long one place takes to go, and the next to come: the map runs on down, and the town sinks and another one rises. */
+export const GO = 0.2;
+export const COME = 0.32;
+/** How long the map takes to fall away before the street. */
+export const FALL = 0.25;
+/** How long the way takes from the phone into the Sun on it. */
 export const DIVE = 0.3;
-export const WHIP = 0.2;
-export const FALL = 0.2;
-/** At the end: when the letters come out of the Sun, when the address does, and how long before the end the light is back. */
-export const END = { word: 0.5, line: 0.75, address: 1.25, light: 1.6 };
+/** At the end: when all of the words are there, and how long before the end the light is back. */
+export const END = { word: 0.35, light: 1 };

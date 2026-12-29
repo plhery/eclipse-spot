@@ -11,10 +11,15 @@ const SEA: Ink = [138, 192, 216];
 const ROOF: Ink = [206, 164, 130];
 const LEAVES: Ink = [126, 165, 104];
 const SHADE: Ink = [52, 34, 128];
+const ROCK: Ink = [238, 212, 166];
+const SCRUB: Ink = [178, 200, 142];
+const CONTOUR: Ink = [138, 84, 66];
+/** Metres from one line of height to the next. Every fifth is a strong one. */
+const LINES = 20;
 /** How far a corner is rounded, in cells. */
 const ROUND = 1.1;
 
-/** Once, for a map that keeps still: `x`, `y` in metres lie at `pin`. */
+/** Drawn once, however the map moves: `x`, `y` in metres lie at `pin`. */
 export function plan(
   scene: Scene,
   x: number,
@@ -23,6 +28,8 @@ export function plan(
   w: number,
   h: number,
   r: number,
+  /** A mountain: slopes and lines of height instead of plain ground. */
+  steep = false,
 ) {
   const { around: a, zoom: z, up } = scene;
   const canvas = document.createElement('canvas');
@@ -78,7 +85,24 @@ export function plan(
     for (let k = n; k < was.length - n; k++)
       if (roofs[k] && !was[k] && (was[k - 1] || was[k + 1] || was[k - n] || was[k + n])) dark[k] = 1;
   }
-  const [roof, shade] = [soft(roofs), soft(dark)];
+  // On a mountain it is the mountain itself that casts the longest one.
+  let land = new Float32Array(n * n);
+  for (let j = 0; j < n; j++)
+    for (let i = 0; i < n; i++) land[j * n + i] = a.land(x + (i - half) * a.res, y + (j - half) * a.res);
+  if (steep) {
+    land = soft(land, 9);
+    for (let j = 30; j < n - 30; j++)
+      for (let i = 30; i < n - 30; i++)
+        for (let d = 6; d < 420; d += 4) {
+          const [u, v] = [Math.round(i + e * d), Math.round(j + f * d)];
+          if (u < 30 || v < 30 || u >= n - 30 || v >= n - 30) break;
+          if (land[v * n + u] - land[j * n + i] - 2 > d * a.res * slope) {
+            dark[j * n + i] = 1;
+            break;
+          }
+        }
+  }
+  const [roof, shade] = [soft(roofs), soft(dark, steep ? 3 : ROUND)];
 
   const img = c.createImageData(canvas.width, canvas.height);
   const [cs, sn] = [Math.cos(up * RAD), Math.sin(up * RAD)];
@@ -87,6 +111,20 @@ export function plan(
   const by = (m: Float32Array, k: number, p: number, q: number) =>
     mix(mix(m[k], m[k + 1], p), mix(m[k + n], m[k + n + 1], p), q);
   const over = (v: number) => clamp((v - 0.5) * crisp + 0.5, 0, 1);
+  /** Bare ground on a slope: lit from the upper left, with its lines of height. */
+  const relief = (k: number, p: number, q: number) => {
+    const z = by(land, k, p, q);
+    const g = 7;
+    const [gx, gy] = [k + g, k + g * n].map((m, i) => (by(land, m, p, q) - by(land, k - (i ? g * n : g), p, q)) / (2 * g * a.res)); // prettier-ignore
+    const tilt = Math.hypot(gx, gy);
+    const [right, down] = [gx * cs + gy * sn, -gx * sn + gy * cs];
+    const light = 1 + clamp((right + down) * 0.34, -0.34, 0.16);
+    const near = Math.abs(z / LINES - Math.round(z / LINES)) * (LINES / Math.max(0.02, tilt));
+    const strong = Math.round(z / LINES) % 5 === 0;
+    const line = clamp(1.1 - (near * scene.zoom) / (strong ? 2.4 : 1.3), 0, 1) * (strong ? 0.75 : 0.45);
+    const bare = clamp((tilt - 0.55) * 3, 0, 1);
+    return (b: number) => mix(mix(SCRUB[b], ROCK[b], bare) * light, CONTOUR[b], line * clamp(tilt * 6, 0, 1));
+  };
   for (let j = 0, o = 0; j < canvas.height; j++)
     for (let i = 0; i < canvas.width; i++, o += 4) {
       const [u, v] = [((i + 0.5) / r - pin.x) / z, ((j + 0.5) / r - pin.y) / z];
@@ -94,8 +132,9 @@ export function plan(
       const k = (t | 0) * n + (s | 0);
       const [p, q] = [s % 1, t % 1];
       const [isRoad, isSea, isDark, isLeaves, isRoof] = [road, sea, shade, leaves, roof].map((m) => over(by(m, k, p, q))); // prettier-ignore
+      const bare = steep ? relief(k, p, q) : (b: number) => GROUND[b];
       for (let b = 0; b < 3; b++) {
-        let ink = mix(mix(GROUND[b], ROAD[b], isRoad), SEA[b], isSea);
+        let ink = mix(mix(bare(b), ROAD[b], isRoad), SEA[b], isSea);
         ink = mix(ink, LEAVES[b], isLeaves);
         ink = mix(ink, SHADE[b], 0.72 * isDark);
         img.data[o + b] = mix(ink, ROOF[b], isRoof);
@@ -106,19 +145,24 @@ export function plan(
   return canvas;
 }
 
-/** Where one stands on it, where one came from, and what is in the way of the Sun. */
-export function mark(
+/** Where one came from, and what is in the way of the Sun. `grown`: how much of the line to it is there yet, `faded`: how much of all this is still. */
+export function trail(
   c: CanvasRenderingContext2D,
   scene: Scene,
   pin: { x: number; y: number },
   from: { x: number; y: number },
   u: number,
+  grown = 1,
+  faded = 1,
 ) {
+  if (!faded) return;
   const { thing } = inFront(scene.around, null, scene.day, scene.x, scene.y, scene.when);
-  const reach = thing ? thing.far * scene.zoom : 2000;
+  const reach = (thing ? thing.far * scene.zoom : 420 * u) * grown;
   const { azimuth } = scene.day.sun(scene.when);
   const t = (azimuth - scene.up) * RAD;
   const tip = [pin.x + Math.sin(t) * reach, pin.y - Math.cos(t) * reach] as const;
+  c.save();
+  c.globalAlpha = faded;
   c.lineCap = 'round';
   const line = (to: readonly [number, number], inks: [string, number][]) => {
     for (const [color, width] of inks) {
@@ -130,8 +174,8 @@ export function mark(
       c.stroke();
     }
   };
-  line(tip, [['#221a3a', 8], ['#ffb84d', 4.5]]); // prettier-ignore
-  if (thing) {
+  if (grown) line(tip, [['#221a3a', 8], ['#ffb84d', 4.5]]); // prettier-ignore
+  if (thing && grown === 1) {
     c.save();
     c.translate(...tip);
     c.scale(1.35 * u, 1.35 * u);
@@ -150,11 +194,29 @@ export function mark(
     c.fill();
     c.stroke();
   }
+  c.restore();
+}
+
+/** Where one stands. `hop`: how high it is above the map just now, `size`: as it lands for the first time. */
+export function pinned(
+  c: CanvasRenderingContext2D,
+  at: { x: number; y: number },
+  u: number,
+  hop = 0,
+  size = 1,
+) {
+  if (size <= 0) return;
+  c.save();
+  c.fillStyle = `rgb(34 26 58 / ${0.35 * Math.min(1, hop * 3)})`;
+  c.beginPath();
+  c.arc(at.x, at.y + 4 * u, 14 * u * (1 - 0.35 * hop), 0, 7);
+  c.fill();
   c.fillStyle = PAPER;
   c.strokeStyle = INK;
   c.lineWidth = 5 * u;
   c.beginPath();
-  c.arc(pin.x, pin.y, 14 * u, 0, 7);
+  c.arc(at.x, at.y - 26 * u * hop, 14 * u * size * (1 + 0.3 * hop), 0, 7);
   c.fill();
   c.stroke();
+  c.restore();
 }

@@ -37,7 +37,6 @@ export class Smear {
 
 /** Where a letter is, in parts of its own size; how large, how far turned (degrees), how clear. */
 export type Pose = { x?: number; y?: number; size?: number; tall?: number; lean?: number; seen?: number };
-export const REST: Pose = {};
 
 export class Word {
   readonly box: HTMLElement;
@@ -85,15 +84,6 @@ export class Word {
     this.box.style.visibility = 'hidden';
     this.box.style.filter = '';
   }
-  /** The middle of a letter in the picture. */
-  middle(i: number) {
-    const e = this.letters[i];
-    const kept = e.style.transform;
-    e.style.transform = '';
-    const { left, top, width, height } = e.getBoundingClientRect();
-    e.style.transform = kept;
-    return { x: left + width / 2, y: top + height / 2, width };
-  }
 }
 
 /** Falls into place and lands heavily; the last one, the full stop, jumps again. */
@@ -120,29 +110,6 @@ export const jump =
     const k = spring(s, 2.3, calm);
     return { y: 1.15 * (1 - k), lean: 10 * (1 - k), size: 0.55 + 0.45 * k, seen: part(s, 0, 0.05) };
   };
-/** Comes from close by and stops at once. */
-export const slam =
-  (t: number, at: number) =>
-  (i: number, n: number): Pose => {
-    const s = t - at;
-    if (s < 0) return { seen: 0 };
-    const k = spring(s, 2.6, 17);
-    const far = i - (n - 1) / 2;
-    return {
-      x: far * 0.95 * (1 - k),
-      size: 1 + 1.7 * (1 - k),
-      lean: far * -2.5 * (1 - k),
-      seen: part(s, 0, 0.03),
-    };
-  };
-/** Thrown out of the picture by what grows behind it. */
-export const fling =
-  (t: number, len = 0.2) =>
-  (i: number, n: number): Pose => {
-    const k = part(t, 0, len) ** 2;
-    const far = i - (n - 1) / 2;
-    return { x: far * 0.9 * k, y: 2.6 * k, size: 1 + 1.1 * k, lean: far * 7 * k, seen: 1 - part(k, 0.5, 1) };
-  };
 /** Two at once: one after the other has begun. */
 export const and =
   (a: (i: number, n: number) => Pose, b: (i: number, n: number) => Pose) =>
@@ -156,11 +123,4 @@ export const and =
       lean: (p.lean ?? 0) + (q.lean ?? 0),
       seen: (p.seen ?? 1) * (q.seen ?? 1),
     };
-  };
-/** Left behind by the camera. `way`: which side it goes to. */
-export const leave =
-  (t: number, at: number, way: number, len = 0.22) =>
-  (i: number): Pose => {
-    const k = part(t, at + i * 0.008, at + len + i * 0.008);
-    return { x: way * 9 * k * k * k, seen: 1 - part(k, 0.8, 1) };
   };

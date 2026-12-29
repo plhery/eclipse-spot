@@ -919,6 +919,7 @@ dialog .tongues {
   aspect-ratio: 4 / 5;
   overflow: hidden;
   background: var(--ink);
+  container-type: size;
 }
 .film video {
   display: block;
@@ -965,7 +966,7 @@ dialog .tongues {
     translate 0.25s;
 }
 /* On the side where nothing happens. */
-.film .ring {
+.film p.ring {
   left: auto;
   right: 12px;
 }
@@ -976,6 +977,43 @@ dialog .tongues {
 .film p small {
   color: #ffe2a9;
   font-weight: 600;
+}
+/* All of the film, of which a low window cuts a part off: the day goes on the phone in it. */
+.held {
+  position: absolute;
+  top: 80%;
+  translate: 0 -80%;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  pointer-events: none;
+}
+.held b {
+  position: absolute;
+  top: 17%;
+  left: 21%;
+  color: var(--paper);
+  font-size: 3.4cqw;
+  text-shadow: 0 0 6px #221a3acc;
+  rotate: -0.5deg;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.held .ring {
+  left: auto;
+  right: 21%;
+}
+/* Cut that low, the button to stop it lies where the day would be. */
+@container (min-aspect-ratio: 0.82) and (max-aspect-ratio: 1) {
+  :root:not([dir='rtl']) .held .ring,
+  [dir='rtl'] .held .total {
+    display: none;
+  }
+}
+/* Lower still, that part of the phone is cut off. */
+@container (min-aspect-ratio: 1) and (max-aspect-ratio: 1.5) {
+  .held {
+    display: none;
+  }
 }
 .steps {
   display: flex;
@@ -1099,6 +1137,17 @@ dialog .tongues {
   .film {
     max-height: none;
     aspect-ratio: 8 / 5;
+  }
+  .held {
+    aspect-ratio: 8 / 5;
+  }
+  .held b {
+    top: 18%;
+    left: 34%;
+    font-size: 1.92cqw;
+  }
+  .held .ring {
+    right: 34%;
   }
   .film,
   .steps {

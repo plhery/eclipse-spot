@@ -48,6 +48,7 @@ export const en = {
       'Pick a place',
       'Move to a clear view',
       ring ? 'Watch the ring form' : 'Watch it go dark',
+      'See it in the sky',
     ],
     go: (town: string) => `Try it in ${town}`,
     play: 'Play',

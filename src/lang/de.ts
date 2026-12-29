@@ -37,6 +37,7 @@ export const de: Lang = {
       'Such dir einen Ort aus',
       'Sorg für freie Sicht',
       ring ? 'Sieh zu, wie der Ring entsteht' : 'Sieh zu, wie es dunkel wird',
+      'Find die Finsternis am Himmel',
     ],
     go: (town) => `Probier’s in ${town} aus`,
     play: 'Abspielen',

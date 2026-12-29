@@ -135,7 +135,7 @@ A phone's compass points to the magnetic north. How far that is from the true on
 
 ### The films
 
-`film/` draws them picture by picture with the site's own code, so they show what the site shows and have the same sources: the map (Natural Earth, OpenFreeMap), our copy, the trees, the hills. `film/make.sh` makes the ones in `src/film/`. `film/promo.sh` makes the ones for elsewhere: their words, address and languages are in `film/promo-words.ts`, their sound is computed by `film/sound.mjs`, and their last picture names the sources.
+`film/` draws them picture by picture with the site's own code, so they show what the site shows and have the same sources: the map (Natural Earth, OpenFreeMap), our copy, the trees, the hills. Only the street at the end is something else: `film/street.py` builds it in Blender from nothing, no photo and nobody's model, and the Sun's way over it is again the site's. `film/make.sh` makes the ones in `src/film/`. `film/promo.sh` makes the ones for elsewhere: their words, address and languages are in `film/promo-words.ts`, their sound is computed by `film/sound.mjs`, and their map names OpenStreetMap.
 
 ### Letters
 

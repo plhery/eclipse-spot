@@ -64,6 +64,7 @@ export const fr: Lang = {
       'Choisissez un lieu',
       'Trouvez une vue dégagée',
       ring ? 'Regardez l’anneau se former' : 'Regardez la nuit tomber',
+      'Repérez l’éclipse dans le ciel',
     ],
     go: (town) => `Essayez ${at(town)}`,
     play: 'Lecture',

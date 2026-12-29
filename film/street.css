@@ -1,0 +1,53 @@
+/* The street, and the phone somebody holds up in it. */
+#film .street {
+  overflow: hidden;
+}
+#film .veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#1d1747b0, #1d174766 26%, #1d174700 60%);
+}
+#film .phone {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: calc(54px * var(--k));
+  background: #0b0a12;
+  box-shadow:
+    0 0 0 calc(9px * var(--k)) #0b0a12,
+    0 0 0 calc(11.5px * var(--k)) #8d8a99,
+    0 0 0 calc(13px * var(--k)) #3a3846,
+    0 calc(24px * var(--k)) calc(90px * var(--k)) calc(14px * var(--k)) #0d0a2acc;
+}
+#film .glass {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+#film .glass canvas {
+  position: absolute;
+  inset: 0;
+}
+#film .glass canvas + canvas {
+  background: linear-gradient(#221a3a99, #221a3a00 calc(130px * var(--k)));
+}
+#film .glass b {
+  position: absolute;
+  left: calc(24px * var(--k));
+  top: calc(60px * var(--k));
+  color: var(--paper);
+  font-size: calc(20px * var(--k));
+  text-shadow: 0 0 6px #221a3acc;
+}
+/* The camera on this side. */
+#film .glass i {
+  position: absolute;
+  left: 50%;
+  top: calc(14px * var(--k));
+  width: calc(92px * var(--k));
+  height: calc(27px * var(--k));
+  margin-left: calc(-46px * var(--k));
+  border-radius: 99px;
+  background: #0b0a12;
+}

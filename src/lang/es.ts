@@ -36,6 +36,7 @@ export const spanish = (gafas: string, o: 'a' | 'o'): Lang => ({
       'Elige un lugar',
       'Busca una vista despejada',
       ring ? 'Mira cómo se forma el anillo' : 'Mira cómo se hace de noche',
+      'Localiza el eclipse en el cielo',
     ],
     go: (town) => `Pruébalo en ${town}`,
     play: 'Reproducir',

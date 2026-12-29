@@ -7,7 +7,8 @@ import { L } from './lang';
 import type { Atlas } from './places';
 import { show } from './show';
 import type { At } from './where';
-import { lasting } from './words';
+import { wide } from './wide';
+import { day, lasting } from './words';
 
 /** The films, tall and wide, each with one picture out of it: made by film/make.sh. */
 const FILES = import.meta.glob<string>('./film/*.{mp4,jpg}', {
@@ -20,10 +21,12 @@ const FILMS = {
   total: { date: '2027-08-02', name: 'Chefchaouen', country: 'MA', lat: 35.17579, lon: -5.2727 },
   ring: { date: '2027-02-06', name: 'Esquel', country: 'AR', lat: -42.91397, lon: -71.31186 },
 };
-/** When each of the three steps begins, and the end, in seconds. */
-const STEPS = [0, 2.9, 5.6, 14];
+/** When each of the four steps begins, and the end, in seconds. */
+const STEPS = [0, 2.9, 5.6, 13, 16];
 /** While the town and its dark are in the picture: not over the ground, where there is a spot to see. */
-const named = (t: number) => (t > 1.1 && t < 2.8) || t > 6.2;
+const named = (t: number) => (t > 1.1 && t < 2.8) || (t > 6.2 && t < 12.9);
+/** While the phone is held still: the day goes on it. */
+const held = (t: number) => t > 13.8 && t < 15.2;
 
 const SEEN = 'intro';
 /** Never over a place somebody was sent, nor twice. */
@@ -59,12 +62,12 @@ export function Intro({ eclipse, atlas, onTry, onPick, onClose }: Props) {
   const [on, setOn] = useState(false);
   const [step, setStep] = useState(still() ? 2 : 0);
   const [chosen, setChosen] = useState(still());
+  const [dated, setDated] = useState(false);
   const kind = eclipse.kind === 'ring' ? 'ring' : 'total';
   const { date, name, country, lat, lon } = FILMS[kind];
   const shown = ECLIPSES.find((e) => e.date === date)!;
   const called = atlas?.find(name, country)?.called ?? name;
-  const file = (type: string) =>
-    FILES[`./film/${kind}-${innerWidth >= 760 || innerWidth > innerHeight ? 'wide' : 'tall'}.${type}`];
+  const file = (type: string) => FILES[`./film/${kind}-${wide() ? 'wide' : 'tall'}.${type}`];
 
   useEffect(() => {
     show(box.current);
@@ -82,6 +85,7 @@ export function Intro({ eclipse, atlas, onTry, onPick, onClose }: Props) {
       box.current!.style.setProperty('--at', t.toFixed(2));
       setStep(STEPS.findLastIndex((from) => t >= from));
       setChosen(named(t));
+      setDated(held(t));
     };
     tick();
     return () => cancelAnimationFrame(next);
@@ -115,6 +119,8 @@ export function Intro({ eclipse, atlas, onTry, onPick, onClose }: Props) {
           aria-hidden="true"
           onPlaying={() => setOn(true)}
           onPause={() => setOn(false)}
+          // A phone that is turned gets the other film.
+          onEmptied={() => setOn(false)}
           onClick={play}
         />
         <p class={`${kind} ${chosen ? 'chosen' : ''}`}>
@@ -123,6 +129,9 @@ export function Intro({ eclipse, atlas, onTry, onPick, onClose }: Props) {
             {lasting(localEclipse(shown, lat, lon).dark, shown)} {L.word(kind === 'ring')}
           </small>
         </p>
+        <div class="held" aria-hidden="true">
+          <b class={`${kind} ${dated ? 'chosen' : ''}`}>{day(date)}</b>
+        </div>
         <button class="play" aria-label={on ? L.intro.pause : L.intro.play} onClick={play}>
           {on ? <Pause /> : <Play />}
         </button>

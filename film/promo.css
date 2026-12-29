@@ -37,14 +37,12 @@
   line-height: 1;
   letter-spacing: -0.035em;
 }
-#film .line {
-  font-size: calc(12 * var(--u));
+/* "Check your" stays, what comes after it changes. */
+#film .lead {
+  font-size: calc(10.5 * var(--u));
 }
-#film .small {
-  font-size: calc(6.6 * var(--u));
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
+#film .what {
+  font-size: calc(19 * var(--u));
 }
 /* The map: a sheet of paper that comes up from below. */
 #film .atlas {
@@ -66,23 +64,13 @@
   font-size: calc(2.6 * var(--u));
   text-shadow: 0 0 3px #fff9ee;
 }
-/* The last one: its letter o is as big as the Sun. */
+#film .finger {
+  position: absolute;
+}
+/* The last ones, in the black of the Sun, where nothing needs a shadow. */
 #film .title {
   font-size: calc(15 * var(--u));
-}
-/* In the black of the Sun nothing needs a shadow. */
-#film .disc {
   filter: none;
-}
-/* One word, and the next one. */
-#film .stop {
-  font-size: calc(21 * var(--u));
-}
-#film .huge {
-  font-size: calc(43 * var(--u));
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.02em;
 }
 #film .address {
   font-size: calc(9.6 * var(--u));

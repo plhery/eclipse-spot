@@ -5,22 +5,19 @@ import type { Code } from '../src/lang/list';
 export const ADDRESS = 'eclipsespot.com';
 
 type Words = {
-  date: string;
-  wrong: string;
-  right: string;
   check: string;
-  /** The quick ones: a beach, a roof, an old town. */
-  stops: [string, string, string];
-  /** The last one stands on its own, and its letter o is the Sun. */
-  line: string[];
+  /** What comes after it, one for each place of the cut, and the street. */
+  what: [string, string, string, string, string];
+  /** What the phone in the street says of the day. */
+  day: string;
+  /** The last one, in the black Sun. */
+  line: [string, string, string];
 };
 export const WORDS: Partial<Record<Code, Words>> & { en: Words } = {
   en: {
-    date: 'Solar eclipse, 2 August 2027',
-    wrong: 'Wrong spot.',
-    right: 'Right spot.',
-    check: 'Check your spot.',
-    stops: ['Beach.', 'Rooftop.', 'Old town.'],
+    check: 'Check your',
+    what: ['spot.', 'beach.', 'mountain.', 'rooftop.', 'street.'],
+    day: '2 August 2027',
     line: ['Find your', 'best eclipse', 'spot'],
   },
 };

@@ -1,6 +1,6 @@
 #!/bin/sh
 # The film for elsewhere, with its sound:  sh film/promo.sh <folder> [language]
-# Only tall, unless told otherwise: SHAPES='square:540x540 wide:960x540' sh film/promo.sh …
+# Four wide and five high, unless told otherwise: SHAPES='tall:540x960 square:540x540' sh film/promo.sh …
 # Needs `npx vite --config film/vite.config.ts --port 4190` beside it. The words are in promo-words.ts, the order of things in promo-cut.ts.
 set -e
 cd "$(dirname "$0")/.."
@@ -9,7 +9,7 @@ raw=$(mktemp -d)
 trap 'rm -rf "$raw"' EXIT
 mkdir -p "$to"
 node film/sound.mjs "$raw/sound.wav"
-for shape in ${SHAPES:-tall:540x960}; do
+for shape in ${SHAPES:-post:540x675}; do
   name="$to/eclipse-spot-${shape%:*}-$lang.mp4"
   node film/render.mjs "promo.html?lang=$lang" "${shape#*:}@2" "$raw/film.mkv"
   ffmpeg -v error -y -i "$raw/film.mkv" -i "$raw/sound.wav" \

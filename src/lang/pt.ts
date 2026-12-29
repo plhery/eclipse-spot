@@ -56,6 +56,7 @@ export const pt: Lang = {
       'Escolha um lugar',
       'Ache uma vista livre',
       ring ? 'Veja o anel se formar' : 'Veja o dia virar noite',
+      'Localize o eclipse no céu',
     ],
     go: (town) => `Experimente ${at(town).toLowerCase().slice(0, 2)}${at(town).slice(2)}`,
     play: 'Reproduzir',

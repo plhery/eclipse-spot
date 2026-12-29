@@ -50,6 +50,7 @@ export const it: Lang = {
       'Scegli un posto',
       'Trova una vista libera',
       ring ? 'Guarda formarsi l’anello' : 'Guarda il giorno farsi notte',
+      'Individua l’eclissi nel cielo',
     ],
     go: (town) => `Provalo ${at(town)}`,
     play: 'Riproduci',

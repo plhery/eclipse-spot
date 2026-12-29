@@ -1,4 +1,5 @@
-// The short film behind "How it works": pick a place, step out from behind the house, watch it go dark. No words in it.
+// The short film behind "How it works": pick a place, step out from behind the house, watch it go dark, and hold the phone
+// up in the street. No words in it: the site writes the day on that phone, in every language.
 import { judge } from '../src/judge';
 import { turn } from '../src/geo';
 import {
@@ -24,9 +25,16 @@ import {
   zoomOf,
   type Spot,
 } from './kit';
+import { phoneIn } from './street';
+import { spring } from './type';
 
 type Story = {
   date: string;
+  /** The clock on the ground there that day. */
+  zone: string;
+  /** The street: how far the best Sun is to the right of its middle, and how far up the phone looks. */
+  right: number;
+  up: number;
   /** Where the Sun is in sight, and where a house still hides it: metres and degrees from there. */
   spot: Spot;
   before: [far: number, towards: number];
@@ -42,6 +50,9 @@ type Story = {
 const STORIES: Record<string, Story> = {
   total: {
     date: '2027-08-02',
+    zone: 'UTC',
+    right: -2.9,
+    up: 38,
     spot: { lat: 35.17579, lon: -5.2727 },
     before: [18, 30],
     wide: { lat: 33.4, lon: 4.5, zoom: 3.35 },
@@ -68,6 +79,9 @@ const STORIES: Record<string, Story> = {
   },
   ring: {
     date: '2027-02-06',
+    zone: 'America/Argentina/Buenos_Aires',
+    right: -8,
+    up: 47,
     spot: { lat: -42.91397, lon: -71.31186 },
     before: [22, 315],
     wide: { lat: -22, lon: -46, zoom: 1.75 },
@@ -92,7 +106,11 @@ const STORIES: Record<string, Story> = {
 };
 const query = new URLSearchParams(location.search);
 const story = STORIES[query.get('story') ?? 'total'];
-const END = 14;
+const END = 16;
+/** The sky goes up, and there is the street; the phone comes up in it; the street goes up too, and there is the map again. */
+const UP = [12.95, 13.45] as const;
+const PHONE = 13.15;
+const GONE = [15.4, 15.95] as const;
 const RAIL = 48;
 
 show(async () => {
@@ -121,6 +139,9 @@ show(async () => {
   const floor = el('canvas', `left:0;top:${-CUT}px;width:${W}px;height:${H + CUT}px`, film);
   const suns = story.towns.map(() => el('i', 'left:-22px;top:-22px', film, `dark-sun ${eclipse.kind}`));
   const pin = el('i', 'left:-22px;top:-22px', film, `dark-sun ${eclipse.kind}`);
+  const screen = Math.min(W * 0.66, H * 0.6);
+  const street = await phoneIn(film, W, H, screen, '', story);
+  street.world.querySelector<HTMLElement>('.veil')!.style.opacity = '0.45';
   const deck = el('div', `left:0;top:0;width:${W}px;background:#221a3a;overflow:hidden`, film);
   const sky = el('canvas', `position:absolute;left:0;top:0;width:${W}px`, deck);
   const row = el('div', `position:absolute;left:0;right:0;height:${RAIL}px`, deck, 'time');
@@ -151,11 +172,11 @@ show(async () => {
   const frame = async (t: number) => {
     // The sky comes down over the map, opens all the way, and goes up again for the next round.
     const open =
-      t < 13.4
+      t < UP[0]
         ? mix(ease(t, 2.9, 3.6) * share, H - RAIL, ease(t, 5.55, 6.3))
-        : (H - RAIL) * (1 - ease(t, 13.4, 13.95));
-    const deckH = t < 13.4 ? open + RAIL * ease(t, 2.9, 3.6) : open + RAIL * (1 - ease(t, 13.4, 13.95));
-    const back = t >= 13.3;
+        : (H - RAIL) * (1 - ease(t, ...UP));
+    const deckH = t < UP[0] ? open + RAIL * ease(t, 2.9, 3.6) : open + RAIL * (1 - ease(t, ...UP));
+    const back = t >= UP[0];
     const top = open + RAIL;
     const low = H;
     const pinY = mix(H / 2, share + RAIL + (H - share - RAIL) * 0.42, ease(t, 2.9, 3.6));
@@ -211,11 +232,35 @@ show(async () => {
     row.style.top = `${open}px`;
     if (open > 2) {
       // Drawn at its full height while it slides in and out: a sheet of paper, not a rubber one.
-      const full = t < 3.6 ? share : t >= 13.4 ? H - RAIL : open;
+      const full = t < 3.6 ? share : t >= UP[0] ? H - RAIL : open;
       sky.style.height = `${full}px`;
       sky.style.top = `${open - full}px`;
       drawSky(sky, scene);
       thumb.value = String(scene.when);
+    }
+
+    // Hold the phone up in the street.
+    street.world.style.visibility = 'hidden';
+    if (t > UP[0] && t < GONE[1]) {
+      const come = spring(t - PHONE, 1.1, 7.5);
+      const y = mix(H * 1.08, H * 0.09, come);
+      street.show(
+        (W - screen) / 2,
+        y,
+        -0.5 - 6 * (1 - come),
+        30 * (1 - Math.min(1, come)),
+        3.5 * ease(t, PHONE, PHONE + 0.5),
+        // The camera looks up along with it, and never stands quite still.
+        {
+          x: W / 2,
+          y: H * 0.46,
+          focal: screen * 1.26,
+          up: mix(20, story.up, ease(t, PHONE - 0.1, PHONE + 0.75)),
+          side: mix(1.5, -1, settle(t, PHONE, PHONE + 0.8)) - 0.8 * part(t, PHONE + 0.8, END),
+        },
+      );
+      street.drawn.style.opacity = String(ease(t, PHONE + 0.3, PHONE + 0.6));
+      street.world.style.transform = `translateY(${-H * ease(t, ...GONE)}px)`;
     }
 
     // The finger that does it.

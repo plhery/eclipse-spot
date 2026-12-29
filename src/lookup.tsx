@@ -23,7 +23,7 @@ type Stop = Bearing & { when: number; sky: Sky };
 type Way = { trail: Bearing[]; stops: Stop[]; best: Stop; around: Bearing[]; start: number };
 
 /** The Sun's way from the first bite to the last, and the Sun as it is every twenty minutes of it. */
-function wayOf(eclipse: Eclipse, local: Local, lat: number, lon: number): Way {
+export function wayOf(eclipse: Eclipse, local: Local, lat: number, lon: number): Way {
   const stop = (when: number): Stop => {
     const sky = skyAt(eclipse, lat, lon, when);
     return { when, sky, azimuth: sky.azimuth, altitude: sky.altitude };
@@ -222,7 +222,7 @@ function shape(c: CanvasRenderingContext2D, all: Point[]) {
   for (const p of all) c.lineTo(p.x, p.y);
 }
 
-function paint(
+export function paint(
   c: CanvasRenderingContext2D,
   gaze: Gaze,
   w: number,
